@@ -25,7 +25,7 @@ namespace Larpilla.DeveloperTools
         {
             if (!Debug.isDebugBuild || Application.isEditor) return; string[] a = Environment.GetCommandLineArgs(); string Of(string key) { int i = Array.IndexOf(a, key); return i < 0 ? null : i + 1 < a.Length && !a[i + 1].StartsWith("-") ? a[i + 1] : ""; }
             string host = Of("-larpilla-host"), join = Of("-larpilla-join"), room = Of("-larpilla-room"); if (host == null && join == null && room == null) return;
-            string name = Of("-larpilla-name") ?? "PAIR" + System.Diagnostics.Process.GetCurrentProcess().Id % 1000; Services.StayOffline = room == null; Services.LocalNetwork = Of("-larpilla-direct") != null; Services.Identity = name.ToLowerInvariant();
+            string name = Of("-larpilla-name") ?? "PAIR" + System.Diagnostics.Process.GetCurrentProcess().Id % 1000; Services.StayOffline = room == null; Services.LocalNetwork = Of("-larpilla-direct") != null; if (Of("-larpilla-hum") is string hum) Services.TestTone = float.Parse(hum, CultureInfo.InvariantCulture); if (Of("-larpilla-listen") is string for_) tones = for_.Split(',').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray(); Services.Identity = name.ToLowerInvariant();
             var p = PlayerProfile.Current; PlayerProfile.Frozen = true; p.name = name; p.agreed = Application.version; Application.targetFrameRate = 72; var g = new GameObject("Local Pair"); DontDestroyOnLoad(g); var me = g.AddComponent<LocalPair>(); me.host = host; me.join = join; me.room = room; string later = Of("-larpilla-then"); if (later != null) { var part = later.Split(':'); me.thenAt = float.Parse(part[0], CultureInfo.InvariantCulture); me.then = part.Length > 1 ? part[1] : ""; }
         }
 
@@ -42,9 +42,18 @@ namespace Larpilla.DeveloperTools
             if (modeAt > 0f && Time.unscaledTime > modeAt) { modeAt = -1f; ModeView.Choose(wanted); }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; var s = new StringBuilder("PAIR|"); string N(float f) => f.ToString("0.000", CultureInfo.InvariantCulture); string V(Vector3 v) => N(v.x) + "," + N(v.y) + "," + N(v.z);
             var people = Services.Roster.Players; s.Append(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).Append('|').Append(PlayerProfile.Current.name).Append('|').Append(people.Count).Append('|').Append(ModeView.Mode).Append(' ').Append(ModeView.Phase).Append(' ').Append(ModeView.Local.Role).Append('|').Append(session.Status).Append('|').Append(V(player.Body.HeadPosition)).Append('|');
-            s.Append(string.Join(";", FindObjectsByType<ApeAvatar>(FindObjectsSortMode.None).Where(x => x != player.avatar && x.isActiveAndEnabled).Select(x => (x.transform.parent != null ? x.transform.parent.name : x.name) + ":" + V(x.Pose.Head)))); Debug.Log(s.ToString());
+            s.Append(string.Join(";", FindObjectsByType<ApeAvatar>(FindObjectsSortMode.None).Where(x => x != player.avatar && x.isActiveAndEnabled).Select(x => (x.transform.parent != null ? x.transform.parent.name : x.name) + ":" + V(x.Pose.Head)))); s.Append("|").Append(Services.Voice.Details.Replace('|', '/')).Append(Listen()); Debug.Log(s.ToString());
         }
-        GameModeId wanted;
+        GameModeId wanted; static float[] tones = Array.Empty<float>(); Capture.Ear ear; readonly System.Collections.Generic.List<float> sound = new System.Collections.Generic.List<float>();
+
+        /// <summary>How strongly each tone comes through in what the player hears, against a pitch nobody hums.</summary>
+        string Listen()
+        {
+            if (tones.Length == 0) return ""; if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); if (l == null) return ""; ear = l.gameObject.AddComponent<Capture.Ear>(); }
+            while (ear.Take(out var b, out int n)) for (int i = 0; i + 1 < n; i += 2) sound.Add((b[i] + b[i + 1]) * 0.5f); int m = Mathf.Min(sound.Count, AudioSettings.outputSampleRate / 4); if (m < 4000) return "";
+            float Power(float hz) { double re = 0, im = 0, w = 2 * Math.PI * hz / AudioSettings.outputSampleRate; for (int i = 0; i < m; i++) { float v = sound[sound.Count - m + i] * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * i / m)); re += v * Math.Cos(w * i); im += v * Math.Sin(w * i); } return (float)(2 * Math.Sqrt(re * re + im * im) / m); }
+            string s = "|HEARS " + string.Join(" ", tones.Select(t => t + "HZ:" + Power(t).ToString("0.00000", CultureInfo.InvariantCulture))) + " NOTHING:" + Power(1234f).ToString("0.00000", CultureInfo.InvariantCulture); sound.Clear(); return s;
+        }
 
         /// <summary>Walks in circles on real virtual arms.</summary>
         sealed class Stroll : IPlayerInput

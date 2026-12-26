@@ -7,7 +7,7 @@ it starts in VR if a headset is running and at the desk otherwise. Both assemble
 
 ## Package versions
 
-`Packages/manifest.json` names the versions that ship inside Unity 6000.3.31f1, so most install without a download. Vivox comes from Unity's registry.
+`Packages/manifest.json` names the versions that ship inside Unity 6000.3.31f1, so most install without a download.
 
 ## From a terminal
 

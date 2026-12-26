@@ -21,7 +21,7 @@
 - **Nothing here has been measured on a headset.** Version 0.9.0 was started on one by a player, who found that they had no body. Frame rate, comfort, controllers and recording on a Quest are untested. All pictures come from Unity on a flat virtual screen.
 - **Filming on a headset** uses its own video chip through `LarpRecorder.java`. The Java compiles and the PC version makes good files, but no Quest has recorded with it yet.
 - **Two headsets have not met yet.** Accounts, rooms and codes were tested against Unity's real servers (above), but the machine used for testing cannot reach Unity's relay, which carries the movement between homes. There the copies talked to each other directly.
-- **Voice chat is off.** It needs Vivox to be switched on for the project and its three addresses put into the build.
+- **Voice has not been heard by a person.** Three copies hummed a different note each, and each was measured to hear the other two and not itself. A real microphone, echo from the headset's speakers, and what it sounds like are untested.
 - **Nobody has heard the sounds.** They were generated and measured (levels, clipping, loop seams), not listened to.
 - **Movement feel** has been tuned by numbers. It needs hands.
 - **The LIV SDK is not in here.** The camera is the game's own. LIV gives its SDK only to registered developers, per game.
@@ -50,7 +50,7 @@ only while somebody can see its screen or it is filming.
 | Terms | On the first start and after every update, before anything online |
 | Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |
 | Multiplayer | Public rooms and rooms by code, 16 players, interpolation, reconnection, host-side checks. Netcode for GameObjects and Unity Relay |
-| Voice | Positional, mute, volume, push-to-talk, mouth movement |
+| Voice | Travels in the room's own connection, packed with Opus. Positional, mute, volume, push-to-talk, noise gate, mouth movement |
 | Modes | Casual, Infection, Tag, Freeze Tag, Hunt, Hide and Seek, Floor Is Lava, Sandbox. Horror and Parkour are in the code but need maps this version does not have, so nobody can pick them |
 | Cosmetics | 36 pieces on three stands, try-on, mirror |
 | Safety | Mute, block, report, kick, suspensions, bans, name filter, personal space. Reports are stored in Cloud Save; there is no moderation website |

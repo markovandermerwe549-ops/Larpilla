@@ -12,7 +12,7 @@ namespace Larpilla.Online
     public sealed class OnlineServices : MonoBehaviour
     {
         public LocalPlayer player; public NetRoom room;
-        AccountService account; SocialService social; VoiceService voice; SessionService session; bool wasOpen;
+        AccountService account; SocialService social; SessionService session;
 
         async void Start()
         {
@@ -28,17 +28,15 @@ namespace Larpilla.Online
                 }
                 if (this == null) return;
                 var key = Resources.Load<TextAsset>("ServerKey");
-                account = new AccountService(); Services.Account = account; room.Prove = account.ProveAsync; session = new SessionService(room, key != null ? key.text : ""); Services.Session = session; social = new SocialService(); Services.Social = social; voice = new VoiceService(room); Services.Voice = voice; BootScreen.Online = "ONLINE";
-                PlayerProfile.Changed += voice.SettingsChanged; await account.Open(); if (this == null) return; await session.LoadRegions(); if (this == null) return; _ = voice.Open(); while (!TermsPanel.Accepted || BootScreen.Showing) { await System.Threading.Tasks.Task.Yield(); if (this == null) return; } if (!session.InRoom && !session.IsBusy) session.JoinPublic(); // straight in among others, like walking into a playground, unless a code was typed first
+                account = new AccountService(); Services.Account = account; room.Prove = account.ProveAsync; session = new SessionService(room, key != null ? key.text : ""); Services.Session = session; social = new SocialService(); Services.Social = social; BootScreen.Online = "ONLINE";
+                await account.Open(); if (this == null) return; await session.LoadRegions(); if (this == null) return; while (!TermsPanel.Accepted || BootScreen.Showing) { await System.Threading.Tasks.Task.Yield(); if (this == null) return; } if (!session.InRoom && !session.IsBusy) session.JoinPublic(); // straight in among others, like walking into a playground, unless a code was typed first
             }
             catch (Exception e) { BootScreen.Online = "OFFLINE"; Debug.LogWarning("Online services are unavailable: " + e.Message); }
         }
 
         void Update()
         {
-            if (voice != null) { voice.Tick(player); if (room.IsOpen != wasOpen) { wasOpen = room.IsOpen; if (wasOpen) voice.Join(room.Client.RoomId); else voice.Leave(); } }
             session?.Tick(); social?.Tick();
         }
-        void OnDestroy() { if (voice != null) PlayerProfile.Changed -= voice.SettingsChanged; }
     }
 }

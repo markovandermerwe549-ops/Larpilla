@@ -34,7 +34,7 @@ Take it off its shelf with grip, or call it with **CAMERA** on your wrist. Let g
 | PHOTO | Three seconds, then a 1920 x 1080 picture in *Pictures/LARPILLA* |
 | REC, STOP | 1280 x 720 at 30 frames with the game's sound. MP4 in *Movies/LARPILLA* on a headset, AVI in *Videos/LARPILLA* on a PC |
 
-Voices of other players are not in the recording. Menus and messages never show up in it.
+Friends who are talking can be heard in it. Menus and messages never show up.
 
 ## At a desk
 

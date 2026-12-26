@@ -52,6 +52,8 @@ namespace Larpilla.Room
         public event Action<RoomVar, int> VarChanged;
         /// <summary>The host wants proof of who we are: get this signed and answer.</summary>
         public event Action<string> Challenged;
+        /// <summary>Somebody spoke: who, the packet's number, and the packet.</summary>
+        public event Action<int, int, byte[]> Spoke;
 
         public RoomClient(Sender send) { this.send = send; for (int i = 0; i < motion.Length; i++) motion[i] = new SnapshotBuffer(); }
         public SnapshotBuffer MotionOf(int slot) => motion[slot];
@@ -72,6 +74,7 @@ namespace Larpilla.Room
         public void Pull(int slot, Vector3 to) { w.Begin(RoomMessage.Moderate).Byte((byte)ModerateAction.Pull).Byte(slot).Vector(to); Out(true); }
         public void SetVar(RoomVar which, int value) { w.Begin(RoomMessage.SetVar).Byte((byte)which).Byte(Mathf.Clamp(value, 0, 255)); Out(true); }
         public void Answer(byte[] pass) { w.Begin(RoomMessage.Answer).Blob(pass); Out(true); }
+        public void SendVoice(int number, byte[] packet) { w.Begin(RoomMessage.Voice).UShort(number).Blob(packet); Out(false); }
         public void SendPing(float now) { w.Begin(RoomMessage.Ping).Float(now); Out(false); }
 
         // ---- in ----------------------------------------------------------------------------------------------------
@@ -117,6 +120,7 @@ namespace Larpilla.Room
                 case RoomMessage.PropsCleared: { int n = r.UShort(); for (int i = 0; i < n; i++) { ushort id = r.UShort(); if (r.Failed) return; PropRemoved?.Invoke(id); } break; }
                 case RoomMessage.Pong: { float rtt = now - r.Float(); if (!r.Failed && rtt >= 0f && rtt < 10f) Ping = Ping <= 0f ? rtt : Mathf.Lerp(Ping, rtt, 0.25f); break; }
                 case RoomMessage.Creature: { var mood = (CreatureMood)r.Byte(); Vector3 at = r.Vector(); float yaw = r.Float(); if (!r.Failed) Creature = (mood, at, yaw, now); break; }
+                case RoomMessage.Said: { int s = r.Byte(), no = r.UShort(); var d = r.Blob(RoomHost.MaxSpeech); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) Spoke?.Invoke(s, no, d); break; }
                 case RoomMessage.Challenge: { string c = r.Text(96); if (!r.Failed) Challenged?.Invoke(c); break; }
                 case RoomMessage.Var: { int which = r.Byte(), value = r.Byte(); if (!r.Failed && which < (int)RoomVar.Count) VarChanged?.Invoke((RoomVar)which, value); break; }
                 case RoomMessage.Pull: { Vector3 to = r.Vector(); if (!r.Failed) Pulled?.Invoke(to); break; }

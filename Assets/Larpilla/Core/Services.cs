@@ -44,7 +44,7 @@ namespace Larpilla
     /// <summary>What the developer panel can see and do on the network.</summary>
     public interface IDiagnosticsService { string Summary { get; } IEnumerable<string> HostLog { get; } void HostLocal(); void JoinLocal(string address); void PullEveryone(Vector3 to); }
 
-    public interface IVoiceService { float LocalLevel { get; } bool Available { get; } string Status { get; } float LevelOf(string accountId); }
+    public interface IVoiceService { float LocalLevel { get; } bool Available { get; } string Status { get; } string Details { get; } float LevelOf(string accountId); }
 
     public interface ISocialService
     {
@@ -70,6 +70,8 @@ namespace Larpilla
         public static bool StayOffline;
         /// <summary>Development only: rooms are found online as usual, but the players' machines talk straight to each other.</summary>
         public static bool LocalNetwork;
+        /// <summary>Development only: hum this many hertz instead of using a microphone.</summary>
+        public static float TestTone;
         /// <summary>Lets two copies on one machine sign in as two people. Development only; empty means the usual one.</summary>
         public static string Identity = "";
         public static ISessionService Session = new OfflineSession();
@@ -98,7 +100,7 @@ namespace Larpilla
             public event Action Changed { add { } remove { } }
             public void SetMuted(string a, bool m) { } public void SetBlocked(string a, bool b) { } public void Report(string a, ReportReason r) { } public void Remove(ulong id) { }
         }
-        sealed class OfflineVoice : IVoiceService { public float LocalLevel => 0f; public bool Available => false; public string Status => "VOICE OFFLINE"; public float LevelOf(string a) => 0f; }
+        sealed class OfflineVoice : IVoiceService { public float LocalLevel => 0f; public bool Available => false; public string Status => "VOICE OFFLINE"; public string Details => ""; public float LevelOf(string a) => 0f; }
         sealed class OfflineSocial : ISocialService { public string FriendCode => "------"; public IReadOnlyList<(string name, bool online, string room)> Friends => Array.Empty<(string, bool, string)>(); public void Add(string c) { } public void Join(int i) { } }
         sealed class OfflineAccount : IAccountService
         {

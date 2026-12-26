@@ -47,7 +47,9 @@ namespace Larpilla.Networking
         readonly float[] touchReady = new float[RoomHost.Seats + 1];
         NetLink link; RoomRules rules; float poseClock, pingClock, propClock; bool teleported, leaving, wired; string lastReason = "";
 
-        void Awake() { if (Instance != null) { Destroy(gameObject); return; } Instance = this; Services.Roster = new NetRoster(this); Services.Diagnostics = new NetDiagnostics(this); }
+        void Awake() { if (Instance != null) { Instance.player = player; player.Teleported += () => Instance.teleported = true; Destroy(gameObject); return; } // the scene was loaded again: the connection stays, the player is new
+            Instance = this; Services.Roster = new NetRoster(this); Services.Diagnostics = new NetDiagnostics(this); Services.Voice = voice = new RoomVoice(this); }
+        RoomVoice voice;
         void Start()
         {
             transport.ConnectTimeoutMS = 1000; transport.MaxConnectAttempts = 12; transport.DisconnectTimeoutMS = 10000; // half a minute of a frozen friend is too long
@@ -57,7 +59,7 @@ namespace Larpilla.Networking
         }
         void OnDestroy()
         {
-            if (Instance == this) Instance = null; if (!wired) return;
+            if (Instance == this) { Instance = null; voice?.Dispose(); } if (!wired) return;
             PlayerProfile.Changed -= OnProfile; Throwable.Taken -= OnTaken; Throwable.Dropped -= OnDropped;
             if (network != null) { network.OnServerStarted -= OnStarted; network.OnClientStarted -= OnStarted; network.OnClientConnectedCallback -= OnConnected; network.OnClientDisconnectCallback -= OnDisconnected; network.OnClientStopped -= OnStopped; network.OnTransportFailure -= OnFailure; }
         }
@@ -89,7 +91,7 @@ namespace Larpilla.Networking
         void MakeClient()
         {
             Client = new RoomClient(link.SendUp); link.Client = Client;
-            Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += AddOther; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); PeopleChanged?.Invoke(); }; Client.PlayerLeft += (c, why) => { RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
+            Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += AddOther; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); PeopleChanged?.Invoke(); }; Client.Spoke += voice.Said; Client.PlayerLeft += (c, why) => { voice.Forget(c.Slot); RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
             Client.ModeChanged += ApplyMode; Client.Raised += ModeView.Raise; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Pulled += to => player.Teleport(to, player.Body.Yaw.eulerAngles.y); Client.VarChanged += (v, n) => { if (v == RoomVar.GravityTenths) GravityZone.Tenths = n; };
         }
         async void OnChallenged(string challenge) { var asked = Client; byte[] pass = Array.Empty<byte>(); try { pass = await Prove(challenge) ?? pass; } catch (Exception e) { Debug.LogWarning("Could not get a pass: " + e.Message); } if (Client == asked && Client != null) Client.Answer(pass); }
@@ -142,7 +144,7 @@ namespace Larpilla.Networking
 
         void Update()
         {
-            float now = Time.unscaledTime, dt = Time.unscaledDeltaTime; if (link == null) return;
+            float now = Time.unscaledTime, dt = Time.unscaledDeltaTime; voice.Tick(player); if (link == null) return;
             link.Pump(now); Host?.Tick(now, dt); if (!IsOpen) return;
             Client.Tick(dt); ModeView.Remaining = Client.Remaining; if (Client.Mode == GameModeId.Horror) { var c = Client.Creature; Maps.Understudy.Feed = (c.mood, c.position, c.yaw); }
             pingClock -= dt; if (pingClock <= 0f) { pingClock = 1f; Client.SendPing(now); }

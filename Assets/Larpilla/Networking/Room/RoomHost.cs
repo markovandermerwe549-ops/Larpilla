@@ -39,7 +39,7 @@ namespace Larpilla.Room
             public ulong Client; public PlayerCard Card; public bool HasPose;
             public readonly MovementValidator Check = new MovementValidator();
             internal readonly byte[] raw = new byte[RigSnapshot.Size];
-            internal float sentTime = -1f, tokens = 30f, refill, lava, heldFor, abuse; internal int fresh, vote = -1, spawned; internal Vector3 heldAt; internal bool held;
+            internal float sentTime = -1f, tokens = 30f, refill, lava, heldFor, abuse, speech = 30f, spokeAt; internal int fresh, vote = -1, spawned; internal Vector3 heldAt; internal bool held;
             internal readonly int[] shown = new int[Seats];
         }
 
@@ -154,6 +154,15 @@ namespace Larpilla.Room
             ulong client = seat.Client; Drop(client, reason); link.Disconnect(client, reason);
         }
 
+        public const int MaxSpeech = 380; const float Earshot = 26f;
+        /// <summary>Passes speech on to everybody near enough to hear it. Twenty-five packets a second is what talking takes.</summary>
+        void TakeVoice(Seat seat, int number, byte[] said)
+        {
+            seat.speech = Mathf.Min(30f, seat.speech + (now - seat.spokeAt) * 34f); seat.spokeAt = now; if (seat.speech < 1f) { Punish(seat, 0.1f, "talking faster than anyone can"); return; } seat.speech -= 1f;
+            w.Begin(RoomMessage.Said).Byte(seat.Card.Slot).UShort(number).Blob(said);
+            foreach (var s in seats) if (s != null && s != seat && (!s.HasPose || !seat.HasPose || (s.Check.Trusted.Head - seat.Check.Trusted.Head).sqrMagnitude < Earshot * Earshot)) To(s, false);
+        }
+
         void Punish(Seat seat, float weight, string why)
         {
             seat.abuse += weight; Note($"{seat.Card.Name}: {why}");
@@ -169,6 +178,7 @@ namespace Larpilla.Room
             BytesIn += message.Length;
             var r = new NetReader(message); var kind = (RoomMessage)r.Byte();
             if (kind == RoomMessage.Pose) { TakePose(seat, r.Bytes(RigSnapshot.Size)); return; }
+            if (kind == RoomMessage.Voice) { int no = r.UShort(); var said = r.Blob(MaxSpeech); if (!r.Failed && said.Length > 0) TakeVoice(seat, no, said); return; }
             seat.tokens = Mathf.Min(40f, seat.tokens + (now - seat.refill) * (kind == RoomMessage.PropMove ? 60f : 15f)); seat.refill = now;
             if (seat.tokens < 1f) { Punish(seat, 0.5f, "sending too much"); return; }
             seat.tokens -= kind == RoomMessage.PropMove ? 0.5f : 1f;

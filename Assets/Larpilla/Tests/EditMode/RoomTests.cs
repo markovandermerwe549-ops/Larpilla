@@ -115,6 +115,16 @@ namespace Larpilla.Tests
             for (int i = 0; i < 20000; i++) { var b = new byte[rng.Next(0, 80)]; rng.NextBytes(b); if (b.Length > 0) b[0] = (byte)rng.Next(0, 14); Assert.DoesNotThrow(() => net.Host.Receive(net.Peers[0].Id, b, net.Now + i * .1f)); var c = new byte[rng.Next(0, 200)]; rng.NextBytes(c); if (c.Length > 0) c[0] = (byte)rng.Next(30, 50); Assert.DoesNotThrow(() => net.Peers[1].Client.Receive(c, net.Now)); Assert.DoesNotThrow(() => net.Host.Approve(b, false, out _)); }
         }
 
+        [Test] public void VoicesReachEverybodyElseAndNobodyCanFloodTheRoom()
+        {
+            var net = new Net(); net.Join("HOST"); net.Join("ANNA"); net.Join("BOB"); net.Run(.5f); net.Loss = 0f; var heard = new int[3]; var last = new byte[3][]; int[] from = new int[3];
+            for (int i = 0; i < 3; i++) { int k = i; net.Peers[i].Client.Spoke += (slot, no, data) => { heard[k]++; from[k] = slot; last[k] = data; }; }
+            for (int i = 0; i < 25; i++) { net.Peers[1].Client.SendVoice(i, new byte[] { 2, 9, (byte)i, 0 }); net.Run(.04f); } net.Run(.4f);
+            Assert.AreEqual(0, heard[1], "nobody hears themselves"); Assert.AreEqual(25, heard[0], 3, "the host"); Assert.AreEqual(25, heard[2], 3, "the other guest"); Assert.AreEqual(1, from[2]); Assert.AreEqual(9, last[2][1]); Assert.AreEqual(3, net.Host.Count);
+            heard[2] = 0; for (int i = 0; i < 100; i++) { for (int j = 0; j < 10; j++) net.Peers[1].Client.SendVoice(i * 10 + j, new byte[100]); net.Run(.01f); } Assert.Less(heard[2], 90, "ten times too much is cut down to what talking takes"); net.Run(1f); Assert.AreEqual(2, net.Host.Count, "and does not go on for ever");
+            net.Peers[2].Client.SendVoice(1, new byte[RoomHost.MaxSpeech + 1]); net.Run(.3f); Assert.AreEqual(2, net.Host.Count, "one oversized packet is ignored, not fatal");
+        }
+
         [Test] public void TrophiesCannotBeFaked()
         {
             var net = new Net(); net.Join("HOST"); var p = net.Join("LIAR", t => { t.ClaimedUnlocks = uint.MaxValue; t.Outfit[0] = 2; t.Outfit[11] = 122; }); net.Run(.3f); var c = net.Peers[0].Client.Cards[1]; Assert.AreEqual(0, c.Outfit[0], "the real crown"); Assert.AreEqual(0, c.Outfit[11], "staff lights");

@@ -7,7 +7,7 @@ and staff rights need a Unity Cloud project. All of it has a free tier; check Un
 
 *Edit > Project Settings > Services*, choose your organisation and create or pick a project. In the
 [Unity Cloud dashboard](https://cloud.unity.com) switch on **Authentication**, **Relay**, **Lobby** (listed under
-Multiplayer), **Vivox**, **Cloud Save**, **Cloud Code** and **Secret Manager**.
+Multiplayer), **Cloud Save**, **Cloud Code** and **Secret Manager**.
 
 The project is linked already (`cloudProjectId` in `ProjectSettings.asset`); put your own there if you make a copy of the game.
 
@@ -53,6 +53,12 @@ looking picks the fullest room, then the oldest, so they end up together. A new 
 situation arrive at too: those who start at the same moment, or have just lost the same room. Somebody alone in a room keeps
 looking and moves over when there is company elsewhere. If the relay cannot be reached the next try uses web sockets, which
 more networks let through.
+
+## Voice
+
+`Networking/Voice/RoomVoice.cs`. Speech goes to the room's host in the same connection as everything else, forty milliseconds at a
+time and about 2.5 kB a second while somebody talks, and the host passes it on to everybody within 26 metres. It needs no
+service of its own and works on a home network too. The microphone is closed while it is switched off.
 
 ## Who decides what
 

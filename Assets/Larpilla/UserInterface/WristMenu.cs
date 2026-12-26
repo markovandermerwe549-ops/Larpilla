@@ -36,7 +36,7 @@ namespace Larpilla.UI
             Add(() => "GO HOME", Palette.Teal, () => { player.Teleport(home, homeYaw); Toggle(); });
             Add(() => "CAMERA", Palette.Hazard, () => { if (Capture.CameraPad.Instance != null) Capture.CameraPad.Instance.Summon(); Toggle(); });
             Add(() => S.hearOthers ? "MUTE EVERYONE" : "HEAR EVERYONE", Palette.Steel, () => { S.hearOthers = !S.hearOthers; PlayerProfile.Touch(); });
-            Add(() => "MIC " + (S.micMode == MicMode.Open ? "OPEN" : S.micMode == MicMode.PushToTalk ? "HOLD A" : "OFF"), Palette.Steel, () => { S.micMode = (MicMode)(((int)S.micMode + 1) % 3); PlayerProfile.Touch(); });
+            Add(() => "MIC " + (S.micMode == MicMode.Off ? "OFF" : Services.Session.InRoom && Services.Voice.Status != "VOICE ON" ? "BLOCKED" : S.micMode == MicMode.Open ? "OPEN" : "HOLD A"), Palette.Steel, () => { S.micMode = (MicMode)(((int)S.micMode + 1) % 3); PlayerProfile.Touch(); });
             Add(() => "TURN " + (S.turnMode == TurnMode.Snap ? S.TurnDegrees + " SNAP" : S.turnMode == TurnMode.Smooth ? "SMOOTH" : "OFF"), Palette.Steel, () => { S.turnMode = (TurnMode)(((int)S.turnMode + 1) % 3); PlayerProfile.Touch(); });
             Add(() => "COMFORT " + S.vignette, Palette.Steel, () => { S.vignette = (S.vignette + 3) % 12 > 9 ? 0 : (S.vignette + 3) % 12; PlayerProfile.Touch(); });
             Add(() => S.personalSpace == 0 ? "SPACE OFF" : "SPACE " + S.personalSpace * 10 + " CM", Palette.Steel, () => { S.personalSpace = (S.personalSpace + 2) % 12 > 10 ? 0 : (S.personalSpace + 2) % 12; PlayerProfile.Touch(); });

@@ -12,6 +12,12 @@ Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mou
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
 If it will not install over an older version, remove the old one first.
 
+**New in 0.10.2: voice chat**
+
+- Talk to everybody in your room. You hear people from where they stand.
+- **MIC** in the menu on your wrist switches between open, hold A to talk, and off. The board in the room mutes and blocks.
+- Everybody needs this version to meet.
+
 **New in 0.10.1: online play is on**
 
 - Start the game, agree to the terms, and you walk into a public room with whoever is there.
@@ -25,8 +31,6 @@ If it will not install over an older version, remove the old one first.
 - A new computer that only does your name, a room code, and your colour with three sliders from 000 to 255.
 - A camera you can grab: selfie, follow, through your eyes, photos and video.
 - Terms and conditions on the first start and after every update.
-
-Voice chat is not switched on yet.
 
 | | |
 |---|---|

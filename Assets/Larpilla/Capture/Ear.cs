@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Larpilla.Capture
 {
-    /// <summary>Listens in on everything the game plays. Voices of other players go straight to the headset and are not in here.</summary>
+    /// <summary>Listens in on everything the game plays. That includes other players' voices.</summary>
     [AddComponentMenu("")]
     public sealed class Ear : MonoBehaviour
     {
