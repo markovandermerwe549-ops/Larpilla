@@ -48,7 +48,7 @@ namespace Larpilla.EditorTools
             if (!Assembled) Assemble(); if (EditorUserBuildSettings.activeBuildTarget != target) EditorUserBuildSettings.SwitchActiveBuildTarget(group, target); if (target == BuildTarget.Android) { EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; EditorUserBuildSettings.buildAppBundle = false; }
             Directory.CreateDirectory(Path.GetDirectoryName(path)); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = path, target = target, targetGroup = group, options = options });
             if (report.summary.result != BuildResult.Succeeded) { Stop($"The {target} build failed with {report.summary.totalErrors} errors. The first ones are above."); return; }
-            Debug.Log($"LARPILLA: built {path}, {report.summary.totalSize / 1048576f:0} MB, in {report.summary.totalTime.TotalMinutes:0.0} minutes."); if (!Application.isBatchMode) EditorUtility.RevealInFinder(path);
+            Debug.Log($"LARPILLA: built {path}, {(File.Exists(path) ? new FileInfo(path).Length : (long)report.summary.totalSize) / 1048576f:0} MB, in {report.summary.totalTime.TotalMinutes:0.0} minutes."); if (!Application.isBatchMode) EditorUtility.RevealInFinder(path);
         }
         static void Stop(string why) { if (Application.isBatchMode) { Debug.LogError(why); EditorApplication.Exit(1); } else { Debug.LogError(why); EditorUtility.DisplayDialog("LARPILLA", why, "OK"); } }
 
