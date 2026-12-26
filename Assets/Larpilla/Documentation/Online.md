@@ -9,6 +9,8 @@ and staff rights need a Unity Cloud project. All of it has a free tier; check Un
 [Unity Cloud dashboard](https://cloud.unity.com) switch on **Authentication**, **Relay**, **Lobby** (listed under
 Multiplayer), **Vivox**, **Cloud Save**, **Cloud Code** and **Secret Manager**.
 
+The project is linked already (`cloudProjectId` in `ProjectSettings.asset`); put your own there if you make a copy of the game.
+
 Players sign in anonymously, and only after they have agreed to the terms does the game look for a public room. The game sends a display name, a fur colour and an outfit; it asks for no e-mail, age or real name.
 
 ## 2. Make the key that signs player passes
@@ -43,6 +45,14 @@ Start the game once while linked, then find your player ID in the dashboard unde
 
 Staff can name moderators from then on with the module's `Grant` function. Moderators can remove players and suspend
 them for up to a week; only staff can go further.
+
+## How rooms are found
+
+`Online/SessionService.cs` does it. A private room is published under a fingerprint of its code, never the code itself. Everybody
+looking picks the fullest room, then the oldest, so they end up together. A new room gets a name that others in the same
+situation arrive at too: those who start at the same moment, or have just lost the same room. Somebody alone in a room keeps
+looking and moves over when there is company elsewhere. If the relay cannot be reached the next try uses web sockets, which
+more networks let through.
 
 ## Who decides what
 

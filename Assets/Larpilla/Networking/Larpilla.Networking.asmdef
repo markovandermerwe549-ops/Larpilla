@@ -11,7 +11,8 @@
         "Larpilla.Cosmetics",
         "Larpilla.Room",
         "Unity.Netcode.Runtime",
-        "Unity.Collections"
+        "Unity.Collections",
+        "Unity.Networking.Transport"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

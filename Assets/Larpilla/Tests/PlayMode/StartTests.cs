@@ -49,6 +49,12 @@ namespace Larpilla.Tests
             finally { Application.logMessageReceived -= Hear; }
         }
 
+        [Test] public void OnlyAHostCanTurnYouAway()
+        {
+            foreach (string netcode in new[] { "[Disconnect Event][Client-1][TransportClientId-4294967296][ProtocolTimeout] Connection closed due to timed out.", "Disconnected due to host shutting down.", "Something Unity thinks of next year" }) Assert.AreEqual("CONNECTION LOST", Networking.NetRoom.Said(netcode));
+            foreach (string host in new[] { "ROOM IS FULL", "UPDATE YOUR GAME TO JOIN", "BANNED FOR 3 DAYS", "YOU WERE REMOVED FROM THIS ROOM" }) Assert.AreEqual(host, Networking.NetRoom.Said(host)); Assert.AreEqual("", Networking.NetRoom.Said(null));
+        }
+
         static IEnumerator Shot(string name, float wait)
         {
             float until = Time.time + wait; while (Time.time < until) yield return null; string folder = Environment.GetEnvironmentVariable("LARPILLA_SHOTS"); if (string.IsNullOrEmpty(folder) || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;

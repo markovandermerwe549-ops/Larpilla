@@ -78,10 +78,9 @@ namespace Larpilla.Computer
                 return;
             }
             if (!host.Online) { Message = "NO CONNECTION RIGHT NOW"; return; }
-            if (host.IsBusy) { Message = "ONE MOMENT..."; return; }
             if (text.Length == 0)
             {
-                if (host.InRoom && !host.RoomIsPrivate) Message = "YOU ARE IN A PUBLIC ROOM"; else { host.JoinPublic(); Message = "FINDING A PUBLIC ROOM"; }
+                if (host.IsBusy) Message = "ONE MOMENT..."; else if (host.InRoom && !host.RoomIsPrivate) Message = "YOU ARE IN A PUBLIC ROOM"; else { host.JoinPublic(); Message = "FINDING A PUBLIC ROOM"; }
                 return;
             }
             if (!Larpilla.RoomCode.IsValid(text)) Message = $"CODES HAVE {Larpilla.RoomCode.MinLength} TO {Larpilla.RoomCode.MaxLength} LETTERS OR NUMBERS";

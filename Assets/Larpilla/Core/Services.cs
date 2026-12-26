@@ -68,6 +68,8 @@ namespace Larpilla
     {
         /// <summary>Tests set this so that nothing they do ever reaches the real servers.</summary>
         public static bool StayOffline;
+        /// <summary>Development only: rooms are found online as usual, but the players' machines talk straight to each other.</summary>
+        public static bool LocalNetwork;
         /// <summary>Lets two copies on one machine sign in as two people. Development only; empty means the usual one.</summary>
         public static string Identity = "";
         public static ISessionService Session = new OfflineSession();

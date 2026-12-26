@@ -12,6 +12,12 @@ Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mou
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
 If it will not install over an older version, remove the old one first.
 
+**New in 0.10.1: online play is on**
+
+- Start the game, agree to the terms, and you walk into a public room with whoever is there.
+- To play with friends, press **ROOM CODE** on the computer, type the same code, and press **ENTER**.
+- If a host leaves or their game crashes, everybody else meets again in a new room by themselves.
+
 **New in 0.10.0**
 
 - One room, where you wake up, rebuilt from scratch: climbing wall, monkey bars, catwalk, rope, trampoline, hoop.
@@ -20,7 +26,7 @@ If it will not install over an older version, remove the old one first.
 - A camera you can grab: selfie, follow, through your eyes, photos and video.
 - Terms and conditions on the first start and after every update.
 
-Online rooms and voice are not switched on in this build yet.
+Voice chat is not switched on yet.
 
 | | |
 |---|---|

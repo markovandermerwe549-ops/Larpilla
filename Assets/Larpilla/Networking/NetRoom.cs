@@ -9,6 +9,8 @@ using Larpilla.Room;
 using Larpilla.UI;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport;
+using Unity.Networking.Transport.Relay;
 using UnityEngine;
 
 namespace Larpilla.Networking
@@ -28,6 +30,8 @@ namespace Larpilla.Networking
         public NetLink Link => link;
         public bool IsOpen => Client != null && Client.Joined;
         public bool IsHost => network != null && network.IsServer;
+        /// <summary>Whether Unity's relay has answered us. Without that nobody can reach us, however fine things look from here.</summary>
+        public bool ReachesRelay => network != null && network.IsListening && transport.GetNetworkDriver().IsCreated && transport.GetNetworkDriver().GetRelayConnectionStatus() == RelayConnectionStatus.Established;
         public IReadOnlyDictionary<int, RemotePlayer> Others => others;
         /// <summary>Gets a challenge signed by the backend. Set by the online services; empty means no proof.</summary>
         public Func<string, System.Threading.Tasks.Task<byte[]>> Prove = _ => System.Threading.Tasks.Task.FromResult(Array.Empty<byte>());
@@ -46,6 +50,7 @@ namespace Larpilla.Networking
         void Awake() { if (Instance != null) { Destroy(gameObject); return; } Instance = this; Services.Roster = new NetRoster(this); Services.Diagnostics = new NetDiagnostics(this); }
         void Start()
         {
+            transport.ConnectTimeoutMS = 1000; transport.MaxConnectAttempts = 12; transport.DisconnectTimeoutMS = 10000; // half a minute of a frozen friend is too long
             network.NetworkConfig.ConnectionApproval = true; network.NetworkConfig.EnableSceneManagement = false; network.NetworkConfig.ForceSamePrefabs = false; network.NetworkConfig.PlayerPrefab = null;
             network.ConnectionApprovalCallback = Approve; network.OnServerStarted += OnStarted; network.OnClientStarted += OnStarted; network.OnClientConnectedCallback += OnConnected; network.OnClientDisconnectCallback += OnDisconnected; network.OnClientStopped += OnStopped; network.OnTransportFailure += OnFailure;
             player.Teleported += () => teleported = true; PlayerProfile.Changed += OnProfile; Throwable.Taken += OnTaken; Throwable.Dropped += OnDropped; wired = true;
@@ -99,7 +104,9 @@ namespace Larpilla.Networking
         }
 
         void OnConnected(ulong id) { if (network.IsServer && waiting.TryGetValue(id, out var card)) { waiting.Remove(id); Host.Greet(id, card, Time.unscaledTime); } }
-        void OnDisconnected(ulong id) { if (network.IsServer) { waiting.Remove(id); Host?.Drop(id); } else lastReason = network.DisconnectReason; }
+        void OnDisconnected(ulong id) { if (network.IsServer) { waiting.Remove(id); Host?.Drop(id); } else lastReason = Said(network.DisconnectReason); }
+        /// <summary>What a host tells someone on purpose is written in capitals. Everything else is Netcode explaining that the line went dead, in ever new words.</summary>
+        public static string Said(string why) => string.IsNullOrEmpty(why) ? "" : why.StartsWith("[") || why != why.ToUpperInvariant() ? "CONNECTION LOST" : why;
         void OnFailure() => lastReason = "CONNECTION LOST";
         void OnStopped(bool wasHost) => Finish();
 

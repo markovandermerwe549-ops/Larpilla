@@ -24,6 +24,7 @@ namespace Larpilla.Online
         {
             try
             {
+                if (VivoxService.Instance == null) { Status = "VOICE IS NOT SET UP"; Debug.Log("Voice chat is not switched on for this Unity Cloud project."); return; }
                 await VivoxService.Instance.InitializeAsync(); VivoxService.Instance.ParticipantAddedToChannel += Added; VivoxService.Instance.ParticipantRemovedFromChannel += p => { if (!p.IsSelf) people.Remove(p.PlayerId); else me = null; };
                 await VivoxService.Instance.LoginAsync(new LoginOptions { DisplayName = "ape", PlayerId = AuthenticationService.Instance.PlayerId }); ready = true; Status = "VOICE READY";
                 Services.Roster.Changed += Filter; if (room.IsOpen) Join(room.Client.RoomId);

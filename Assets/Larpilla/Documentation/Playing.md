@@ -61,7 +61,9 @@ Desktop players are marked as such and kept out of public VR rooms.
 3. In the other press **JOIN THIS PC**. For another machine, change the address in `NetDiagnostics.JoinLocal`.
 
 Development builds can also do it by themselves: start one with `-larpilla-host` and others with `-larpilla-join 127.0.0.1`,
-or all of them with `-larpilla-room CODE` to meet online. They stroll about and write down who they see.
+or all of them with `-larpilla-room CODE` to meet online. `-larpilla-then 20:CODE` types a code after
+twenty seconds, and `-larpilla-direct` lets them talk straight to each other where the relay is out of reach. They stroll about
+and write down who they see.
 
 ## Developer panel
 

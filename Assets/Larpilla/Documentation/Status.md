@@ -10,6 +10,7 @@
 | The room | The real movement code explored the real collision meshes: no way out, no falling through, no stuck spot. Crown, golden banana, computer and stands can all be reached |
 | Terms, computer, camera, mirror | Used in the running game by a scripted player with two hands: every page of the terms turned and agreed to, a name and a room code typed key by key, all three sliders dragged, the camera picked up, carried, photographed and filmed with, and the mirror compared with and without the ape |
 | Two copies of the game | Three copies ran at the same time on one machine and played a round of Infection over the network. Each saw the others walk, typically 40 cm behind where they were at a run, and a tag passed from one to another |
+| Online rooms | Separate copies of the game met through Unity's real accounts and rooms: strangers pressing public at the same moment, friends typing the same code at once, two of three leaving a public room for a code, a host who left, a host whose game was killed and came back, and everybody's game being killed at once. All found each other again, the last two in about 20 seconds from starting the game. A network that blocks the relay is noticed and named |
 | Room with 16 players | Simulated, with delay, loss and cheating clients. Others appear at most 0.97 m behind where they are at full sprint; the host uploads about 197 kB/s |
 | Backend | 19 checks against Unity's published Cloud Code library with an in-memory store, including forged and replayed passes |
 | Every C# file | Compiled with no errors against Unity 6000.3.31f1, once as the editor would and once as a player build would |
@@ -19,7 +20,8 @@
 
 - **Nothing here has been measured on a headset.** Version 0.9.0 was started on one by a player, who found that they had no body. Frame rate, comfort, controllers and recording on a Quest are untested. All pictures come from Unity on a flat virtual screen.
 - **Filming on a headset** uses its own video chip through `LarpRecorder.java`. The Java compiles and the PC version makes good files, but no Quest has recorded with it yet.
-- **Online rooms and voice are off in this build.** Rooms work between copies on one network (see above). Playing over the internet needs a Unity Cloud project linked to the game.
+- **Two headsets have not met yet.** Accounts, rooms and codes were tested against Unity's real servers (above), but the machine used for testing cannot reach Unity's relay, which carries the movement between homes. There the copies talked to each other directly.
+- **Voice chat is off.** It needs Vivox to be switched on for the project and its three addresses put into the build.
 - **Nobody has heard the sounds.** They were generated and measured (levels, clipping, loop seams), not listened to.
 - **Movement feel** has been tuned by numbers. It needs hands.
 - **The LIV SDK is not in here.** The camera is the game's own. LIV gives its SDK only to registered developers, per game.
