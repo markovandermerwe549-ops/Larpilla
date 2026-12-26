@@ -38,6 +38,7 @@ namespace Larpilla.GameModes
             for (int i = 0; i < Players.Count; i++) if (Players[i].Id == LocalId) Local = Players[i];
             Changed?.Invoke();
         }
+        public static string Title(GameModeId m) => m switch { GameModeId.HideAndSeek => "HIDE AND SEEK", GameModeId.FloorIsLava => "FLOOR IS LAVA", GameModeId.FreezeTag => "FREEZE TAG", _ => m.ToString().ToUpperInvariant() };
         public static void Raise(ModeEvent e) => Raised?.Invoke(e);
         public static PlayerRole RoleOf(ulong id) { for (int i = 0; i < Players.Count; i++) if (Players[i].Id == id) return Players[i].Role; return PlayerRole.Free; }
 

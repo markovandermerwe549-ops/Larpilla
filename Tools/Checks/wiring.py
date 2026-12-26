@@ -25,8 +25,8 @@ for n, f in facts.items():
 
 # models and parts
 parts = lambda key, folder='Prefabs/Models/': [p['name'] for p in json.loads(read(f'{folder}{key}.json'))['parts']]
-for key in set(re.findall(r'Forge\.Prop\("(\w+)"', build)) | {'keycap'}: need(os.path.exists(f'Prefabs/Models/{key}.json') and os.path.exists(f'Prefabs/Models/{key}.fbx'), f'no prop {key}')
-for key, names in dict(computer=['body', 'glass'], fusebox=['lever', 'lamp'], launchpad=['bed'], ring=['body'], gate_lamp=['lamp'], understudy=['body', 'head', 'leftUpper', 'leftLower', 'rightUpper', 'rightLower']).items(): need(set(names) <= set(parts(key)), f'{key} lacks {set(names) - set(parts(key))}')
+for key in set(re.findall(r'Forge\.Prop\("(\w+)"', build)): need(os.path.exists(f'Prefabs/Models/{key}.json') and os.path.exists(f'Prefabs/Models/{key}.fbx'), f'no prop {key}')
+for key, names in dict(computer=['body', 'glass'], campad=['lamp'], fusebox=['lever', 'lamp'], launchpad=['bed'], ring=['body'], gate_lamp=['lamp'], understudy=['body', 'head', 'leftUpper', 'leftLower', 'rightUpper', 'rightLower']).items(): need(set(names) <= set(parts(key)), f'{key} lacks {set(names) - set(parts(key))}')
 bones = re.findall(r'\w+', re.sub(r'=\s*\d+|//.*', '', re.search(r'enum ApeBone[^{]*\{(.*?)\}', every, re.S).group(1))); keys = re.findall(r'new CosmeticDef\(\d+, "(\w+)"', every)
 for k in keys:
     need(os.path.exists(f'Cosmetics/Models/{k}.json'), f'no model for {k}')
@@ -53,7 +53,7 @@ for call in re.finditer(r'\bMat\((?=[^;]{0,120}?"(Larpilla/\w+)")', build):
         if depth == 0: break
     checked += 1
     for q in re.findall(r'\.Set(?:Texture|Color|Float|Vector)\("(_\w+)"', build[i:e]): need(q in props.get(sh, ()), f'{sh} has no {q}')
-for q in set(re.findall(r'Shader\.PropertyToID\("(_\w+)"\)', every)): need(q.startswith('_Larp') or any(q in v for v in props.values()) or q == '_Ambient', f'no shader reads {q}')
+for q in set(re.findall(r'Shader\.PropertyToID\("(_\w+)"\)', every)): need(q.startswith('_Larp') or any(q.removesuffix('_ST') in v for v in props.values()) or q == '_Ambient', f'no shader reads {q}')
 
 # prefabs and resources asked for by name
 made = set(re.findall(r'Make\("(\w+)"', build)) | set(re.findall(r'Forge\.Prefabs \+ "(\w+)\.prefab"', build))

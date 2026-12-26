@@ -23,6 +23,10 @@ namespace Larpilla.UI
         LarpText status, version; MeshRenderer fill; Transform bar;
         /// <summary>What the online side is doing, for the status line. Null when it has nothing to say.</summary>
         public static string Online;
+        /// <summary>True until the titles have faded.</summary>
+        public static bool Showing { get; private set; }
+        void Awake() => Showing = true;
+        void OnDestroy() => Showing = false;
 
         IEnumerator Start()
         {
@@ -30,6 +34,7 @@ namespace Larpilla.UI
             bar = new GameObject("Bar").transform; bar.gameObject.layer = Layers.Stage; bar.SetParent(stage, false); bar.localPosition = new Vector3(0f, -0.62f, 0f);
             UiKit.AddSlab(bar, Vector3.zero, new Vector3(1.24f, 0.045f, 0.012f), Palette.Steel, 0.5f); fill = UiKit.AddSlab(bar, new Vector3(0f, 0f, 0.008f), new Vector3(1.2f, 0.028f, 0.012f), Palette.Teal, 1.2f);
             status = LarpText.Create(stage, "", new Vector3(0f, -0.70f, 0f), 0.038f, Palette.Bone, Align.Centre); version = LarpText.Create(stage, "VERSION " + Application.version, new Vector3(0f, -0.80f, 0f), 0.026f, Palette.Card, Align.Centre);
+            LarpText.Create(stage, "VERY EARLY BETA", new Vector3(0f, -0.47f, 0f), 0.105f, Palette.Hazard, Align.Centre, Face.Title);
             var home = new Vector3[pieces.Length]; for (int i = 0; i < pieces.Length; i++) { home[i] = pieces[i].localPosition; pieces[i].localScale = Vector3.zero; }
             yield return null; Place();
 

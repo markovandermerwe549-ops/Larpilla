@@ -15,6 +15,9 @@ namespace Larpilla.Tests
     /// <summary>You must be able to see your own arms and chest, but not the inside of your own face.</summary>
     public sealed class BodyTests
     {
+        [SetUp] public void Begin() => Services.StayOffline = true;
+        [TearDown] public void End() => Services.StayOffline = false;
+
         [UnityTest, Timeout(120000)]
         public IEnumerator YouCanSeeYourOwnBody()
         {

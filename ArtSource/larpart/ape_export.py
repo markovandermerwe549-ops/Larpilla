@@ -8,7 +8,7 @@ OUT = paths.ASSETS + '/CharacterModels'
 CENTRE = ['Hips', 'Spine', 'Chest', 'Neck', 'Head']
 
 def load():
-    d = np.load(ape.CACHE + '/half_4700.npz'); m = np.load(ape.CACHE + '/uv.npz'); return d, m
+    d = np.load(ape.CACHE + '/half_6200.npz'); m = np.load(ape.CACHE + '/uv.npz'); return d, m
 def full(d, m, verts, tris, uv, W, D):
     """Welds a mirrored copy. Vertices on the centre line are shared."""
     n = len(verts); on = np.abs(verts[:, 0]) < 1e-6; ok = ~on[tris].all(1); tris, uv = tris[ok], uv[ok]; mp = np.arange(n) + n; mp[on] = np.where(on)[0]; keep = np.r_[np.ones(n, bool), ~on]; new = np.cumsum(keep) - 1; V = np.vstack([verts, verts * [-1, 1, 1]])[keep]; T = new[np.vstack([tris, mp[tris][:, ::-1]])]; U = np.vstack([uv, uv[:, ::-1]]); names = list(d['names']); K = {}
@@ -34,12 +34,12 @@ def armature():
     bpy.ops.object.mode_set(mode='OBJECT'); return o
 
 def material():
-    m = bl.mat('M_LarpillaApe', rough=.8); nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(ape.CACHE + '/T_Ape_Albedo.png'); t.image.alpha_mode = 'CHANNEL_PACKED'; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; g = nt.nodes.new('ShaderNodeRGB'); g.name = 'FurColor'; g.outputs[0].default_value = tuple(2.6 * c for c in bl.srgb('#17a596')) + (1,)
+    m = bl.mat('M_LarpillaApe', rough=.8); nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(ape.CACHE + '/T_Ape_Albedo.png'); t.image.alpha_mode = 'CHANNEL_PACKED'; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; g = nt.nodes.new('ShaderNodeRGB'); g.name = 'FurColor'; g.outputs[0].default_value = tuple(2.6 * c for c in bl.srgb('#2f86e8')) + (1,)
     nt.links.new(t.outputs['Color'], mx.inputs[6]); nt.links.new(g.outputs[0], mx.inputs[7]); nt.links.new(t.outputs['Alpha'], mx.inputs[0]); nt.links.new(mx.outputs[2], b.inputs['Base Color'])
     n = nt.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(ape.CACHE + '/T_Ape_Normal.png'); n.image.colorspace_settings.name = 'Non-Color'; n.image.alpha_mode = 'CHANNEL_PACKED'; sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(n.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs[2], b.inputs['Roughness']); cb = nt.nodes.new('ShaderNodeCombineColor'); nt.links.new(sp.outputs[0], cb.inputs[0]); nt.links.new(sp.outputs[1], cb.inputs[1]); cb.inputs[2].default_value = 1.0; nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(cb.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal']); return m
 
 def skinned(name, V, T, U, W, bn, rig, mat, K=None, head=None):
-    col = np.ones((len(T) * 3, 4)); h = W[:, bn.index('Head')] if head is None else head; lid = sum(W[:, i] for i, k in enumerate(bn) if k.startswith('Lid')); col[:, 0] = np.clip(h + lid, 0, 1)[T].ravel() > .5; col[:, 1:3] = 0   # vertex red = head, so the wearer can hide their own face
+    col = np.ones((len(T) * 3, 4)); h = W[:, bn.index('Head')] + W[:, bn.index('Neck')] if head is None else head; lid = sum(W[:, i] for i, k in enumerate(bn) if k.startswith('Lid')); col[:, 0] = np.clip(h + lid, 0, 1)[T].ravel() > .5; col[:, 1:3] = 0   # vertex red = head and throat, so the wearer can hide their own face
     o = bl.mesh_obj(name, V, T, uvs={'UVMap': U.reshape(-1, 2)}, colors=col, mat=mat)
     w4 = np.sort(W, 1)[:, -min(4, W.shape[1])][:, None]; W = np.where(W >= w4, W, 0); W[W < .01] = 0; W /= W.sum(1, keepdims=True)
     for j, k in enumerate(bn):
@@ -50,12 +50,19 @@ def skinned(name, V, T, U, W, bn, rig, mat, K=None, head=None):
         for k, dl in K.items(): s = o.shape_key_add(name=k, from_mix=False); s.data.foreach_set('co', (V + dl).astype(np.float32).ravel()); s.value = 0.0
     o.parent = rig; md = o.modifiers.new('Armature', 'ARMATURE'); md.object = rig; return o
 
-def hat_hair(V, W=None):
-    """Delta that lays the quiff flat, so hats can sit on the skull instead of being stabbed by it."""
-    bald = A.sculpt(fur=False); P = V.copy(); on = (V[:, 2] > .868) & (np.abs(V[:, 0]) < .150)
-    for _ in range(26):
-        q = P[on].copy(); q[:, 0] = np.abs(q[:, 0]); f = bald(q); g = bald.grad(q); g[:, 0] *= np.where(P[on][:, 0] < 0, -1, 1); P[on] -= g * np.clip(f, -.004, .012)[:, None]
-    k = np.clip((V[:, 2] - .868) / .022, 0, 1)[:, None]; return (P - V) * k * on[:, None]
+def collar_patch(d, m, n=1024):
+    """The biggest square of plain fur inside one UV island, as (u, v, half size). The wearer's own view borrows it to close the neck."""
+    import cv2; src, T, UV = m['src'], m['t'], m['uv']; tag = d['tag'][src][T[:, 0]]; par = np.arange(len(UV))
+    def find(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for t in T: a = find(t[0]); par[find(t[1])] = a; par[find(t[2])] = a
+    img = np.zeros((n, n), np.int32); [cv2.fillPoly(img, [np.round(np.c_[UV[t, 0] * n, UV[t, 1] * n]).astype(np.int32)], int(find(t[0]) + 1)) for t, g in zip(T, tag) if g == 0]
+    fur = cv2.resize(cv2.imread(ape.CACHE + '/T_Ape_Albedo.png', -1), (n, n), interpolation=cv2.INTER_AREA)[::-1, :, 3] > 250; best = (0,)
+    for k in np.unique(img)[1:]:
+        e = cv2.distanceTransform(np.pad(((img == k) & fur).astype(np.uint8), 1), cv2.DIST_C, 3)[1:-1, 1:-1]; y, x = np.unravel_index(e.argmax(), e.shape)
+        if e.max() > best[0]: best = (float(e.max()), (x + .5) / n, (y + .5) / n)
+    return dict(u=round(best[1], 4), v=round(best[2], 4), half=round(best[0] / n * .94, 4))
 
 def lod(d, m, ratio, parts=True):
     """Reduces the UV-mapped half mesh; weights and shapes are resampled from LOD0."""
@@ -74,16 +81,20 @@ def eyes(rig):
         V.append(P * R + A.EYE * [s, 1, 1]); F.append(f + n); U.append(uv[f]); W.append(np.full(len(P), 0 if s > 0 else 1)); n += len(P)
     W = np.concatenate(W); return np.vstack(V), np.vstack(F), np.vstack(U), np.eye(2)[W], ['Eye_L', 'Eye_R']
 def iris_texture(path, n=512):
-    import cv2; y, x = np.mgrid[0:n, 0:n] / n * 2 - 1; r = np.hypot(x, y) * .80 * 180; a = np.arctan2(y, x); rng = np.random.default_rng(4); f = sum(rng.random() * np.sin(a * k + rng.random() * 6.3 + r * .05) for k in (9, 17, 31, 47, 83, 121)) / 3.2; ir, pu = 42., 29.5; t = np.clip((r - pu) / (ir - pu), 0, 1); H = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); c = np.ones((n, n, 3)) * H('#f3efe6'); c *= (1 - .22 * np.clip((r - 60) / 80, 0, 1))[..., None]; ve = np.clip((r - 58) / 60, 0, 1) * np.clip(np.sin(a * 14 + np.sin(r * .22) * 1.1) - .965, 0, 1) * 16; c = c * (1 - .28 * np.clip(ve, 0, 1)[..., None]) + H('#c0564a') * .28 * np.clip(ve, 0, 1)[..., None]
-    irc = H('#5a2c0c') * (1 - t[..., None]) + H('#f0a62c') * t[..., None]; irc = irc * (1 + .30 * f[..., None]); irc *= (1 - .75 * np.clip((t - .82) / .18, 0, 1))[..., None]; s = lambda e0, e1: np.clip((r - e0) / (e1 - e0), 0, 1)[..., None]; c = irc * (1 - s(ir - .8, ir + .8)) + c * s(ir - .8, ir + .8); c = H('#070708') * (1 - s(pu - .8, pu + .8)) + c * s(pu - .8, pu + .8); g = np.where(r < ir, 1., 0.); cv2.imwrite(path, np.dstack([np.clip(c[..., ::-1], 0, 1) * 255, g * 255]).astype(np.uint8)[::-1])
+    """A big glossy black pupil with a thin warm rim. Alpha marks the coloured part."""
+    import cv2; y, x = np.mgrid[0:n, 0:n] / n * 2 - 1; r = np.hypot(x, y) * .80 * 180; ir, pu = 41.5, 33.; H = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); s = lambda e0, e1: np.clip((r - e0) / (e1 - e0), 0, 1)[..., None]
+    c = np.ones((n, n, 3)) * H('#f5f3ee') * (1 - .16 * np.clip((r - 58) / 60, 0, 1))[..., None]; t = np.clip((r - pu) / (ir - pu), 0, 1); low = np.clip(-y * 1.6, 0, 1)   # light gathers in the lower half of the iris
+    irc = H('#0d0807') * (1 - t[..., None]) + H('#5b3420') * (t * (.35 + .65 * low))[..., None]; irc = irc * (1 - .7 * np.clip((t - .72) / .28, 0, 1))[..., None]; c = irc * (1 - s(ir - .9, ir + .9)) + c * s(ir - .9, ir + .9); c = H('#060507') * (1 - s(pu - 5, pu + 2)) + c * s(pu - 5, pu + 2)
+    g = np.where(r < ir, 1., 0.); cv2.imwrite(path, np.dstack([np.clip(c[..., ::-1], 0, 1) * 255, g * 255]).astype(np.uint8)[::-1])
 
 def assemble(lods=True):
-    d, m = load(); rig = armature(); mt = material(); src, T, UV = m['src'], m['t'], m['uv']; T0 = src[T]; D = {k: d['D_' + k] for k in ape.EXPR}; D['HatHair'] = hat_hair(d['closed']); r = full(d, m, d['closed'], T0, UV[T], d['W'], D); objs = [skinned('Ape_LOD0', r[0], r[1], r[2], r[3], r[4], rig, mt, r[5])]; info = {'LOD0': len(r[1])}
+    d, m = load(); rig = armature(); mt = material(); src, T, UV = m['src'], m['t'], m['uv']; T0 = src[T]; D = {k: d['D_' + k] for k in ape.EXPR}; r = full(d, m, d['closed'], T0, UV[T], d['W'], D); objs = [skinned('Ape_LOD0', r[0], r[1], r[2], r[3], r[4], rig, mt, r[5])]; info = {'LOD0': len(r[1])}
     if lods:
-        for i, (q, p) in enumerate(((.42, True), (.15, False)), 1): v, t, u, W, K = lod(d, m, q, p); r2 = full(d, m, v, t, u, W, {**{k: K[k] for k in (['MouthOpen', 'Smile'] if i == 1 else [])}, 'HatHair': hat_hair(v)}); objs.append(skinned(f'Ape_LOD{i}', r2[0], r2[1], r2[2], r2[3], r2[4], rig, mt, r2[5] or None)); info[f'LOD{i}'] = len(r2[1])
+        for i, (q, p) in enumerate(((.42, True), (.15, False)), 1): v, t, u, W, K = lod(d, m, q, p); r2 = full(d, m, v, t, u, W, {k: K[k] for k in (['MouthOpen', 'Smile'] if i == 1 else [])}); objs.append(skinned(f'Ape_LOD{i}', r2[0], r2[1], r2[2], r2[3], r2[4], rig, mt, r2[5] or None)); info[f'LOD{i}'] = len(r2[1])
     em = bl.mat('M_LarpillaEye', rough=.04, coat=1.0); iris_texture(ape.CACHE + '/T_Ape_Eye.png'); nt = em.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(ape.CACHE + '/T_Ape_Eye.png'); ti.image.alpha_mode = 'CHANNEL_PACKED'; nt.links.new(ti.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); ev, ef, eu, ew, en = eyes(rig); eo = skinned('Ape_Eyes', ev, ef, eu, np.c_[ew, np.zeros(len(ew))], en + ['Head'], rig, em, head=np.ones(len(ev))); info['Eyes'] = len(ef); return rig, objs + [eo], info
 
 if __name__ == '__main__':
     bl.reset(); rig, objs, info = assemble(); print(info); os.makedirs(OUT, exist_ok=True); bl.active(rig); [o.select_set(True) for o in objs]
     bpy.ops.export_scene.fbx(filepath=f'{OUT}/Larpilla_Ape.fbx', use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y', add_leaf_bones=False, primary_bone_axis='Y', secondary_bone_axis='X', bake_anim=False, use_mesh_modifiers=False, mesh_smooth_type='OFF', use_tspace=False, colors_type='LINEAR', use_armature_deform_only=False)
+    patch = collar_patch(*load()); json.dump(patch, open(f'{OUT}/Larpilla_Ape.json', 'w')); print('collar', patch)
     import shutil; tx = paths.ASSETS + '/Textures'; [shutil.copy(f'{ape.CACHE}/{k}.png', tx) for k in ('T_Ape_Albedo', 'T_Ape_Normal', 'T_Ape_Eye')]; print(os.path.getsize(f'{OUT}/Larpilla_Ape.fbx') // 1024, 'KB')

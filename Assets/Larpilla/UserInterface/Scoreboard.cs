@@ -20,8 +20,8 @@ namespace Larpilla.UI
         void Start()
         {
             UiKit.AddSlab(transform, new Vector3(0, 0, -0.02f), new Vector3(size.x, size.y, 0.03f), Palette.Ink, 0.5f);
-            header = LarpText.Create(transform, "", new Vector3(-size.x * 0.47f, size.y * 0.44f, 0.002f), 0.055f, Palette.Bone, Align.Left, Face.Title);
-            footer = LarpText.Create(transform, "", new Vector3(-size.x * 0.47f, -size.y * 0.455f, 0.002f), 0.030f, Palette.Card, Align.Left);
+            header = LarpText.Create(transform, "", new Vector3(-size.x * 0.47f, size.y * 0.44f, 0.002f), 0.075f, Palette.Bone, Align.Left, Face.Title);
+            footer = LarpText.Create(transform, "", new Vector3(-size.x * 0.47f, -size.y * 0.450f, 0.002f), 0.042f, Palette.Hazard, Align.Left);
             more = UiKit.AddButton(transform, "MORE", new Vector3(size.x * 0.42f, size.y * 0.435f, 0f), new Vector2(0.20f, 0.075f), Palette.Steel, () => { page++; next = 0; });
             float h = size.y * 0.8f / Rows;
             for (int i = 0; i < Rows; i++)
@@ -51,7 +51,7 @@ namespace Larpilla.UI
         {
             var room = Services.Session; var players = Services.Roster.Players; bool alone = players.Count == 0;
             header.Text = !room.InRoom ? "NOT IN A ROOM" : room.IsPrivate ? "ROOM " + room.Code : "PUBLIC ROOM"; more.Root.SetActive(players.Count > Rows);
-            footer.Text = room.InRoom ? $"{room.PlayerCount}/{room.MaxPlayers} PLAYERS   PING {room.Ping} MS   {Computer.Terminal.ModeName(ModeView.Mode)}" : "USE A COMPUTER TO PLAY WITH OTHERS";
+            footer.Text = room.InRoom ? $"{room.PlayerCount}/{room.MaxPlayers} PLAYERS   PING {room.Ping} MS   {ModeView.Title(ModeView.Mode)}" : room.Status;
             int pages = Mathf.Max(1, (players.Count + Rows - 1) / Rows); page %= pages; bool boss = room.IsHost || Services.Account.IsModerator || Services.Account.IsStaff;
             for (int i = 0; i < Rows; i++)
             {

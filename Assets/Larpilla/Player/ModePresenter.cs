@@ -128,7 +128,7 @@ namespace Larpilla.Player
                 case GameModeId.HideAndSeek: return r == PlayerRole.Seeker ? "NO PEEKING..." : "HIDE!";
                 case GameModeId.FloorIsLava: return "FIND HIGH GROUND";
                 case GameModeId.Horror: return $"FIND {ModeView.Goal} FUSES. DON'T GET CAUGHT";
-                default: return Terminal.ModeName(ModeView.Mode);
+                default: return ModeView.Title(ModeView.Mode);
             }
         }
 

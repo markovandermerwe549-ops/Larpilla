@@ -1,5 +1,6 @@
 """Original tileable PBR layers. Each function returns (albedo rgb linear-ish 0..1 in sRGB space, height 0..1, roughness 0..1, relief)."""
 import numpy as np, cv2, sys, os, json
+from . import paths
 from .noise import *
 N = 1024
 
@@ -13,27 +14,27 @@ def shade(c, v): return np.clip(c * v[..., None], 0, 1)
 
 def plaster():
     clouds = spectral(N, 2.6, 1, 1, 24); fine = spectral(N, 1.2, 2, 30); trowel = warped(spectral(N, 2.0, 3, 6, 120, (1, 2.2)), 60, 4)
-    c = shade(flat('#aeb2b7'), .80 + .34 * clouds + .10 * (fine - .5) + .12 * (trowel - .5))
+    c = shade(flat('#c9ccd0'), .90 + .13 * clouds + .05 * (fine - .5) + .06 * (trowel - .5))
     drips = smooth(spectral(N, 1.6, 5, 2, 200, (1, 16)), .60, .86) * smooth(spectral(N, 2.4, 6, 1, 6), .42, .75)
-    c = mix(c, flat('#6d6a63') * .9, drips * .55)
+    c = mix(c, flat('#9a968d'), drips * .22)
     grime = smooth(warped(spectral(N, 2.5, 7, 1, 60), 60, 8, 1, 4), .56, .88)
-    c = mix(c, flat('#7a7670'), grime * .55)
+    c = mix(c, flat('#a29e97'), grime * .26)
     d, i = worley(N, 5, 9); crack = 1 - smooth(warped(d[..., 1] - d[..., 0], 46, 10, 3, 40), .0, .022)
-    crack *= smooth(spectral(N, 2.4, 11, 1, 8), .66, .80)
+    crack *= smooth(spectral(N, 2.4, 11, 1, 8), .74, .88)
     chips = smooth(warped(spectral(N, 2.3, 12, 3, 90), 20, 13, 1, 4), .90, .93)
-    c = mix(c, flat('#5b5953'), np.maximum(crack * .85, chips * .75))
-    sc = lines(N, 46, 14, (.03, .2), (1, 1.6), (0, 180), (.1, .5)); c = mix(c, flat('#d9dcdf'), sc * .35); sm = blur(lines(N, 26, 15, (.04, .16), (5, 16), (0, 180), (.2, .8)), 5.); c = mix(c, flat('#6f6d6a'), sm * .42)
-    h = .55 + .18 * (trowel - .5) + .08 * (fine - .5) - crack * .30 - chips * .28 + .1 * (clouds - .5)
-    return c, h, .86 - .1 * clouds + .06 * grime, 9
+    c = mix(c, flat('#8b8880'), np.maximum(crack * .55, chips * .40))
+    sc = lines(N, 46, 14, (.03, .2), (1, 1.6), (0, 180), (.1, .5)); c = mix(c, flat('#e2e4e6'), sc * .18); sm = blur(lines(N, 26, 15, (.04, .16), (5, 16), (0, 180), (.2, .8)), 5.); c = mix(c, flat('#8f8d89'), sm * .16)
+    h = .55 + .06 * (trowel - .5) + .04 * (fine - .5) - crack * .20 - chips * .12 + .1 * (clouds - .5)
+    return c, h, .88 - .06 * clouds + .04 * grime, 3
 
 def concrete_ceiling():
     a = warped(spectral(N, 2.5, 21, 1, 40), 110, 22, 1, 4); b = warped(spectral(N, 2.0, 23, 3, 160), 40, 24, 1, 5); f = spectral(N, 1.0, 25, 60)
     v = smooth(a * .65 + b * .35, .30, .72)
-    c = mix(flat('#4b4e54'), flat('#9da1a6'), v); c = shade(c, .88 + .24 * f)
+    c = mix(flat('#a0a3a9'), flat('#b6b9be'), v); c = shade(c, .95 + .10 * f)
     d, _ = worley(N, 46, 26); r = hash01(_, 27); pores = (d[..., 0] < .02 + .16 * (r - .9) * 10 * .8) & (r > .9); pores = blur(pores.astype(np.float32), .9)
     form = np.minimum.reduce([np.abs(((np.arange(N) / N + .5 / 2) * 2 % 1) - .5)] * 1) ; seam = np.tile((form < .004)[None, :], (N, 1)).astype(np.float32); seam = blur(seam, 1.2)
-    c = mix(c, flat('#2e3034'), np.clip(pores * .8 + seam * .8, 0, 1))
-    return c, .5 + .25 * (b - .5) + .12 * (f - .5) - .5 * pores - .4 * seam, .9 - .08 * v, 10
+    c = mix(c, flat('#6a6d73'), np.clip(pores * .5 + seam * .6, 0, 1))
+    return c, .5 + .16 * (b - .5) + .05 * (f - .5) - .3 * pores - .3 * seam, .92 - .05 * v, 4
 
 def floor_tile():
     T = 2; g = N // T; y, x = np.mgrid[0:N, 0:N]; fx, fy = x % g, y % g
@@ -41,20 +42,20 @@ def floor_tile():
     grout = 1 - smooth(e + wob, 2.0, 5.0); bevel = smooth(e, 3, 14)
     tid = (y // g) * T + (x // g); tone = np.array([.96, 1.04, 1.02, .97])[tid]
     d, i = worley(N, 190, 32); r = hash01(i, 33); speck = (d[..., 0] < .42)
-    c = shade(flat('#8b8e93'), tone * (.86 + .2 * spectral(N, 2.4, 34, 1, 20)))
-    c = np.where((speck & (r > .80))[..., None], c * 1.24, c); c = np.where((speck & (r < .22))[..., None], c * .66, c)
-    scuff = smooth(warped(spectral(N, 2.1, 35, 2, 60), 60, 36), .58, .85); c = mix(c, flat('#5a5b5e'), scuff * .45)
-    sc = lines(N, 90, 37, (.03, .25), (1, 2), (0, 180), (.1, .6)); c = mix(c, flat('#a9adb1'), sc * .25)
-    c = mix(c, flat('#33353a'), grout * .92)
+    c = shade(flat('#757a82'), (.5 + .5 * tone) * (.92 + .12 * spectral(N, 2.4, 34, 1, 20)))
+    c = np.where((speck & (r > .80))[..., None], c * 1.09, c); c = np.where((speck & (r < .22))[..., None], c * .90, c)
+    scuff = smooth(warped(spectral(N, 2.1, 35, 2, 60), 60, 36), .58, .85); c = mix(c, flat('#666a71'), scuff * .30)
+    sc = lines(N, 90, 37, (.03, .25), (1, 2), (0, 180), (.1, .6)); c = mix(c, flat('#a9adb1'), sc * .10)
+    c = mix(c, flat('#4c5057'), grout * .85)
     h = .6 * bevel + .3 - grout * .25 + .03 * (spectral(N, 1.4, 38, 20) - .5) - sc * .03
-    return c, h, np.clip(.46 + .28 * scuff + .4 * grout + .1 * sc, 0, 1), 7
+    return c, h, np.clip(.52 + .22 * scuff + .3 * grout + .05 * sc, 0, 1), 4
 
 def concrete():
     a = warped(spectral(N, 2.3, 41, 1, 60), 80, 42, 1, 4); f = spectral(N, .9, 43, 70); m = spectral(N, 1.7, 44, 8, 200)
-    c = shade(flat('#74787e'), .74 + .36 * a + .16 * (f - .5) + .14 * (m - .5))
-    d, i = worley(N, 60, 45); r = hash01(i, 46); p = blur(((d[..., 0] < .02 + .14 * (r - .93) * 14) & (r > .93)).astype(np.float32), .8); c = mix(c, flat('#3a3c40'), p * .7)
-    st = smooth(warped(spectral(N, 2.4, 47, 1, 24), 60, 48), .62, .8); c = mix(c, flat('#4d4b46'), st * .4)
-    return c, .5 + .2 * (m - .5) + .12 * (f - .5) - .4 * p, .88 - .1 * a, 8
+    c = shade(flat('#8f9399'), .86 + .18 * a + .07 * (f - .5) + .07 * (m - .5))
+    d, i = worley(N, 60, 45); r = hash01(i, 46); p = blur(((d[..., 0] < .02 + .14 * (r - .93) * 14) & (r > .93)).astype(np.float32), .8); c = mix(c, flat('#6a6d72'), p * .5)
+    st = smooth(warped(spectral(N, 2.4, 47, 1, 24), 60, 48), .62, .8); c = mix(c, flat('#74716b'), st * .28)
+    return c, .5 + .14 * (m - .5) + .05 * (f - .5) - .25 * p, .9 - .06 * a, 5
 
 def steel():
     a = spectral(N, 2.2, 51, 2, 60); br = spectral(N, 1.0, 52, 8, 400, (1, 14)); c = shade(flat('#8f959c'), .80 + .22 * a + .14 * (br - .5))
@@ -186,9 +187,11 @@ URBAN = [asphalt, neon_panel, brick, concrete, steel, plaster, rubber, hazard, p
 # Arrays are 4 x 5 pages of 1024 px. 'signs' is drawn by signs.py.
 LAYERS = {'interior': [f.__name__ for f in INTERIOR] + ['dirt', 'cave', 'neon_panel', 'signs'], 'nature': [f.__name__ for f in NATURE] + ['cardboard', 'concrete', 'fabric', 'signs'], 'urban': [f.__name__ for f in URBAN] + ['wallpaper', 'carpet', 'crystal', 'signs']}
 
+ATLASES = ('interior',)   # the ones a map in the game uses
 def pack(out, dst):
     """Writes each array as a 4-wide, 5-high sheet that Unity slices into a Texture2DArray. Height stays behind: only the baker needs it."""
     for k, names in LAYERS.items():
+        if k not in ATLASES: continue
         for ch in 'cn':
             t = [cv2.imread(f'{out}/layers/{n}_{ch}.png', -1)[..., :3] for n in names]; cv2.imwrite(f"{dst}/T_{k.capitalize()}_{'Albedo' if ch == 'c' else 'Surface'}.jpg", np.vstack([np.hstack(t[r * 4:r * 4 + 4]) for r in range(5)]), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 

@@ -1,7 +1,6 @@
 {
  "key": "held_lantern",
  "hideFromWearer": false,
- "hatHair": false,
  "preset": "",
  "parts": [
   {
@@ -17,9 +16,9 @@
    "name": "jar",
    "bone": "Hand_L",
    "pivot": {
-    "x": -0.60266,
-    "y": 0.13305,
-    "z": 0.0131
+    "x": -0.60445,
+    "y": 0.12815,
+    "z": 0.01345
    }
   }
  ],

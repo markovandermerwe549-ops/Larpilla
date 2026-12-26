@@ -54,11 +54,9 @@ namespace Larpilla.Cosmetics
 
         public static string Hint(UnlockRule rule) => rule switch
         {
-            UnlockRule.CrowsNest => "CLIMB TO THE CROW'S NEST IN THE FOREST",
-            UnlockRule.GoldenBanana => "SOMETHING GOLD IS HIDDEN BEHIND A WATERFALL",
-            UnlockRule.ParkourUnderMinute => "FINISH THE PLAYGROUND COURSE IN UNDER A MINUTE",
+            UnlockRule.CrowsNest => "CLIMB TO THE TOP OF THE WALL",
+            UnlockRule.GoldenBanana => "IT SITS UNDER THE BIG PIPE",
             UnlockRule.InfectionSurvivor => "WIN A ROUND OF INFECTION",
-            UnlockRule.HorrorEscape => "ESCAPE THE BACKROOMS",
             UnlockRule.Staff => "MADE FOR THE PEOPLE WHO MAKE THIS",
             _ => ""
         };

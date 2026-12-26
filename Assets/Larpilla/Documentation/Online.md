@@ -9,7 +9,7 @@ and staff rights need a Unity Cloud project. All of it has a free tier; check Un
 [Unity Cloud dashboard](https://cloud.unity.com) switch on **Authentication**, **Relay**, **Lobby** (listed under
 Multiplayer), **Vivox**, **Cloud Save**, **Cloud Code** and **Secret Manager**.
 
-Players sign in anonymously. The game sends a display name, a fur colour and an outfit; it asks for no e-mail, age or real name.
+Players sign in anonymously, and only after they have agreed to the terms does the game look for a public room. The game sends a display name, a fur colour and an outfit; it asks for no e-mail, age or real name.
 
 ## 2. Make the key that signs player passes
 
@@ -34,7 +34,7 @@ ugs deploy Backend/LarpillaCloud.ccmr
 
 ## 4. Make yourself staff
 
-Start the game once while linked, then find your player ID on the computer's PLAYER page. In the dashboard open
+Start the game once while linked, then find your player ID in the dashboard under **Player Management**. Open
 **Cloud Save > Players > your ID > Private data** and set the key `account` to:
 
 ```json
@@ -43,10 +43,6 @@ Start the game once while linked, then find your player ID on the computer's PLA
 
 Staff can name moderators from then on with the module's `Grant` function. Moderators can remove players and suspend
 them for up to a week; only staff can go further.
-
-## News on the computer
-
-Cloud Save, **Custom items**, private, ID `larp-news`, key `text`.
 
 ## Who decides what
 

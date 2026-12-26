@@ -17,6 +17,9 @@ namespace Larpilla.Tests
     /// <summary>Plays the real game from its first scene and visits every map. Set LARPILLA_SHOTS to a folder to keep pictures.</summary>
     public sealed class StartTests
     {
+        [SetUp] public void Begin() => Services.StayOffline = true;
+        [TearDown] public void End() => Services.StayOffline = false;
+
         readonly List<string> errors = new List<string>();
         void Hear(string text, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(text + "\n" + stack); }
 

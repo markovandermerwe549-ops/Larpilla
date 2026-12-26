@@ -1,6 +1,7 @@
 """The LARPILLA hero ape: one implicit body, sculpted in metres. Faces -Y, +X is the ape's left. Only the +X half is described.
 
-It has no legs. The body ends in a soft, round base that it rests on, and everything else is done by the arms.
+A plush toy that came alive: one smooth round head, big glossy eyes, a drawn-on mouth, a sewn-on belly patch, three
+fat fingers. It has no legs. The body ends in a soft, round base that it rests on.
 """
 import numpy as np
 from .sdf import Sculpt, rot
@@ -10,17 +11,19 @@ HEAD_SCALE, HEAD_SHIFT, HEAD_O = 1.10, np.array([0, -.012, -.062]), np.array([0,
 def H(*p): return (np.array(p, float) - HEAD_O) * HEAD_SCALE + HEAD_O + HEAD_SHIFT      # head sketch space -> body space
 def Hinv(P): return (np.asarray(P) - HEAD_O - HEAD_SHIFT) / HEAD_SCALE + HEAD_O
 hs = lambda *r: tuple(HEAD_SCALE * np.array(r, float))
-EYE, EYE_R = H(.0570, -.1010, .8320), .0525 * HEAD_SCALE
-MOUTH_C, MOUTH_R = H(0, -.128, .7120), np.array([.0640, .0980, .0250]) * HEAD_SCALE
+EYE, EYE_R = H(.0580, -.0980, .8300), .0540 * HEAD_SCALE
+MOUTH_C, MOUTH_R = H(0, -.112, .7180), np.array([.0600, .0840, .0260]) * HEAD_SCALE
 S = np.array([.190, .006, .535]); ARM = unit([.780, .02, -.625]); E = S + ARM * .255; FORE = unit([.735, -.075, -.672]); W = E + FORE * .255
 HX = FORE; HN = unit(np.cross(HX, [0, 1, 0])); HN = HN if HN[2] > 0 else -HN; HY = np.cross(HN, HX); HY = HY if HY[1] > 0 else -HY
-HS = 1.16                                                                                   # hand scale
+HS = 1.24                                                                                   # hand scale
 def hand(l, w, n): return W + (HX * l + HY * w + HN * n) * HS
-FINGERS = {
-    'index':  [hand(.082, -.0285, .000), hand(.114, -.0325, -.002), hand(.139, -.0340, -.009), hand(.158, -.0345, -.018)],
-    'middle': [hand(.087, .0005, .002), hand(.122, .0005, .000), hand(.149, .0005, -.008), hand(.170, .0005, -.018)],
-    'ring':   [hand(.080, .0290, -.001), hand(.110, .0325, -.003), hand(.134, .0340, -.010), hand(.152, .0345, -.019)],
-    'thumb':  [hand(.026, -.0290, -.007), hand(.048, -.0540, -.014), hand(.070, -.0690, -.021), hand(.089, -.0765, -.028)]}
+FINGERS = {   # two fat fingers and a thumb
+    'index':  [hand(.074, -.0215, .000), hand(.106, -.0255, -.001), hand(.133, -.0280, -.008), hand(.155, -.0290, -.017)],
+    'middle': [hand(.074, .0215, .000), hand(.106, .0255, -.001), hand(.133, .0280, -.008), hand(.155, .0290, -.017)],
+    'thumb':  [hand(.022, -.0300, -.006), hand(.045, -.0560, -.012), hand(.067, -.0720, -.019), hand(.086, -.0810, -.026)]}
+FINGER_R = {'index': .0205, 'middle': .0205, 'thumb': .0200}
+EAR, EAR_TURN = H(.1660, .0120, .8200), (0, -4, -40)
+BELLY_C, BELLY_R = np.array([0, .388]), np.array([.1130, .1290])                             # the patch, seen from the front (x, z)
 BASE, BASE_R = np.array([0, .010, .325]), np.array([.164, .144, .125])                        # what it sits on. With the eyes 51 cm up, where the game rests them, it just touches the ground
 MATHAND = np.stack([HX, HY, HN], 1)
 
@@ -30,35 +33,24 @@ def clump(s, a, b, r, curl, k=.026, tip=.010):
     s.limb(k).chain([a, m1, m2, b], [r, r * .82, r * .52, tip], .012)
 
 def sculpt(fur=True, carve_mouth=True):
-    s = Sculpt(); h = HEAD_SCALE
-    s.ell(BASE, BASE_R, .06).ell((0, -.010, .392), (.178, .158, .118), .06).ell((0, .008, .480), (.196, .150, .128), .07)
-    s.cone((.040, .026, .590), (.176, .014, .542), .078, .082, .06).cone((0, .020, .560), (0, .012, .690), .122, .112, .06)
-    # skull is a wide dome; cheeks sit low and round
-    s.ell(H(0, .016, .838), hs(.152, .146, .134), .05).ell(H(0, -.020, .762), hs(.146, .116, .092), .05).ell(H(.092, -.022, .748), hs(.062, .068, .066), .035)
-    s.cone(H(0, -.1160, .8860), H(.050, -.1140, .8990), .0230 * h, .0240 * h, .030).cone(H(.050, -.1140, .8990), H(.106, -.076, .8820), .0240 * h, .0190 * h, .026)
-    # muzzle: a broad soft loaf with a gentle upper lip
-    s.ell(H(0, -.112, .7560), hs(.088, .074, .046), .040).cone(H(0, -.1800, .7440), H(.046, -.156, .7400), .0190 * h, .0170 * h, .024).cone(H(.046, -.156, .7400), H(.076, -.108, .7340), .0170 * h, .0150 * h, .026)
-    s.ell(H(0, -.1790, .7790), hs(.0290, .0160, .0140), .022).ell(H(.0165, -.1810, .7750), hs(.0130, .0125, .0110), .012)
-    # jaw and lower lip, sculpted open so the mouth has a true inside
-    s.ell(H(0, -.080, .6790), hs(.086, .088, .040), .034).ell(H(0, -.126, .6620), hs(.056, .046, .027), .030).cone(H(0, -.1690, .6800), H(.044, -.146, .6830), .0150 * h, .0140 * h, .018).cone(H(.044, -.146, .6830), H(.072, -.104, .7020), .0140 * h, .0130 * h, .020)
-    # arms: forearms heavier than upper arms, flaring into a fur cuff above the wrist
-    s.ell(S + [.004, 0, .002], (.082, .078, .076), .055).cone(S, E, .068, .055, .03, bulge=.006).cone(E, W - FORE * .030, .054, .0540, .022, bulge=.0090).cone(W - FORE * .034, W + FORE * .010, .0500, .0360, .010)
-    s.box(hand(.046, 0, 0), np.array([.048, .0430, .0185]) * HS, .0180 * HS, .020, MATHAND).ell(hand(.026, -.022, -.010), np.array([.028, .020, .015]) * HS, .014, MATHAND)
-    for k, r in (('index', .0168), ('middle', .0176), ('ring', .0164), ('thumb', .0182)): s.limb(.013).chain(FINGERS[k], [r * HS, r * HS * .98, r * HS * .95, r * HS * .90], .004)
-    Re = rot(0, -8, 26); s.limb(.024).ell(H(.166, .024, .838), hs(.0235, .0480, .0540), .01, Re)
+    s = Sculpt()
+    # a smooth pear, narrow at the shoulders
+    s.ell(BASE, BASE_R, .06).ell((0, -.008, .392), (.177, .156, .120), .06).ell((0, .008, .482), (.180, .146, .126), .08)
+    s.cone((.036, .024, .588), (.170, .012, .540), .074, .074, .08).cone((0, .018, .560), (0, .010, .690), .118, .112, .07)
+    # one round head: a dome, and a soft pouch for the lower face
+    s.ell(H(0, .012, .826), hs(.158, .150, .142), .05).ell(H(0, -.046, .7480), hs(.128, .106, .088), .075).ell(H(0, -.102, .7440), hs(.082, .056, .056), .060)
+    # arms: plain soft tubes
+    s.ell(S + [.000, 0, .000], (.076, .073, .070), .070).cone(S, E, .064, .055, .04, bulge=.002).cone(E, W - FORE * .020, .055, .0480, .035, bulge=.0050).cone(W - FORE * .03, W + FORE * .02, .0470, .0420, .03)
+    s.box(hand(.042, 0, 0), np.array([.044, .0420, .0225]) * HS, .0220 * HS, .034, MATHAND).ell(hand(.030, -.022, -.008), np.array([.030, .024, .019]) * HS, .020, MATHAND)
+    for k in FINGERS: r = FINGER_R[k] * HS; s.limb(.020).chain(FINGERS[k], [r, r, r * .98, r * .94], .006)
+    Re = rot(*EAR_TURN); s.limb(.022).ell(EAR, hs(.0225, .0500, .0540), .01, Re)
     if fur:
-        # crest: a swept-forward quiff of overlapping tapered locks
-        for r0, r1, w, c in (((0, -.050, .940), (.004, -.196, .984), .050, [0, -.006, .044]), ((.004, .000, .952), (.010, -.128, 1.042), .050, [.002, -.004, .040]), ((.004, .052, .944), (.014, -.030, 1.074), .048, [.002, .006, .030]),
-                             ((.036, -.036, .938), (.070, -.154, .960), .040, [.012, -.004, .030]), ((.040, .024, .938), (.088, -.050, 1.004), .042, [.014, .002, .026])): clump(s, H(*r0), H(*r1), w, c, .036, .0055)
-        clump(s, H(.108, -.004, .776), H(.202, .014, .716), .050, [.022, -.004, .012], .036, .006); clump(s, H(.092, -.004, .732), H(.166, .012, .640), .048, [.028, -.004, .000], .036, .006)
-        clump(s, E + np.array([-.006, .010, -.004]), E + np.array([.034, .088, -.082]), .046, [.012, .022, .008], .03, .006)
-        clump(s, W - FORE * .052 + HN * .012, W + FORE * .026 + HN * .044, .038, HN * .012, .024, .006); clump(s, W - FORE * .052 + HY * .016, W + FORE * .020 + HY * .050, .038, HY * .012, .024, .006); clump(s, W - FORE * .052 - HY * .014, W + FORE * .018 - HY * .046, .036, -HY * .012, .024, .006)
-        clump(s, (0, .112, .326), (0, .204, .286), .050, [0, .010, .016], .04, .009)   # one tuft where a tail would be
+        s.limb(.03).ell((0, .160, .300), (.040, .038, .040), .01)   # a pompom for a tail
     s.base()
-    s.ell(H(.1810, .0010, .8390), hs(.0165, .0310, .0360), .010, Re, carve=True)
-    s.ell(EYE, (EYE_R * 1.05,) * 3, .010, carve=True)
-    s.ell(H(.0140, -.1920, .7745), hs(.0062, .0090, .0052), .005, rot(35, 0, 20), carve=True)
-    if carve_mouth: s.ell(MOUTH_C, MOUTH_R, .010, carve=True)
+    s.ell(EAR + Re @ np.array([.0190, 0, 0]) * HEAD_SCALE, hs(.0150, .0335, .0370), .010, Re, carve=True)
+    s.ell(EYE, (EYE_R * 1.035,) * 3, .012, carve=True)
+    s.ell(H(.0135, -.1560, .7760), hs(.0046, .0110, .0056), .004, rot(0, 0, 8), carve=True)
+    if carve_mouth: s.ell(MOUTH_C, MOUTH_R, .008, carve=True)
     return s
 
 class Mirrored:
@@ -77,24 +69,28 @@ def ss(a, lo, hi): t = np.clip((a - lo) / (hi - lo), 0, 1); return t * t * (3 - 
 def mouth_gap(P):
     """Height of the sculpted-open mouth above each (x, y)."""
     q = (np.asarray(P) - MOUTH_C) / MOUTH_R; return MOUTH_R[2] * np.sqrt(np.clip(1 - q[:, 0] ** 2 - np.clip(np.abs(q[:, 1]) - .12, 0, None) ** 2, 0, None))
+SMILE = .16
 def close_targets(P):
-    """Where the inner lips have to go for the mouth to shut in a faint smile: (constrained mask, dz)."""
+    """Where the inner lips have to go for the mouth to shut in one plain line, a little lower in the middle: (constrained mask, dz)."""
     P = np.asarray(P, float); g = mouth_gap(P); z = P[:, 2] - MOUTH_C[2]; m = np.linalg.norm((P - MOUTH_C) / (MOUTH_R + .004), axis=1) < 1.0
-    up = z >= 0; dz = np.where(up, -.78 * g, 1.16 * g); return m, dz
+    up = z >= 0; dz = np.where(up, -(1 + SMILE) * g, (1 - SMILE) * g); return m, dz
+
+def belly_edge(P):
+    """Metres outside (+) or inside (-) the belly patch, and how far round it a point is, 0..1."""
+    X, Z = P[:, 0] / BELLY_R[0], (P[:, 2] - BELLY_C[1]) / BELLY_R[1]; Z = Z * (1 - .10 * Z)   # a little fuller at the bottom, like an egg
+    return (np.sqrt(np.abs(X) ** 2.2 + np.abs(Z) ** 2.2) - 1) * BELLY_R[0], np.arctan2(X, Z) / (2 * np.pi) + .5
 
 def masks(P, N):
-    """Skin/fur layout in 3D, so the paint never sees a UV seam. Returns face, belly, skin(hands, ears), mouth."""
-    P = np.array(P, float); P[:, 0] = np.abs(P[:, 0]); q = Hinv(P); x, y, z = q.T; nz = noise3(P * 46) - .5; nf = noise3(P * 130 + 9) - .5; j = nz * .011 + nf * .007
-    eye = np.hypot(x - .0560, (z - .8420) * .96) - .0760; muz = (np.sqrt((x / .110) ** 2 + ((z - .7220) / .083) ** 2) - 1) * .083; k = .034; hh = np.clip(k - np.abs(eye - muz), 0, None) / k; d = np.minimum(eye, muz) - hh ** 3 * k / 6
-    face = (1 - ss(d + j, -.004, .004)) * (1 - ss(y, -.030, .002)) * (q[:, 2] > .60)
-    bx = np.clip((x - .026) / .058, 0, 1); bz = .9010 + .0100 * np.sin(bx * np.pi) - .004 * bx; bd = np.hypot(x - (.026 + .058 * bx), z - bz) - (.0125 - .0045 * bx); face = face * ss(bd + j * .9, -.003, .003)
-    X, Y, Z = P.T; t = np.clip((Z - .258) / .264, 0, 1); w = .130 * np.sin(np.clip(t * 1.22, 0, 1) * np.pi / 2) ** .72; top = .522 + .016 * np.cos(np.clip(X / .125, 0, 1) * np.pi * 2) * 1.0
-    sd = np.maximum(X - w, Z - top); belly = (1 - ss(sd + j * 1.2, -.005, .005)) * (1 - ss(N[:, 1], -.12, .10)) * (Z > .245) * (X < .16)
-    L = P - W; l, a, n = (L @ HX) / HS, (L @ HY) / HS, (L @ HN) / HS; nn = N @ HN; isarm = X > .42
-    pal = ss(l + j, -.002, .010) * (1 - ss(nn, -.40, -.05)); fin = ss(l + j * 1.4, .060, .074); th = ss(-a + j, .036, .046) * ss(l, .012, .03); hands = np.maximum(np.maximum(pal, fin), th) * isarm
-    eq = (P - H(.176, .006, .8390)) @ rot(0, -8, 26) / np.array(hs(.0300, .0390, .0445)); ear = (1 - ss(np.linalg.norm(eq, axis=1) + j * 6, .86, 1.0)) * (N[:, 1] < .55)
-    m = (P - MOUTH_C) / (MOUTH_R + .0030); mouth = 1 - ss(np.linalg.norm(m, axis=1), .97, 1.02)
-    return face, belly, np.clip(hands + ear, 0, 1), mouth
+    """Skin/fur layout in 3D, so the paint never sees a UV seam. Returns face, belly, skin(palms, ears), mouth."""
+    P = np.array(P, float); P[:, 0] = np.abs(P[:, 0]); q = Hinv(P); x, y, z = q.T; nz = noise3(P * 46) - .5; nf = noise3(P * 150 + 9) - .5; j = nz * .003 + nf * .004
+    eye = np.hypot(x - .0585, (z - .8330)) - .0735; muz = (np.sqrt((np.abs(x) / .1120) ** 2.3 + (np.abs(z - .7420) / .0930) ** 2.3) - 1) * .093; k = .036; hh = np.clip(k - np.abs(eye - muz), 0, None) / k; d = np.minimum(eye, muz) - hh ** 3 * k / 6
+    face = (1 - ss(d + j, -.0025, .0025)) * (1 - ss(y, -.030, .002)) * (q[:, 2] > .60)
+    sd, _ = belly_edge(P); belly = (1 - ss(sd + j, -.0025, .0025)) * (1 - ss(N[:, 1], -.12, .10)) * (P[:, 2] > .245) * (P[:, 0] < .16)
+    L = P - W; l, a, n = (L @ HX) / HS, (L @ HY) / HS, (L @ HN) / HS; nn = N @ HN; isarm = P[:, 0] > .42
+    palm = ss(l + j, -.002, .008) * (1 - ss(nn + j * 14, -.34, -.12)) * isarm
+    eq = (P - (EAR + rot(*EAR_TURN) @ np.array([.0190, 0, 0]) * HEAD_SCALE)) @ rot(*EAR_TURN) / np.array(hs(.0300, .0375, .0410)); ear = (1 - ss(np.linalg.norm(eq, axis=1) + j * 8, .92, 1.0)) * (N[:, 1] < .60)
+    m = (P - MOUTH_C) / (MOUTH_R + .0022); mouth = 1 - ss(np.linalg.norm(m, axis=1), .975, 1.015)
+    return face, belly, np.clip(palm + ear, 0, 1), mouth
 
 import numba as nb
 @nb.njit(parallel=True, fastmath=True)

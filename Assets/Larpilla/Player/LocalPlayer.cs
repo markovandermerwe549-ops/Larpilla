@@ -82,6 +82,9 @@ namespace Larpilla.Player
             Teleported?.Invoke();
         }
 
+        /// <summary>Hands the body to another source of movement, such as a test that types on the computer.</summary>
+        public void Drive(IPlayerInput by) { Input?.Dispose(); Input = by; }
+
         void OnDestroy()
         {
             RenderPipelineManager.beginCameraRendering -= BeforeCamera;
@@ -90,7 +93,9 @@ namespace Larpilla.Player
         }
 
         /// <summary>Own eyes do not see their own face; mirrors and spectators do.</summary>
-        void BeforeCamera(ScriptableRenderContext context, Camera cam) => Shader.SetGlobalFloat(FirstPersonId, cam == eyes ? 1f : 0f);
+        void BeforeCamera(ScriptableRenderContext context, Camera cam) => Shader.SetGlobalFloat(FirstPersonId, cam == eyes || cam == ThroughMyEyes ? 1f : 0f);
+        /// <summary>A second camera that sees what the wearer sees, for filming.</summary>
+        public static Camera ThroughMyEyes;
 
         public void Teleport(Vector3 headPosition, float yaw)
         {

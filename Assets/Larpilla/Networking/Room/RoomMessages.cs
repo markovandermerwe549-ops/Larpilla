@@ -22,7 +22,7 @@ namespace Larpilla.Room
     {
         public byte Slot;
         public string AccountId = "", Name = "";
-        public byte FurR = 2, FurG = 6, FurB = 6;
+        public byte FurR = 47, FurG = 134, FurB = 232;
         public readonly ushort[] Outfit = new ushort[Wardrobe.Slots];
         public PlayerRights Rights;
         public bool Desktop, Host;
@@ -39,18 +39,17 @@ namespace Larpilla.Room
         }
         public static PlayerCard Read(ref NetReader r)
         {
-            var c = new PlayerCard { Slot = r.Byte(), AccountId = r.Text(64), Name = r.Text(16), FurR = Digit(r.Byte()), FurG = Digit(r.Byte()), FurB = Digit(r.Byte()) };
+            var c = new PlayerCard { Slot = r.Byte(), AccountId = r.Text(64), Name = r.Text(16), FurR = r.Byte(), FurG = r.Byte(), FurB = r.Byte() };
             int flags = r.Byte(); c.Rights = (PlayerRights)(flags & 3); c.Desktop = (flags & 64) != 0; c.Host = (flags & 128) != 0;
             for (int i = 0; i < c.Outfit.Length; i++) c.Outfit[i] = r.UShort();
             return c;
         }
-        public static byte Digit(int v) => (byte)Mathf.Clamp(v, 0, 9);
     }
 
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 4;
+        public const ushort ProtocolVersion = 5;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";
@@ -69,7 +68,7 @@ namespace Larpilla.Room
         {
             var r = new NetReader(bytes); t = new JoinTicket { Version = r.UShort() };
             if (r.Failed || t.Version != ProtocolVersion) return !r.Failed;  // an older build: readable enough to say so
-            t.Desktop = r.Bool(); t.AccountId = r.Text(64); t.Name = r.Text(16); t.FurR = PlayerCard.Digit(r.Byte()); t.FurG = PlayerCard.Digit(r.Byte()); t.FurB = PlayerCard.Digit(r.Byte()); t.ClaimedUnlocks = r.UInt();
+            t.Desktop = r.Bool(); t.AccountId = r.Text(64); t.Name = r.Text(16); t.FurR = r.Byte(); t.FurG = r.Byte(); t.FurB = r.Byte(); t.ClaimedUnlocks = r.UInt();
             int n = r.Byte(); if (n > 32) return false; t.Outfit = new ushort[n]; for (int i = 0; i < n; i++) t.Outfit[i] = r.UShort();
             return !r.Failed;
         }

@@ -1,5 +1,6 @@
 using System;
 using Larpilla.Player;
+using Larpilla.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -16,14 +17,13 @@ namespace Larpilla.Cosmetics
         [Tooltip("Width and height of the glass, which faces +Z.")] public Vector2 size = new Vector2(1.6f, 2f);
         public Renderer glass;
         public LayerMask layers = ~0;
-        public float range = 4.5f;
+        public float range = 11f;
 
         static readonly int LeftId = Shader.PropertyToID("_MainTex"), RightId = Shader.PropertyToID("_RightTex"), TintId = Shader.PropertyToID("_Color");
         readonly RenderTexture[] image = new RenderTexture[2];
         Camera cam;
         MaterialPropertyBlock block;
-        float shown;
-        int turn;
+        int turn; float due;
 
         void Start()
         {
@@ -31,35 +31,27 @@ namespace Larpilla.Cosmetics
             var g = new GameObject("Mirror Camera") { hideFlags = HideFlags.DontSave }; g.transform.SetParent(transform, false);
             cam = g.AddComponent<Camera>(); cam.enabled = false; cam.cullingMask = layers; cam.stereoTargetEye = StereoTargetEyeMask.None; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.useOcclusionCulling = false;
             var data = cam.GetUniversalAdditionalCameraData(); data.renderShadows = false; data.renderPostProcessing = false; data.requiresColorOption = CameraOverrideOption.Off; data.requiresDepthOption = CameraOverrideOption.Off; data.allowXRRendering = false;
-            Tint(0f);
         }
 
         void OnDisable() { for (int i = 0; i < 2; i++) if (image[i] != null) { image[i].Release(); Destroy(image[i]); image[i] = null; } }
 
-        void Tint(float k) { shown = k; glass.GetPropertyBlock(block); block.SetColor(TintId, Color.white * (0.94f * k)); if (image[0] != null) { block.SetTexture(LeftId, image[0]); block.SetTexture(RightId, image[1] != null ? image[1] : image[0]); } glass.SetPropertyBlock(block); }
+        void Show() { glass.GetPropertyBlock(block); block.SetColor(TintId, Color.white * 0.94f); block.SetTexture(LeftId, image[0]); block.SetTexture(RightId, image[1] != null ? image[1] : image[0]); glass.SetPropertyBlock(block); }
 
         void LateUpdate()
         {
             var player = LocalPlayer.Instance; if (player == null || player.eyes == null || cam == null) return;
-            Camera eyes = player.eyes; Vector3 to = eyes.transform.position - transform.position;
-            bool active = to.magnitude < range && Vector3.Dot(to, transform.forward) > 0.05f && Vector3.Dot(eyes.transform.forward, -to.normalized) > -0.2f && glass.isVisible;
-            float k = Mathf.MoveTowards(shown, active ? 1f : 0f, Time.deltaTime * 4f);
-            if (active)
-            {
-                bool stereo = XRSettings.isDeviceActive && eyes.stereoEnabled;
-                int height = PlayerProfile.Current.settings.quality == QualityLevel.Low ? 512 : 768, width = Mathf.RoundToInt(height * size.x / size.y);
-                Ensure(0, width, height); if (stereo) Ensure(1, width, height);
-                if (!stereo) Render(0, eyes.transform.position);
-                else
-                {   // one eye per frame on slower headsets: at 72 Hz nobody can tell, and it halves the cost
-                    bool both = PlayerProfile.Current.settings.quality == QualityLevel.High || shown < 1f; turn ^= 1;
-                    for (int e = 0; e < 2; e++) if (both || e == turn) Render(e, eyes.GetStereoViewMatrix(e == 0 ? Camera.StereoscopicEye.Left : Camera.StereoscopicEye.Right).inverse.MultiplyPoint(Vector3.zero));
-                }
-            }
-            if (active || k != shown) Tint(k);
+            Camera eyes = player.eyes; Vector3 to = eyes.transform.position - transform.position; float far = to.magnitude;
+            if (far > range || Vector3.Dot(to, transform.forward) < 0.03f || !UiKit.InView(eyes, glass.bounds)) return; // the last picture stays, so it never goes black
+            bool stereo = XRSettings.isDeviceActive && eyes.stereoEnabled, first = image[0] == null; int height = PlayerProfile.Current.settings.quality == QualityLevel.Low ? 512 : 768, width = Mathf.RoundToInt(height * size.x / size.y);
+            bool fresh = Ensure(0, width, height); if (stereo) fresh |= Ensure(1, width, height); if (fresh) Show();
+            // Up close every frame, or one eye per frame on slower headsets, which nobody can tell. Across the room, about 18 times a second for each eye.
+            if (!first && Time.unscaledTime < due) return; due = Time.unscaledTime + (far < 3f ? 0.006f : 0.028f);
+            if (!stereo) { Render(0, eyes.transform.position); return; }
+            bool both = first || PlayerProfile.Current.settings.quality == QualityLevel.High && far < 3f; turn ^= 1;
+            for (int e = 0; e < 2; e++) if (both || e == turn) Render(e, eyes.GetStereoViewMatrix(e == 0 ? Camera.StereoscopicEye.Left : Camera.StereoscopicEye.Right).inverse.MultiplyPoint(Vector3.zero));
         }
 
-        void Ensure(int i, int w, int h) { if (image[i] != null && image[i].width == w && image[i].height == h) return; if (image[i] != null) { image[i].Release(); Destroy(image[i]); } image[i] = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "Mirror", antiAliasing = 2, useMipMap = false }; }
+        bool Ensure(int i, int w, int h) { if (image[i] != null && image[i].width == w && image[i].height == h) return false; if (image[i] != null) { image[i].Release(); Destroy(image[i]); } image[i] = UiKit.Canvas("Mirror", w, h); return true; }
 
         void Render(int eye, Vector3 viewer)
         {

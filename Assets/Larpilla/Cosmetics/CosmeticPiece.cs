@@ -16,7 +16,6 @@ namespace Larpilla.Cosmetics
         public Motion[] motions = Array.Empty<Motion>();
         public ParticleSystem[] particles = Array.Empty<ParticleSystem>();
         [Tooltip("Sits on or in front of the face, so its wearer must not see it from inside.")] public bool hideFromWearer;
-        [Tooltip("Flattens the quiff underneath.")] public bool hatHair;
         public Renderer[] renderers = Array.Empty<Renderer>();
 
         Quaternion[] rest;

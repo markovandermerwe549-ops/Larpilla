@@ -14,7 +14,7 @@ using UnityEngine;
 namespace Larpilla.Online
 {
     /// <summary>
-    /// Finding each other: public matchmaking by mode, version, region and hardware; private rooms by code; and getting
+    /// Finding each other: public matchmaking by version, region and hardware; private rooms by code; and getting
     /// back in when a connection drops or the host leaves.
     /// </summary>
     public sealed class SessionService : ISessionService
@@ -24,13 +24,13 @@ namespace Larpilla.Online
         readonly NetRoom room; readonly List<string> regions = new List<string> { "Automatic" }; readonly List<string> regionIds = new List<string> { null }; readonly System.Security.Cryptography.RSAParameters key;
         ISession session; Goal goal; string code = ""; int attempt, ticket; bool busy;
 
-        public bool InRoom => room.IsOpen; public bool IsPrivate => room.IsOpen && room.Client.Private; public bool IsBusy => busy; public bool IsHost => room.IsOpen && room.IsHost;
+        public bool Available => true; public bool InRoom => room.IsOpen; public bool IsPrivate => room.IsOpen && room.Client.Private; public bool IsBusy => busy; public bool IsHost => room.IsOpen && room.IsHost;
         public string Code => room.IsOpen ? room.Client.Code : ""; public string Status { get; private set; } = "ONLINE";
         public int PlayerCount => room.IsOpen ? room.Client.Count : 1; public int MaxPlayers => RoomHost.Seats; public int Ping => room.IsOpen ? Mathf.RoundToInt(room.Client.Ping * 1000f) : 0;
         public IReadOnlyList<string> Regions => regions; public int Region { get; set; }
         public event Action Changed;
 
-        public SessionService(NetRoom room, string publicKey) { this.room = room; key = PlayerPass.ParseKey(publicKey); Region = PlayerProfile.Current.region; room.Opened += () => { busy = false; attempt = 0; Say("CONNECTED"); }; room.Closed += OnClosed; }
+        public SessionService(NetRoom room, string publicKey) { this.room = room; key = PlayerPass.ParseKey(publicKey); room.Opened += () => { busy = false; attempt = 0; Say("CONNECTED"); }; room.Closed += OnClosed; }
         void Say(string s) { Status = s; Changed?.Invoke(); }
 
         public async Task LoadRegions() { try { foreach (var r in await RelayService.Instance.ListRegionsAsync()) { regions.Add(string.IsNullOrEmpty(r.Description) ? r.Id : r.Description); regionIds.Add(r.Id); } } catch (Exception e) { Debug.Log("Regions could not be listed: " + e.Message); } if (Region >= regions.Count) Region = 0; Changed?.Invoke(); }
@@ -68,7 +68,7 @@ namespace Larpilla.Online
                 if (isPrivate) got = await JoinOrOpen(print, options);
                 else
                 {
-                    var filters = new List<FilterOption> { new FilterOption(FilterField.AvailableSlots, "0", FilterOperation.Greater), new FilterOption(FilterField.StringIndex1, Pool, FilterOperation.Equal), new FilterOption(FilterField.StringIndex2, Build, FilterOperation.Equal), new FilterOption(FilterField.StringIndex3, mode, FilterOperation.Equal) };
+                    var filters = new List<FilterOption> { new FilterOption(FilterField.AvailableSlots, "0", FilterOperation.Greater), new FilterOption(FilterField.StringIndex1, Pool, FilterOperation.Equal), new FilterOption(FilterField.StringIndex2, Build, FilterOperation.Equal) }; // whatever they are playing: company comes first, and modes are voted on inside
                     if (region != null) filters.Add(new FilterOption(FilterField.StringIndex4, region, FilterOperation.Equal));
                     got = await MultiplayerService.Instance.MatchmakeSessionAsync(new QuickJoinOptions { Filters = filters, Timeout = TimeSpan.FromSeconds(6), CreateSession = true }, options);
                 }

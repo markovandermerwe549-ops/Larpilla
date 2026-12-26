@@ -3,7 +3,7 @@ import sys, time, numpy as np, numba as nb, cv2, xatlas, os
 import bpy
 from . import bl, ape, ape_shape as A
 from .ape_shape import ss, noise3
-SRC = f'{ape.CACHE}/half_4700.npz'
+SRC = f'{ape.CACHE}/half_6200.npz'
 
 def layout():
     d = np.load(SRC); V, C, T, tag = d['open'], d['closed'], d['t'], d['tag']; c = V[T].mean(1); tt = tag[T[:, 0]]; q = A.Hinv(c)
@@ -45,7 +45,7 @@ def lic(P, F, freq, step, n):
     return o
 
 def flow(P, N):
-    q = A.Hinv(P); d = np.tile([0, .22, -1.], (len(P), 1)); fc = q - np.array([0, -.20, .80]); fc[:, 2] += .02; hd = ss(P[:, 2], .60, .68)[:, None]; d = d * (1 - hd) + hd * (fc / np.linalg.norm(fc, axis=1, keepdims=True) + [0, .5, -.15]); cr = (ss(q[:, 2], .950, .975) * ss(-np.abs(q[:, 0]), -.13, -.10))[:, None]; d = d * (1 - cr) + cr * np.array([.12, -1, .55])
+    q = A.Hinv(P); d = np.tile([0, .22, -1.], (len(P), 1)); fc = q - np.array([0, -.20, .80]); fc[:, 2] += .02; hd = ss(P[:, 2], .60, .68)[:, None]; d = d * (1 - hd) + hd * (fc / np.linalg.norm(fc, axis=1, keepdims=True) + [0, .5, -.15])
     ar = ss(P[:, 0], .20, .27)[:, None]; el = ss((P - A.E) @ A.ARM, -.04, .04)[:, None]; d = d * (1 - ar) + ar * (A.ARM * (1 - el) + A.FORE * el + [0, .25, -.15]); w = np.stack([noise3(P * 24 + k * 17) - .5 for k in range(3)], 1); d = d / np.linalg.norm(d, axis=1, keepdims=True) + w * .85; d -= (d * N).sum(1, keepdims=True) * N; return d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9)
 
 def paint(n=2048):
@@ -58,19 +58,21 @@ def paint(n=2048):
     ao = np.ones(len(P)); a = 1.
     for r in (.008, .022, .055): a = a * np.clip(.25 + .75 * S(pb + g * r) / r, 0, 1)
     ao[body] = a ** .55; print('surface', round(time.time() - t0, 1))
-    fa, be, sk, mo = A.masks(Ph, Nh); fa[~body] = be[~body] = sk[~body] = mo[~body] = 0; bare = np.maximum(np.maximum(fa, sk), mo); F = flow(Ph, Nh); st = lic(Ph, F, 1050., .0011, 10); cl = lic(Ph, F, 260., .0034, 9); z = lambda a: np.clip((a - a.mean()) / (a.std() + 1e-9) * .22 + .5, 0, 1); st, cl = z(st), z(cl); big = noise3(Ph * 15); q = A.Hinv(Ph)
-    strand = np.clip(.50 * st + .50 * cl, 0, 1); T3 = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); C = np.ones((len(P), 3)); lay = lambda c, m, h: c * (1 - m[:, None]) + (h if isinstance(h, np.ndarray) else T3(h)) * m[:, None]
-    v = (.235 + .50 * strand ** 1.15) * (.90 + .20 * big) * (.62 + .38 * ao); C = np.repeat(v[:, None], 3, 1); tint = np.ones(len(P)); fine = noise3(Ph * 900) * .5 + noise3(Ph * 380) * .5
-    # belly keeps its strands but wears its own bone colour; bare skin gets pores, blush and creases
-    C = lay(C, be, (T3('#e8dabd') * (.72 + .42 * strand)[:, None] * (.70 + .30 * ao)[:, None])); skin = T3('#d9c2a2') * (.90 + .16 * (fine - .5) + .10 * (big - .5))[:, None]; blush = np.exp(-(((q[:, 0] - .092) / .030) ** 2 + ((q[:, 2] - .762) / .026) ** 2)); skin = lay(skin, blush * .34, '#c9826c'); eye = np.exp(-((np.hypot(q[:, 0] - .057, q[:, 2] - .832) / .072) ** 4)); skin = lay(skin, eye * .30, '#a07c60'); nose = np.exp(-((q[:, 0] / .034) ** 2 + ((q[:, 2] - .777) / .020) ** 2)) * (q[:, 1] < -.15); skin = lay(skin, nose * .55, '#8c6654'); lip = np.exp(-(np.abs(np.linalg.norm((Ph - A.MOUTH_C) / A.MOUTH_R, axis=1) - 1.02) / .10) ** 2); skin = lay(skin, lip * .50, '#a8685a'); skin *= (.62 + .38 * ao)[:, None]
-    lx = (Ph - A.W) @ A.HX / A.HS; ln = (Ph - A.W) @ A.HN / A.HS; crease = sum(np.exp(-((lx - c) / .0022) ** 2) for c in (.114, .121, .139, .147)) * (Ph[:, 0] > .5); hsk = T3('#8d6f5d') * (.86 + .22 * (fine - .5) + .16 * (big - .5))[:, None]; pad = ss(-(Nh @ A.HN), .1, .7) * (Ph[:, 0] > .5); hsk = lay(hsk, pad * .55, '#a98470'); hsk = lay(hsk, np.clip(crease, 0, 1) * .40, '#4f3a30'); inner = (Ph[:, 2] > .6) * 1.; hsk = lay(hsk, inner * .8, '#b98f79'); hsk *= (.55 + .45 * ao)[:, None]
-    C = lay(C, sk, hsk); C = lay(C, fa, skin); nail = np.zeros(len(P))
-    for f, r in (('index', .0168), ('middle', .0176), ('ring', .0164), ('thumb', .0182)): tip = A.FINGERS[f][3]; u = A.unit(A.FINGERS[f][3] - A.FINGERS[f][2]); up = A.HN - (A.HN @ u) * u; up = A.unit(up if f != 'thumb' else up + A.HY * -.5); side = np.cross(u, up); w = Ph - tip; e = np.sqrt(((w @ u - .002) / .0125) ** 2 + ((w @ side) / .0118) ** 2); nail = np.maximum(nail, (1 - ss(e, .86, 1.0)) * ((w @ up) > .006) * (np.linalg.norm(w, axis=1) < .035))
-    C = lay(C, nail, T3('#2e2622') * (1 + .5 * (fine[:, None] - .5))); depth = np.clip((Ph[:, 1] - A.MOUTH_C[1]) / A.MOUTH_R[1] * .5 + .5, 0, 1); C = lay(C, mo, T3('#a34a48') * (1 - .82 * depth[:, None]))
-    te = tg_ == 1; C[te] = T3('#efe5cd') * (.80 + .20 * np.clip(np.abs(Ph[te, 2] - A.MOUTH_C[2]) * -30 + 1.2, 0, 1))[:, None]; to = tg_ == 2; C[to] = T3('#c8626a') * (.82 + .2 * noise3(Ph[to] * 420) - .28 * np.exp(-(Ph[to, 0] / .004) ** 2))[:, None]; li = tg_ == 3; C[li] = T3('#c3a582') * (.90 + .2 * (fine[li] - .5))[:, None]
-    tint = 1 - np.maximum(np.maximum(bare, be), nail); tint[~body] = 0; furm = np.maximum(tint, be); rough = .90 * np.ones(len(P)); rough = rough * (1 - bare) + .58 * bare; rough = rough * (1 - nail) + .28 * nail; rough[te] = .18; rough[to] = .30; rough[li] = .62; rough = rough * (1 - mo) + .35 * mo; print('paint', round(time.time() - t0, 1))
+    fa, be, sk, mo = A.masks(Ph, Nh); fa[~body] = be[~body] = sk[~body] = mo[~body] = 0; bare = np.maximum(np.maximum(fa, sk), mo); F = flow(Ph, Nh); st = lic(Ph, F, 1250., .0008, 9); cl = lic(Ph, F, 340., .0022, 8); z = lambda a: np.clip((a - a.mean()) / (a.std() + 1e-9) * .22 + .5, 0, 1); st, cl = z(st), z(cl); big = noise3(Ph * 15); q = A.Hinv(Ph); ax = np.abs(q[:, 0])
+    strand = np.clip(.55 * st + .45 * cl, 0, 1); T3 = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); lay = lambda c, m, h: c * (1 - m[:, None]) + (h if isinstance(h, np.ndarray) else T3(h)) * m[:, None]; fine = noise3(Ph * 900) * .5 + noise3(Ph * 380) * .5
+    # short, even plush: bright enough that the colour a player picks is the colour they get
+    v = (.645 + .30 * (strand - .5)) * (.955 + .09 * big) * (.66 + .34 * ao); C = np.repeat(v[:, None], 3, 1); felt = (1 + .10 * (fine - .5) + .13 * (strand - .5) + .06 * (big - .5))[:, None]
+    # the sewn-on belly patch: pale plush, a pulled-in edge and a row of stitches
+    sd, turn = A.belly_edge(Ph); C = lay(C, be, T3('#ddd6cb') * felt * (.70 + .30 * ao)[:, None]); hem = np.exp(-(sd / .0022) ** 2) * np.clip(be * 4, 0, 1) * (Nh[:, 1] < 0); dash = ss(.5 - np.abs((turn * 44) % 1 - .5), .16, .24); st_ = np.exp(-((sd + .0105) / .0017) ** 2) * dash * be; C = lay(C, hem * .45, '#8d8478'); C = lay(C, st_ * .72, '#8f8577')
+    # face, palms and ears: the same pale felt, with a drawn-on mouth and two dots for a nose
+    skin = T3('#e2dbd0') * felt; skin = lay(skin, np.exp(-(((ax - .094) / .026) ** 2 + ((q[:, 2] - .748) / .022) ** 2)) * .13, '#e59a92'); skin *= (.62 + .38 * ao)[:, None]; pale = lay(T3('#d8d0c4') * felt * (.58 + .42 * ao)[:, None], (Ph[:, 2] > .6) * .55, '#c9b8ad')
+    C = lay(C, sk, pale); C = lay(C, fa, skin); dot = (1 - ss(np.hypot(ax - .0135, (q[:, 2] - .7760) * .86), .0046, .0066)) * (q[:, 1] < -.10) * body; C = lay(C, dot, '#231a1c')
+    rim = np.linalg.norm((Ph - A.MOUTH_C) / A.MOUTH_R, axis=1); line = np.exp(-((rim - 1.0) / .052) ** 2) * (q[:, 1] < -.05) * body; depth = np.clip((Ph[:, 1] - A.MOUTH_C[1]) / A.MOUTH_R[1] * .5 + .5, 0, 1); C = lay(C, mo, T3('#6a2c33') * (1 - .84 * depth[:, None])); C = lay(C, np.clip(line * 1.15, 0, 1), '#241a1c')
+    te = tg_ == 1; to = tg_ == 2; C[to] = T3('#e0808a') * (.90 + .12 * noise3(Ph[to] * 300) - .20 * np.exp(-(Ph[to, 0] / .004) ** 2))[:, None]; li = tg_ == 3; C[li] = (.60 + .10 * (fine[li] - .5))[:, None]
+    tint = 1 - np.maximum(np.maximum(np.maximum(bare, be), dot), np.clip(line, 0, 1)); tint[~body] = 0; furm = np.maximum(tint, be); raised = tint.copy(); tint[li] = 1; rough = .92 * (1 - bare) + .80 * bare; rough[to] = .32; rough[li] = .80; rough = rough * (1 - mo) + .40 * mo; crease = 1.4 * hem + .8 * st_; print('paint', round(time.time() - t0, 1))
     # normals: sculpt detail in tangent space plus strand relief
-    hmap = np.zeros((n, n), np.float32); hmap[k] = furm * (strand - .5) * 1.0 + bare * (fine - .5) * .10 - np.clip(crease, 0, 1) * sk * .3; mk = k.astype(np.uint8); Bn = np.cross(N0, Tn) * sgn[:, None]; Tn /= np.linalg.norm(Tn, axis=1, keepdims=True) + 1e-9; Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-9; nx, ny, nz = (Nh * Tn).sum(1), (Nh * Bn).sum(1), np.clip((Nh * N0).sum(1), .2, 1); nx[~body] = ny[~body] = 0; nx, ny = np.clip(nx / nz, -1.2, 1.2), np.clip(ny / nz, -1.2, 1.2)
+    hmap = np.zeros((n, n), np.float32); hmap[k] = furm * (strand - .5) * .62 + bare * (fine - .5) * .16 + raised * 1.5 - crease - 1.2 * dot;   # the fur stands proud of the face and the patch
+    mk = k.astype(np.uint8); Bn = np.cross(N0, Tn) * sgn[:, None]; Tn /= np.linalg.norm(Tn, axis=1, keepdims=True) + 1e-9; Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-9; nx, ny, nz = (Nh * Tn).sum(1), (Nh * Bn).sum(1), np.clip((Nh * N0).sum(1), .2, 1); nx[~body] = ny[~body] = 0; nx, ny = np.clip(nx / nz, -1.2, 1.2), np.clip(ny / nz, -1.2, 1.2)
     gx = cv2.Sobel(hmap, cv2.CV_32F, 1, 0, scale=1 / 8.); gy = cv2.Sobel(hmap, cv2.CV_32F, 0, 1, scale=1 / 8.); er = cv2.erode(mk, np.ones((3, 3), np.uint8)); gx *= er; gy *= er; calm = ss(P[:, 0], 0., .012); nx = nx - gx[k] * 2.6 * calm; ny = ny - gy[k] * 2.6 * calm; l = np.sqrt(nx * nx + ny * ny + 1); nx, ny = nx / l, ny / l
     def img(ch, fill):
         a = np.zeros((n, n, ch.shape[1]), np.float32); a[k] = ch; inv = (1 - mk).astype(np.uint8); _, lab = cv2.distanceTransformWithLabels(inv, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); yy, xx = np.nonzero(k); lut = np.zeros((lab.max() + 1, 2), int); lut[lab[k]] = np.c_[yy, xx]; far = cv2.distanceTransform(inv, cv2.DIST_L2, 5) < 24; m2 = (~k) & far; s = lut[lab[m2]]; a[m2] = a[s[:, 0], s[:, 1]]; a[~k & ~far] = fill; return a[::-1]

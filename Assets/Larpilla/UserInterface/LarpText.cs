@@ -46,15 +46,7 @@ namespace Larpilla.UI
                 float baseline = y - font.Ascent * size;
                 foreach (char ch in line)
                 {
-                    if (ch != ' ' && font.TryGet(ch, out var g))
-                    {
-                        int i = V.Count;
-                        float x0 = -x - g.x * size, y0 = baseline + g.y * size, x1 = x0 - g.w * size, y1 = y0 + g.h * size; // reads toward local -X, see UiKit.At
-                        V.Add(new Vector3(x0, y0)); V.Add(new Vector3(x0, y1)); V.Add(new Vector3(x1, y1)); V.Add(new Vector3(x1, y0));
-                        U.Add(new Vector2(g.u0, g.v0)); U.Add(new Vector2(g.u0, g.v1)); U.Add(new Vector2(g.u1, g.v1)); U.Add(new Vector2(g.u1, g.v0));
-                        C.Add(tint); C.Add(tint); C.Add(tint); C.Add(tint);
-                        T.Add(i); T.Add(i + 1); T.Add(i + 2); T.Add(i); T.Add(i + 2); T.Add(i + 3);
-                    }
+                    if (ch != ' ' && font.TryGet(ch, out var g)) Quad(g, -x, baseline, 0f, size, tint, V, U, C, T); // reads toward local -X, see UiKit.At
                     x += font.Advance(ch) * size;
                 }
                 y -= font.Line * size;
@@ -64,7 +56,21 @@ namespace Larpilla.UI
             mesh.RecalculateBounds();
         }
 
-        float Measure(LarpFont f, string s) { float w = 0f; foreach (char c in s) w += f.Advance(c); return w * size; }
+        float Measure(LarpFont f, string s) => Width(f, s, size);
+        static float Width(LarpFont f, string s, float size) { float w = 0f; foreach (char c in s) w += f.Advance(c); return w * size; }
+
+        /// <summary>One line of text centred on a point, added to a mesh someone else is building. Reads toward local -X, like everything here.</summary>
+        public static void Append(string line, Face face, float size, Vector3 centre, Color32 tint, List<Vector3> v, List<Vector2> u, List<Color32> c, List<int> t)
+        {
+            LarpFont font = LarpFont.Get(face); float x = Width(font, line, size) * -0.5f, baseline = centre.y + (font.Line * 0.5f - font.Ascent) * size;
+            foreach (char ch in line) { if (ch != ' ' && font.TryGet(ch, out var g)) Quad(g, centre.x - x, baseline, centre.z, size, tint, v, u, c, t); x += font.Advance(ch) * size; }
+        }
+        static void Quad(in LarpFont.Glyph g, float left, float baseline, float z, float size, Color32 tint, List<Vector3> v, List<Vector2> u, List<Color32> c, List<int> t)
+        {
+            int i = v.Count; float x0 = left - g.x * size, y0 = baseline + g.y * size, x1 = x0 - g.w * size, y1 = y0 + g.h * size;
+            v.Add(new Vector3(x0, y0, z)); v.Add(new Vector3(x0, y1, z)); v.Add(new Vector3(x1, y1, z)); v.Add(new Vector3(x1, y0, z)); u.Add(new Vector2(g.u0, g.v0)); u.Add(new Vector2(g.u0, g.v1)); u.Add(new Vector2(g.u1, g.v1)); u.Add(new Vector2(g.u1, g.v0));
+            for (int k = 0; k < 4; k++) c.Add(tint); t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3);
+        }
 
         void Split(LarpFont font)
         {

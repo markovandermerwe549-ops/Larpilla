@@ -54,7 +54,7 @@ namespace Larpilla.EditorTools
         static void World(Job j)
         {
             string name = j.Map.name, atlas = Forge.Root + "Textures/T_" + AtlasName(j.Map.atlas); var a = Forge.Load<Texture2D>(j.Folder + $"T_{name}_LightA.png"); var b = Forge.TryLoad<Texture2D>(j.Folder + $"T_{name}_LightB.png"); float flip = Forge.RowFlip();
-            var ground = Forge.Mat($"M_{name}_World", "Larpilla/World", m => { m.SetTexture("_Albedo", Forge.Load<Texture2DArray>(atlas + "_Albedo.jpg")); m.SetTexture("_Surface", Forge.Load<Texture2DArray>(atlas + "_Surface.jpg")); m.SetTexture("_LightA", a); m.SetTexture("_LightB", b != null ? b : Texture2D.blackTexture); m.SetFloat("_LightRange", 6f); m.SetFloat("_RowFlip", flip); m.SetFloat("_Sheen", name == "City" || name == "Caves" ? 1.5f : 1f); });
+            var ground = Forge.Mat($"M_{name}_World", "Larpilla/World", m => { m.SetTexture("_Albedo", Forge.Load<Texture2DArray>(atlas + "_Albedo.jpg")); m.SetTexture("_Surface", Forge.Load<Texture2DArray>(atlas + "_Surface.jpg")); m.SetTexture("_LightA", a); m.SetTexture("_LightB", b != null ? b : Texture2D.blackTexture); m.SetFloat("_LightRange", 6f); m.SetFloat("_RowFlip", flip); m.SetFloat("_Sheen", name == "City" || name == "Caves" ? 1.5f : name == "Den" ? 0.6f : 1f); if (name == "Den") m.SetFloat("_Detail", 0.55f); });
             var leaves = Forge.Mat($"M_{name}_Foliage", "Larpilla/Foliage", m => { m.SetFloat("_Wind", name == "Mountains" ? 0.12f : 0.35f); m.SetColor("_Fire", PulseColour(j.Map.pulse)); });
             var parent = Forge.Child(j.Root, "World").transform; var all = new Bounds(); bool any = false;
             foreach (var kv in Forge.Meshes(j.Folder + name + ".fbx"))
@@ -105,7 +105,7 @@ namespace Larpilla.EditorTools
         static readonly Dictionary<string, Action<Job, MapMark>> Kinds = new Dictionary<string, Action<Job, MapMark>>
         {
             ["spawn"] = null, ["entry"] = null, ["hide"] = null, ["shop"] = null, ["patrol"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, ["checkpoint"] = null, // the last three are placed all at once, from the same facts the host uses
-            ["computer"] = (j, m) => Put(j, m, "Computer"), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["fuse"] = (j, m) => Put(j, m, "FuseBox").GetComponent<FuseBox>().index = m.index, ["exit"] = (j, m) => Put(j, m, "ExitDoor"), ["gravitydial"] = (j, m) => Put(j, m, "GravityDial"),
+            ["computer"] = (j, m) => Put(j, m, "Computer"), ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["fuse"] = (j, m) => Put(j, m, "FuseBox").GetComponent<FuseBox>().index = m.index, ["exit"] = (j, m) => Put(j, m, "ExitDoor"), ["gravitydial"] = (j, m) => Put(j, m, "GravityDial"),
             ["scoreboard"] = (j, m) => Put(j, m, "Scoreboard").GetComponent<Scoreboard>().size = Size(m), ["modeboard"] = (j, m) => Put(j, m, "ModeBoard").GetComponent<ModeBoard>().size = Size(m), ["parkourboard"] = (j, m) => Put(j, m, "ParkourBoard").GetComponent<ParkourBoard>().size = Size(m), ["arcade"] = (j, m) => Put(j, m, "ReflexWall").GetComponent<ReflexWall>().size = Size(m), ["dispenser"] = (j, m) => Put(j, m, "ToyDispenser").GetComponent<ToyDispenser>().size = Size(m),
             ["board"] = (j, m) => Put(j, m, "NoticeBoard"), ["stand"] = (j, m) => Put(j, m, "ShopStand").GetComponent<ShopStand>().index = m.index, ["campfire"] = (j, m) => Put(j, m, "Campfire"), ["hearth"] = (j, m) => Put(j, m, "Hearth"),
             ["ropeswing"] = (j, m) => { var g = Put(j, m, "RopeSwing"); float k = m.length > 0f ? m.length / 4f : 1f; g.transform.localScale = new Vector3(1f, k, 1f); g.GetComponent<Pendulum>().length = 4f * k; }, ["swing"] = (j, m) => Put(j, m, "Swing"),
@@ -117,6 +117,7 @@ namespace Larpilla.EditorTools
             ["waterfall"] = Waterfall, ["sunshaft"] = Shaft, ["fireflies"] = Fireflies, ["drips"] = Drips, ["leaves"] = (j, m) => Weather(j, 1, 6f, 7f, 0.11f, 10f, new Color(0.85f, 0.55f, 0.22f), new Vector3(-0.5f, -1.1f, -0.4f), new Vector3(0.6f, -0.6f, 0.6f), 0.7f, null), ["snowfall"] = (j, m) => Weather(j, 2, 80f, 6f, 0.035f, 7f, Color.white, new Vector3(-0.9f, -1.6f, -0.6f), new Vector3(0.3f, -1.0f, 0.4f), 0.35f, null), ["rain"] = Rain
         };
 
+        static readonly Color[] Inks = { Palette.Teal, Palette.Hazard, Palette.Bone, Palette.Card, Palette.Bone };
         static Vector2 Size(MapMark m) => new Vector2(m.width, m.height);
         static GameObject Put(Job j, MapMark m, string prefab) => Forge.Use(prefab, j.Things, m.position, m.Rotation);
         static GameObject Empty(Job j, MapMark m, string name) { var g = Forge.Child(j.Things, name); g.transform.SetPositionAndRotation(m.position, m.Rotation); return g; }
@@ -130,7 +131,7 @@ namespace Larpilla.EditorTools
 
         static void Mirror(Job j, MapMark m)
         {
-            var g = Empty(j, m, "Mirror"); var mirror = g.AddComponent<Mirror>(); mirror.size = Size(m); mirror.layers = ~(1 << Layers.Stage);
+            var g = Empty(j, m, "Mirror"); var mirror = g.AddComponent<Mirror>(); mirror.size = Size(m); mirror.layers = ~Layers.Unseen;
             mirror.glass = Forge.Skin(Forge.Child(g.transform, "Glass"), Forge.Pane(m.width, m.height), Forge.Mat("M_Mirror", "Larpilla/Screen", k => { k.SetFloat("_Mirror", 1f); k.EnableKeyword("LARP_MIRROR"); }));
             const float T = 0.09f; void Bar(Vector3 at, float turn, float length) { var b = Forge.Prop("plank", g.transform, "Frame", still: true); b.transform.localPosition = at; b.transform.localRotation = Quaternion.Euler(0f, 0f, turn); b.transform.localScale = new Vector3(length, 1f, 1f); }
             foreach (int s in new[] { -1, 1 }) { Bar(new Vector3(0f, s * (m.height * 0.5f + T * 0.4f), 0.01f), 0f, m.width + T * 2f); Bar(new Vector3(s * (m.width * 0.5f + T * 0.4f), 0f, 0.008f), 90f, m.height + T); }
@@ -138,8 +139,8 @@ namespace Larpilla.EditorTools
 
         static void Hoop(Job j, MapMark m)
         {
-            var g = Empty(j, m, "Hoop"); var h = g.AddComponent<Hoop>(); h.radius = m.radius; Vector3 court = j.Of("ball").Aggregate(Vector3.zero, (a, b) => a + b.position) / Mathf.Max(1, j.Of("ball").Count()) - m.position; float side = Mathf.Sign(court.x);
-            var board = Forge.Child(g.transform, "Score"); board.transform.SetPositionAndRotation(m.position + new Vector3(-side * 0.375f, 0.93f, 0f), Quaternion.LookRotation(new Vector3(side, 0f, 0f))); h.score = Label(board, "0", 0.22f, Palette.Hazard, Face.Mono);
+            var g = Empty(j, m, "Hoop"); var h = g.AddComponent<Hoop>(); h.radius = m.radius;
+            var board = Forge.Child(g.transform, "Score"); board.transform.SetPositionAndRotation(m.position + m.Rotation * new Vector3(0f, 0.76f, -0.42f), m.Rotation); h.score = Label(board, "0", 0.22f, Palette.Hazard, Face.Mono);
             h.confetti = Forge.Particles(Forge.Child(g.transform, "Confetti", new Vector3(0f, 0.1f, 0f)), Forge.Sprite("M_Confetti", Color.white), 3, 0f, 1.6f, 0.06f, 2.6f, 60, Color.white); var main = h.confetti.main; main.playOnAwake = false; main.loop = false; main.gravityModifier = 0.5f; main.startColor = new ParticleSystem.MinMaxGradient(Palette.Hazard, Palette.Teal); var e = h.confetti.emission; e.SetBursts(new[] { new ParticleSystem.Burst(0f, 34) }); Forge.Emit(h.confetti, ParticleSystemShapeType.Sphere, Vector3.one, 0.2f);
         }
         static LarpText Label(GameObject g, string text, float size, Color color, Face face) { var t = g.AddComponent<LarpText>(); g.GetComponent<MeshRenderer>().sharedMaterial = Forge.Load<Material>(Forge.Resources + "M_Text.mat"); t.Text = text; t.size = size; t.color = color; t.face = face; return t; }
@@ -155,7 +156,7 @@ namespace Larpilla.EditorTools
             bool crown = m.kind == "crown"; string what = crown ? j.Map.name : m.item; var g = Empty(j, m, "Treasure"); var t = g.AddComponent<TreasureSpot>(); t.spin = Forge.Child(g.transform, "Turntable").transform;
             (UnlockRule rule, string line, string model) = what switch
             {
-                "Forest" => (UnlockRule.CrowsNest, "THE CROW'S NEST! THE REAL CROWN IS YOURS", "crown_gold"), "City" => (UnlockRule.Free, "KING OF THE ROOFTOPS", "crown_cardboard"), "Mountains" => (UnlockRule.Free, "TOP OF THE WORLD", "crown_gold"),
+                "Den" => (UnlockRule.CrowsNest, "YOU MADE IT TO THE TOP! THE REAL CROWN IS YOURS", "crown_gold"), "Forest" => (UnlockRule.CrowsNest, "THE CROW'S NEST! THE REAL CROWN IS YOURS", "crown_gold"), "City" => (UnlockRule.Free, "KING OF THE ROOFTOPS", "crown_cardboard"), "Mountains" => (UnlockRule.Free, "TOP OF THE WORLD", "crown_gold"),
                 "golden_banana" => (UnlockRule.GoldenBanana, "THE GOLDEN BANANA! THERE IS A NEW BERET IN THE SHOP", "golden_banana"), "golden_token" => (UnlockRule.Free, "A GOLDEN TOKEN. NO MACHINE TAKES THEM ANY MORE", "token"), "dragon_hoard" => (UnlockRule.Free, "YOU ROBBED A CARDBOARD DRAGON", "chest"), "ice_throne" => (UnlockRule.Free, "LONG MAY YOU REIGN, OR UNTIL IT MELTS", ""),
                 _ => throw new InvalidOperationException("No treasure called " + what)
             };

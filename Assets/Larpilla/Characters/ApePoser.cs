@@ -5,8 +5,8 @@ namespace Larpilla.Characters
     public enum ApeBone
     {
         Root, Hips, Spine, Chest, Neck, Head,
-        Clavicle_L, UpperArm_L, Forearm_L, Hand_L, Index1_L, Index2_L, Index3_L, Middle1_L, Middle2_L, Middle3_L, Ring1_L, Ring2_L, Ring3_L, Thumb1_L, Thumb2_L, Thumb3_L,
-        Clavicle_R, UpperArm_R, Forearm_R, Hand_R, Index1_R, Index2_R, Index3_R, Middle1_R, Middle2_R, Middle3_R, Ring1_R, Ring2_R, Ring3_R, Thumb1_R, Thumb2_R, Thumb3_R,
+        Clavicle_L, UpperArm_L, Forearm_L, Hand_L, Index1_L, Index2_L, Index3_L, Middle1_L, Middle2_L, Middle3_L, Thumb1_L, Thumb2_L, Thumb3_L,
+        Clavicle_R, UpperArm_R, Forearm_R, Hand_R, Index1_R, Index2_R, Index3_R, Middle1_R, Middle2_R, Middle3_R, Thumb1_R, Thumb2_R, Thumb3_R,
         Eye_L, LidUpper_L, LidLower_L, Eye_R, LidUpper_R, LidLower_R,
         Count
     }
@@ -33,7 +33,7 @@ namespace Larpilla.Characters
     /// </summary>
     public sealed class ApePoser
     {
-        const int N = (int)ApeBone.Count;
+        const int N = (int)ApeBone.Count, Fingers = 3;
         /// <summary>Bind pose joint positions, for a model standing at the origin facing +Z.</summary>
         public readonly Vector3[] Bind = new Vector3[N];
         /// <summary>World position of each joint and its rotation away from the bind pose.</summary>
@@ -73,14 +73,15 @@ namespace Larpilla.Characters
         {
             a.Clavicle = I(clavicle); a.Upper = a.Clavicle + 1; a.Fore = a.Clavicle + 2; a.Hand = a.Clavicle + 3; a.Finger = a.Clavicle + 4;
             a.UpperLength = (Bind[a.Fore] - Bind[a.Upper]).magnitude; a.ForeLength = (Bind[a.Hand] - Bind[a.Fore]).magnitude;
-            Vector3 index = Bind[a.Finger], middle = Bind[a.Finger + 3], ring = Bind[a.Finger + 6], thumb = Bind[a.Finger + 9];
-            Vector3 fwd = (middle - Bind[a.Hand]).normalized, across = (index - ring).normalized; // toward the thumb side
+            // Two fat fingers and a thumb. Pointing means the gap between the two fingers points.
+            Vector3 index = Bind[a.Finger], middle = Bind[a.Finger + 3], thumb = Bind[a.Finger + 6];
+            Vector3 fwd = ((index + middle) * 0.5f - Bind[a.Hand]).normalized, across = (index - middle).normalized; // toward the thumb side
             Vector3 up = Vector3.Cross(fwd, across) * -a.Side;
             up = (up - fwd * Vector3.Dot(up, fwd)).normalized;
             a.HandBasis = Quaternion.LookRotation(fwd, up);
             a.CurlAxis = Vector3.Cross(up, fwd).normalized; // positive angles close the hand
-            Vector3 tip = Bind[a.Finger + 11] - thumb;
-            a.ThumbAxis = Vector3.Cross(tip.normalized, (Bind[a.Finger + 3] - thumb).normalized - up * 0.6f).normalized;
+            Vector3 tip = Bind[a.Finger + 8] - thumb;
+            a.ThumbAxis = Vector3.Cross(tip.normalized, (index - thumb).normalized - up * 0.6f).normalized;
         }
 
         /// <summary>Forget motion history after a teleport.</summary>
@@ -181,10 +182,10 @@ namespace Larpilla.Characters
             Vector3 bone = (Position[a.Hand] - elbow).normalized;
             Turn[a.Fore] = Quaternion.Slerp(Quaternion.identity, Twist(Turn[a.Hand] * Quaternion.Inverse(Turn[a.Fore]), bone), 0.5f) * Turn[a.Fore];
 
-            for (int f = 0; f < 4; f++)
+            for (int f = 0; f < Fingers; f++)
             {
-                float curl = f == 0 ? index : f == 3 ? thumb : grip;
-                float relaxed = f == 3 ? 6f : 14f, closed = f == 3 ? 38f : 74f;
+                bool isThumb = f == Fingers - 1; float curl = f == 0 ? index : isThumb ? thumb : grip;
+                float relaxed = isThumb ? 6f : 14f, closed = isThumb ? 36f : 66f;
                 Quaternion turn = Turn[a.Hand];
                 int parent = a.Hand;
                 for (int j = 0; j < 3; j++)
@@ -192,7 +193,7 @@ namespace Larpilla.Characters
                     int b = a.Finger + f * 3 + j;
                     float angle = Mathf.Lerp(relaxed * (j == 0 ? 0.6f : 1f), closed * (j == 2 ? 0.75f : 1f), curl);
                     Position[b] = Position[parent] + Turn[parent] * (Bind[b] - Bind[parent]);
-                    turn = turn * Quaternion.AngleAxis(angle, f == 3 ? a.ThumbAxis : a.CurlAxis);
+                    turn = turn * Quaternion.AngleAxis(angle, isThumb ? a.ThumbAxis : a.CurlAxis);
                     Turn[b] = turn;
                     parent = b;
                 }
@@ -232,10 +233,10 @@ namespace Larpilla.Characters
                 float x = Mathf.Clamp(Mathf.Atan2(look.x, Mathf.Max(look.z, 0.05f)) * Mathf.Rad2Deg, -28f, 28f), y = Mathf.Clamp(Mathf.Atan2(look.y, Mathf.Max(new Vector2(look.x, look.z).magnitude, 0.05f)) * Mathf.Rad2Deg, -22f, 20f);
                 if (look.z < 0f) x = y = 0f;
                 Turn[eye] = head * Quaternion.Euler(-y, x, 0f);
-                // Lids ride along with the gaze, which is most of what makes eyes look alive.
+                // Lids hide inside the socket until they are needed, and meet a little below the middle.
                 float blink = Mathf.Clamp01(t.Blink);
-                Turn[up] = head * Quaternion.Euler(Mathf.Lerp(-y * 0.55f, 52f, blink), 0f, 0f);
-                Turn[low] = head * Quaternion.Euler(Mathf.Lerp(-y * 0.30f, -34f, blink), 0f, 0f);
+                Turn[up] = head * Quaternion.Euler(Mathf.Lerp(0f, 77f, blink), 0f, 0f);
+                Turn[low] = head * Quaternion.Euler(Mathf.Lerp(0f, -56f, blink), 0f, 0f);
             }
         }
     }

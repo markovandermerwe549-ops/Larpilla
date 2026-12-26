@@ -36,6 +36,7 @@ namespace Larpilla.EditorTools
         {
             Forge.Mat("M_Text", "Larpilla/Text", m => m.SetTexture("_MainTex", Forge.Tex("T_LarpFont")), Forge.Resources);
             Forge.Mat("M_Panel", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetFloat("_Gloss", 0.25f); }, Forge.Resources);
+            Forge.Mat("M_CameraPicture", "Larpilla/Screen", null, Forge.Resources);
         }
         static LocomotionSettings Settings()
         {
@@ -51,7 +52,7 @@ namespace Larpilla.EditorTools
             // Unity adds one of these by itself to anything named _LOD0, _LOD1... It measures from the model, which stays behind while the bones move, and hides the whole ape. ApeAvatar picks the detail level.
             foreach (var g in model.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(g);
             var bones = model.GetComponentsInChildren<Transform>(true); Transform Bone(string n) => bones.First(b => b.name == n); var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true); SkinnedMeshRenderer Skin(string n) => skins.First(s => s.name == n);
-            var fur = Forge.Mat("M_Ape", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_Ape_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_Ape_Normal")); }); var eye = Forge.Mat("M_ApeEye", "Larpilla/Eye", m => m.SetTexture("_MainTex", Forge.Tex("T_Ape_Eye")));
+            var fur = Forge.Mat("M_Ape", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_Ape_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_Ape_Normal")); var c = JsonUtility.FromJson<Forge.FurPatch>(System.IO.File.ReadAllText(Forge.Root + "CharacterModels/Larpilla_Ape.json")); m.SetVector("_Collar", new Vector4(c.u, c.v, c.half)); m.SetFloat("_FurGain", 2.6f); }); var eye = Forge.Mat("M_ApeEye", "Larpilla/Eye", m => m.SetTexture("_MainTex", Forge.Tex("T_Ape_Eye")));
             var ape = root.AddComponent<ApeAvatar>(); ape.model = model.transform; ape.isLocal = local; ape.eyes = Skin("Ape_Eyes"); ape.bodies = new[] { Skin("Ape_LOD0"), Skin("Ape_LOD1"), Skin("Ape_LOD2") };
             foreach (var s in skins) { s.sharedMaterial = s == ape.eyes ? eye : fur; s.rootBone = Bone("Hips"); s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; }
             ape.probes = root.AddComponent<ProbeLit>(); ape.probes.renderers = skins.Cast<Renderer>().ToArray(); ape.probes.point = Bone("Chest");
@@ -71,7 +72,7 @@ namespace Larpilla.EditorTools
             var eyes = Forge.Child(p.trackingSpace, "Eyes"); eyes.tag = "MainCamera"; var cam = p.eyes = eyes.AddComponent<Camera>(); cam.nearClipPlane = 0.03f; cam.farClipPlane = 420f; cam.allowHDR = false; cam.allowMSAA = true; cam.clearFlags = CameraClearFlags.Skybox; eyes.AddComponent<AudioListener>();
             var data = cam.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; data.renderShadows = false; data.requiresDepthOption = CameraOverrideOption.Off; data.requiresColorOption = CameraOverrideOption.Off;
             var head = eyes.AddComponent<TrackedPoseDriver>(); head.positionInput = Read("Head Position", "<XRHMD>/centerEyePosition", "Vector3"); head.rotationInput = Read("Head Rotation", "<XRHMD>/centerEyeRotation", "Quaternion"); head.trackingStateInput = Read("Head Tracking", "<XRHMD>/trackingState", "Integer"); head.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
-            var ring = Forge.Child(eyes.transform, "Comfort Ring").AddComponent<UI.Vignette>(); ring.player = p; ring.material = Forge.Mat("M_Vignette", "Larpilla/Fade", m => m.SetColor("_Color", Color.black));
+            var ring = Forge.Child(eyes.transform, "Comfort Ring", layer: Layers.Private).AddComponent<UI.Vignette>(); ring.player = p; ring.material = Forge.Mat("M_Vignette", "Larpilla/Fade", m => m.SetColor("_Color", Color.black));
 
             p.probe = Forge.Child(g.transform, "Probe", layer: 2).AddComponent<SphereCollider>(); p.probe.isTrigger = true; p.probe.radius = 0.05f; // only ever used to measure overlaps
             Rigidbody Pusher(string name, float radius) { var b = Forge.Child(g.transform, name, layer: Layers.Body); b.AddComponent<SphereCollider>().radius = radius; var r = b.AddComponent<Rigidbody>(); r.isKinematic = true; r.useGravity = false; r.interpolation = RigidbodyInterpolation.None; r.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; return r; }
@@ -80,9 +81,10 @@ namespace Larpilla.EditorTools
             p.avatar = Ape(g.transform, true); var sound = p.avatar.gameObject.AddComponent<SurfaceAudio>(); sound.player = p; sound.avatar = p.avatar;
             sound.slide = Forge.Speaker(Forge.Child(p.trackingSpace, "Slide Sound"), Forge.Loop("slide"), 0f, 0f); sound.wind = Forge.Speaker(Forge.Child(p.trackingSpace, "Rush Sound"), Forge.Loop("rush"), 0f, 0f);
             var grab = g.AddComponent<Grabber>(); grab.player = p; grab.loose = 1 << Layers.Loose | 1 << Layers.Block;
-            var toast = Forge.Child(g.transform, "Toast").AddComponent<Toast>(); toast.eyes = eyes.transform; var rules = g.AddComponent<ModePresenter>(); rules.player = p; rules.toast = toast;
-            var menu = Forge.Child(g.transform, "Wrist Menu").AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
-            var panel = Forge.Child(g.transform, "Developer Panel").AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
+            var toast = Forge.Child(g.transform, "Toast", layer: Layers.Private).AddComponent<Toast>(); toast.eyes = eyes.transform; var rules = g.AddComponent<ModePresenter>(); rules.player = p; rules.toast = toast;
+            var menu = Forge.Child(g.transform, "Wrist Menu", layer: Layers.Private).AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
+            Forge.Child(g.transform, "Terms", layer: Layers.Private).AddComponent<TermsPanel>().player = p;
+            var panel = Forge.Child(g.transform, "Developer Panel", layer: Layers.Private).AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
             Forge.Save(g, Forge.Prefabs + "Player.prefab");
         }
 
@@ -91,7 +93,7 @@ namespace Larpilla.EditorTools
         static void Cosmetic(string key)
         {
             const string Folder = Forge.Root + "Cosmetics/Models/"; var info = Forge.Info(Folder + key + ".json"); var meshes = File.Exists(Folder + key + ".fbx") ? Forge.Meshes(Folder + key + ".fbx") : new Dictionary<string, Mesh>();
-            var g = new GameObject(key); var piece = g.AddComponent<CosmeticPiece>(); piece.hideFromWearer = info.hideFromWearer; piece.hatHair = info.hatHair; var parts = new List<CosmeticPiece.Part>(); var draw = new List<Renderer>(); var pivots = new Dictionary<string, Transform>();
+            var g = new GameObject(key); var piece = g.AddComponent<CosmeticPiece>(); piece.hideFromWearer = info.hideFromWearer; var parts = new List<CosmeticPiece.Part>(); var draw = new List<Renderer>(); var pivots = new Dictionary<string, Transform>();
             foreach (var p in info.parts)
             {   // the outer object sits at the ape's own origin, the inner one where the part turns
                 var hang = Forge.Child(g.transform, p.name).transform; var turn = Forge.Child(hang, "Pivot", p.pivot); draw.Add(Forge.Skin(turn, meshes[p.name], Forge.Props)); pivots[p.name] = turn.transform; parts.Add(new CosmeticPiece.Part { root = hang, bone = (ApeBone)Enum.Parse(typeof(ApeBone), p.bone) });
@@ -145,9 +147,13 @@ namespace Larpilla.EditorTools
         {
             Make("Computer", g =>
             {
-                Forge.Prop("computer", g.transform, "Case", still: true); var t = g.AddComponent<TerminalView>(); t.screen = At(g.transform, "Screen", Forge.Anchor("computer", "screen")); t.keyBed = At(g.transform, "Key Bed", Forge.Anchor("computer", "keyBed")); t.keycap = Forge.Meshes(Forge.Models + "keycap.fbx").Values.First();
-                t.keyMaterial = Forge.Mat("M_Key", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetFloat("_Gloss", 0.30f); }); t.hum = Forge.Speaker(g, Forge.Loop("computer"), 0.35f, 1f, 0.5f, 5f, true); g.AddComponent<VolumeFollower>().loudness = 0.35f;
-                var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, 0.36f, -0.26f), new Vector3(0.66f, 0.62f, 0.32f)); Forge.Box(solid, new Vector3(0f, 0.022f, 0.21f), new Vector3(0.80f, 0.044f, 0.28f)); Forge.Tagged(solid.transform, SurfaceType.Plastic);
+                Transform On(string part) => At(g.transform, part, Forge.Anchor("computer", part)); Forge.Prop("computer", g.transform, "Case", still: true); var t = g.AddComponent<TerminalView>(); t.screen = On("screen"); t.keyBed = On("keyBed"); t.sliders = On("sliders"); t.swatch = On("swatch");
+                t.hum = Forge.Speaker(g, Forge.Loop("computer"), 0.35f, 1f, 0.5f, 5f, true); g.AddComponent<VolumeFollower>().loudness = 0.35f; void Block(string name, Vector3 at, Vector3 size, Quaternion? turn = null) => Forge.Tagged(Forge.Box(Forge.Child(g.transform, name, at, turn), Vector3.zero, size), SurfaceType.Plastic);
+                Block("Solid Monitor", new Vector3(0.170f, 0.555f, -0.150f), new Vector3(0.74f, 0.52f, 0.34f)); Block("Solid Lamp", new Vector3(-0.390f, 0.515f, -0.060f), new Vector3(0.35f, 0.43f, 0.34f)); Block("Solid Desk", new Vector3(0f, 0.150f, -0.060f), new Vector3(1.18f, 0.30f, 0.44f)); Vector3 n = t.keyBed.localRotation * Vector3.forward; Block("Solid Keys", new Vector3(0f, 0.180f, 0.250f) - n * 0.040f, new Vector3(1.20f, 0.35f, 0.06f), t.keyBed.localRotation);
+            });
+            Make("CameraPad", g =>
+            {
+                Transform On(string part) => At(g.transform, part, Forge.Anchor("campad", part)); Forge.Prop("campad", g.transform, "Body"); var c = g.AddComponent<Capture.CameraPad>(); c.screen = On("screen"); c.controls = On("controls"); c.back = On("back"); c.front = On("front"); c.lamps = g.GetComponentsInChildren<Renderer>().Where(r => r.name == "lamp").ToArray();
             });
             Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("ModeBoard", g => g.AddComponent<ModeBoard>()); Make("ParkourBoard", g => g.AddComponent<ParkourBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("GravityDial", g => g.AddComponent<GravityDial>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>()); Make("ToyDispenser", g => g.AddComponent<ToyDispenser>());
             Make("NoticeBoard", g => { Forge.Prop("notice", g.transform, "Posts", still: true); var b = Forge.Child(g.transform, "Rules", new Vector3(0f, 0f, 0.05f)).AddComponent<ModeBoard>(); b.size = new Vector2(1.34f, 0.96f); var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, -0.05f, -0.01f), new Vector3(1.5f, 1.3f, 0.08f)); Forge.Tagged(solid.transform, SurfaceType.Wood); });

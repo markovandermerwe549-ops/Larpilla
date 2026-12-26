@@ -9,6 +9,10 @@ namespace Larpilla.Physics
     {
         public LocalPlayer player;
         public LayerMask loose = ~0;
+        /// <summary>Hands that are busy with something this component does not manage, such as the camera.</summary>
+        public static readonly bool[] Taken = new bool[2]; static Grabber one;
+        public static bool Holding(int hand) => one != null && one.held[hand] != null;
+        void OnEnable() { one = this; Taken[0] = Taken[1] = false; }
         readonly Throwable[] held = new Throwable[2]; readonly bool[] was = new bool[2]; readonly Collider[] near = new Collider[12];
         readonly Vector3[,] trail = new Vector3[2, 6]; readonly Quaternion[] lastTurn = { Quaternion.identity, Quaternion.identity }; readonly Vector3[] spin = new Vector3[2]; int at;
 
@@ -21,7 +25,7 @@ namespace Larpilla.Physics
                 bool left = h == 0, grab = left ? player.Frame.LeftGrab : player.Frame.RightGrab; Vector3 p = left ? player.Body.Left.Position : player.Body.Right.Position; Quaternion q = left ? player.LeftHandRotation : player.RightHandRotation;
                 (q * Quaternion.Inverse(lastTurn[h])).ToAngleAxis(out float angle, out Vector3 axis); if (angle > 180f) angle -= 360f; spin[h] = Vector3.Lerp(spin[h], float.IsInfinity(axis.x) ? Vector3.zero : axis * (angle * Mathf.Deg2Rad / dt), 0.4f); lastTurn[h] = q; trail[h, at] = p;
                 if (held[h] != null && !held[h].HeldHere) held[h] = null; // someone else took it
-                if (grab && !was[h] && held[h] == null)
+                if (grab && !was[h] && held[h] == null && !Taken[h])
                 {
                     int n = UnityEngine.Physics.OverlapSphereNonAlloc(p + q * new Vector3(0f, -0.02f, 0.06f), 0.17f, near, loose, QueryTriggerInteraction.Collide); Throwable best = null; float far = 99f;
                     for (int i = 0; i < n; i++) { var t = near[i].GetComponentInParent<Throwable>(); if (t == null || t.HeldHere) continue; float d = (t.transform.position - p).sqrMagnitude; if (d < far) { far = d; best = t; } }

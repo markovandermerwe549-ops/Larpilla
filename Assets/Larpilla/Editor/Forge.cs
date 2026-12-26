@@ -70,7 +70,9 @@ namespace Larpilla.EditorTools
         [Serializable] public sealed class MotionInfo { public string name; public Vector3 axis; public float speed, swing; }
         [Serializable] public sealed class SkinInfo { public string name, material; }
         [Serializable] public sealed class AnchorInfo { public string name; public Vector3 position, forward, up; public Quaternion Turn => Quaternion.LookRotation(forward, up); }
-        [Serializable] public sealed class ModelInfo { public string key, preset; public bool hideFromWearer, hatHair; public PartInfo[] parts; public MotionInfo[] motions; public SkinInfo[] skins; public AnchorInfo[] anchors; }
+        [Serializable] public sealed class ModelInfo { public string key, preset; public bool hideFromWearer; public PartInfo[] parts; public MotionInfo[] motions; public SkinInfo[] skins; public AnchorInfo[] anchors; }
+        /// <summary>Where the ape's texture has a patch of plain fur, for the collar its wearer sees.</summary>
+        [Serializable] public sealed class FurPatch { public float u, v, half; }
         public static ModelInfo Info(string path) => JsonUtility.FromJson<ModelInfo>(File.ReadAllText(path));
 
         /// <summary>Instantiates a prop from the art pipeline: one child per part, sitting at its pivot.</summary>

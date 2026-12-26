@@ -39,6 +39,7 @@ Material:
     - _State: 0
     - _StateAmount: 0
     m_Colors:
+    - _Collar: {r: 0.438, g: 0.1899, b: 0.0624, a: 0}
     - _FurColor: {r: 0.089999996, g: 0.65, b: 0.59, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

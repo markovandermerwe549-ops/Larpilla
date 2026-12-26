@@ -3,7 +3,7 @@
 ## The idea in one paragraph
 
 Everything that decides something is plain C# with no Unity objects in it: movement, game rules, name checks, the room's
-referee and its messages, the ape's pose, the computer's pages. It runs in the game, in Unity's test runner and in a
+referee and its messages, the ape's pose, what the computer does with a key. It runs in the game, in Unity's test runner and in a
 console program without Unity. Around it sits a thin layer that reads controllers, asks PhysX, draws and makes noise.
 
 ## Folders under `Assets/Larpilla`
@@ -17,7 +17,8 @@ console program without Unity. Around it sits a thin layer that reads controller
 | `GameModes` | One class per mode on top of `GameMode`. They see players, times and events, nothing else |
 | `Networking` | `Protocol`: poses, interpolation, movement checks. `Room`: host, client, passes, the creature's mind. The rest joins them to Netcode |
 | `Online` | Unity Cloud: accounts, rooms, friends, voice. Define `LARPILLA_OFFLINE` to build without it |
-| `Maps` | Per map: meshes, collision, light. `Scripts`: streaming, air, light volumes, everything you can touch |
+| `Maps` | The room: meshes, collision, light. `Scripts`: loading, air, light volumes, everything you can touch |
+| `Capture` | The camera: `CameraPad`, `Recorder` and where films go. The headset's encoder is `Assets/Plugins/Android/LarpRecorder.java` |
 | `Cosmetics`, `Computer`, `UserInterface`, `Audio`, `Physics`, `Moderation`, `DeveloperTools`, `Settings`, `Shaders` | What they say |
 | `Editor` | Builds prefabs, scenes and players from all of the above |
 
@@ -36,12 +37,12 @@ everyone else. Poses go up 24 times a second in 40 bytes, are checked (`Movement
 those nearby (`InterestPolicy`). `SnapshotBuffer` plays other people's movement a moment late and smooth. If the host
 leaves, the room closes and its players try to meet again under the same code.
 
-## Maps
+## The map
 
-The seven maps lie in one world at fixed places (`export_map.WORLD`), joined by tunnels. A tunnel is long enough to load
-the next map before you reach its shutter, so there are no loading screens after the first.
+There is one, and it is where you wake up: `larpart/maps/den.py`. More could share its world at fixed places
+(`export_map.WORLD`), with tunnels long enough to load the next one before you reach it.
 
-Light is baked twice per map: once for lamps that never change, once for those that do (alarm, fire, neon, tubes). The
+Light is baked twice: once for lamps that never change, once for the alarm. The
 shader adds the second one times a number, so the alarm really sweeps the walls for the price of one texture read. Apes and
 props take their light from a grid of six-sided probes (`LightVolume`). On Quest 3 and PC they also cast a real shadow.
 
@@ -53,6 +54,7 @@ props take their light from a grid of six-sided probes (`LightVolume`). On Quest
 | A mode's rules | `GameModes/TagModes.cs`, `WorldModes.cs` |
 | Add a mode | A class, an entry in `GameModeId` and in `GameMode.Create`; bump the protocol version |
 | Add a cosmetic | A `@piece` in `cosmetics.py`, a line in `CosmeticData.cs`, then *Build Everything* |
-| Add something to a map | A mark in the map's Python file, an entry in `MapForge.Kinds` |
+| Add something to the room | A mark in `den.py`, an entry in `MapForge.Kinds` |
+| What the terms say | `UserInterface/TermsPanel.cs`. They come back whenever the version changes |
 | What a surface sounds or grips like | `SurfaceAudio.cs`, `SurfaceType.cs` |
 | What the backend allows | `Backend/LarpillaCloud/Module.cs` |

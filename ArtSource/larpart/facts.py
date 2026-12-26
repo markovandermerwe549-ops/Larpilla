@@ -6,6 +6,7 @@ from .export_map import WORLD
 LAVA = dict(Den=.95, Forest=2.1, City=2.4, Caves=-15.0, Mountains=4.5, Backrooms=.75, Playground=1.25)   # metres above each map's own zero
 TOYS = ('CUSHION', 'DUCK', 'CRATE', 'BARREL')
 U = lambda p: dict(zip('xyz', B.unity(np.asarray(p, float)).round(3).tolist()))
+SHIPPED = ('Den',)   # the maps that are in the game. The others are kept as sources only
 def nav(k, W, cell=.6):
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector; T = np.concatenate([c[0] for c in k.col]).astype(float); t = BVHTree.FromPolygons([Vector(v) for v in T.reshape(-1, 3)], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(T))]); lo, hi = T.min((0, 1)), T.max((0, 1)); w, h = int(np.ceil((hi[0] - lo[0]) / cell)), int(np.ceil((hi[1] - lo[1]) / cell)); ok = np.zeros((h, w), bool)
     for j in range(h):
@@ -17,7 +18,8 @@ def nav(k, W, cell=.6):
     o = B.unity(np.array([hi[0], hi[1], 0.]) + W); return dict(origin=dict(zip('xyz', o.round(3).tolist())), cell=cell, width=w, height=h, open=''.join('1' if v else '0' for v in ok.ravel()))
 def build():
     maps = []
-    for n, (name, W) in enumerate(WORLD.items()):
+    for n, name in enumerate(SHIPPED):
+        W = WORLD[name]
         m, k = B.load(name); W = np.array(W, float); T = np.concatenate([c[0] for c in k.col]); a, b = B.unity(T.min((0, 1)) + W), B.unity(T.max((0, 1)) + W); lo, hi = np.minimum(a, b), np.maximum(a, b); of = lambda kind: [U(np.array(q['pos']) + W) for q in sorted((q for q in k.marks if q['kind'] == kind), key=lambda q: q.get('index', 0))]
         loose = [q for q in k.marks if q['kind'] in ('ball', 'throwable')]; props = [dict(id=100 * (n + 1) + i, kind='BALL' if q['kind'] == 'ball' else TOYS[q.get('index', i) % 4], at=U(np.array(q['pos']) + W)) for i, q in enumerate(loose)]
         d = dict(name=name, min=dict(zip('xyz', lo.round(2).tolist())), max=dict(zip('xyz', hi.round(2).tolist())), lava=round(LAVA[name] + W[2], 3), spawns=of('spawn') + of('entry'), checkpoints=of('checkpoint'), fuses=of('fuse'), patrol=of('patrol'), exits=of('exit'), props=props); d['nav'] = nav(k, W) if name == 'Backrooms' else dict(origin=dict(x=0, y=0, z=0), cell=1., width=0, height=0, open=''); maps.append(d)

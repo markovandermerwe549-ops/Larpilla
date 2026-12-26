@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Larpilla.GameModes;
 using UnityEngine;
 
 namespace Larpilla.Room
@@ -34,6 +35,9 @@ namespace Larpilla.Room
         /// <summary>The Den's box covers the first steps into its neighbours, so it only counts where no other map does.</summary>
         public Map At(Vector3 p) { Map hub = null; foreach (var m in maps) if (m.Contains(p)) { if (m.name == "Den") hub = m; else return m; } return hub; }
         public Map With(Func<Map, bool> test) { foreach (var m in maps) if (test(m)) return m; return null; }
+
+        /// <summary>Whether a mode can be played here at all. Parkour needs a course; Horror needs fuses, a way out and something to run from.</summary>
+        public bool Holds(GameModeId mode) => mode switch { GameModeId.Parkour => With(m => m.checkpoints.Length > 1) != null, GameModeId.Horror => With(m => m.fuses.Length > 0 && m.exits.Length > 0 && m.patrol.Length > 0) != null, _ => mode <= GameModeId.FreezeTag };
 
         public bool InLava(Vector3 head, Vector3 left, Vector3 right) { var m = At(head); return m != null && Mathf.Min(head.y - 0.5f, Mathf.Min(left.y, right.y)) < m.lava; }
         public bool NearCheckpoint(int index, Vector3 p) => Near(m => m.checkpoints, index, p, 2.6f);

@@ -8,6 +8,7 @@ Shader "Larpilla/Ape"
         _FurGain ("Fur Brightness", Float) = 2.6
         _Fuzz ("Fuzz", Range(0, 2)) = 1
         _HideHead ("Hide Head From Own Camera", Float) = 0
+        _Collar ("Patch of plain fur: u, v, half size", Vector) = (0.438, 0.19, 0.062, 0)
         _State ("0 none, 1 infected, 2 frozen, 3 downed", Float) = 0
         _StateAmount ("State Amount", Range(0, 1)) = 0
     }
@@ -27,7 +28,7 @@ Shader "Larpilla/Ape"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_Surface); SAMPLER(sampler_Surface);
             CBUFFER_START(UnityPerMaterial)
-                half4 _FurColor; float _FurGain, _Fuzz, _HideHead, _State, _StateAmount;
+                half4 _FurColor; float4 _Collar; float _FurGain, _Fuzz, _HideHead, _State, _StateAmount;
                 half4 _Ambient[6];
             CBUFFER_END
             float4 _LarpNeck, _LarpNeckRight, _LarpNeckFront; // where the wearer's hidden head is folded away to, and which way that faces
@@ -55,8 +56,8 @@ Shader "Larpilla/Ape"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 // The collar borrows a patch of plain fur, laid flat over the shoulders and mirrored where it runs out.
-                float3 d = i.positionWS - _LarpNeck.xyz; float2 patch = abs(frac(float2(dot(d, _LarpNeckRight.xyz), dot(d, _LarpNeckFront.xyz)) / 0.44 + 0.25) * 2 - 1) * 2 - 1;
-                float2 uv = i.fold > 0.001 ? float2(0.868, 0.731) + patch * float2(0.062, -0.062) : i.uv;
+                float3 d = i.positionWS - _LarpNeck.xyz; float2 patch = abs(frac(float2(dot(d, _LarpNeckRight.xyz), dot(d, _LarpNeckFront.xyz)) / 0.66 + 0.25) * 2 - 1) * 2 - 1;
+                float2 uv = i.fold > 0.001 ? _Collar.xy + patch * float2(_Collar.z, -_Collar.z) : i.uv;
                 half4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
                 half4 s = SAMPLE_TEXTURE2D(_Surface, sampler_Surface, uv);
                 half3 n0 = normalize(i.normalWS), t = normalize(i.tangentWS.xyz);

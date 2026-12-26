@@ -20,6 +20,8 @@ namespace Larpilla.UI
 
         public event Action Pressed;
         public bool IsDown { get; private set; }
+        /// <summary>How far it is pushed in right now, in metres.</summary>
+        public float Depth => depth;
 
         static readonly List<PressButton> All = new List<PressButton>();
         readonly bool[] armed = new bool[2], inside = new bool[2];

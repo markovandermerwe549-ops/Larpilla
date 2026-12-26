@@ -14,18 +14,18 @@ Intermediate files go to `ArtSource/.cache`; set `LARP_CACHE` to keep them somew
 delivery, so make the texture layers once before anything else: `python -m larpart.textures`, then `python -m larpart.signs`.
 After changing one, `python -m larpart.textures pack` writes the sheets Unity slices into texture arrays.
 
-## Change a map
+## Change the room
 
-Maps are code in `larpart/maps`. A map says what is where; the kit makes sure what you see, what you touch and what you hear agree.
+The room is code in `larpart/maps/den.py`. It says what is where; the kit makes sure what you see, what you touch and what you hear agree.
 
 | Step | Command |
 |---|---|
-| Build geometry and collision | `python -m larpart.bake geo Forest` |
+| Build geometry and collision | `python -m larpart.bake geo Den` |
 | Check it can be climbed | `Tools/HeadlessTests/run.sh` |
-| Bake the light (steady group, moving group) | `python -m larpart.bake bake Forest 0 64` and `... bake Forest 1 32`, then `... bake encode Forest` |
-| Light for moving things, reflections | `python -m larpart.export_map volume Forest`, `python -m larpart.bake reflect Forest` |
-| Look at it | `python -m larpart.bake preview Forest` |
-| Write the Unity files | `python -m larpart.export_map pack Forest`, `python -m larpart.facts` |
+| Bake the light (steady group, moving group) | `python -m larpart.bake bake Den 0 64` and `... bake Den 1 32`, then `... bake encode Den` |
+| Light for moving things, reflections | `python -m larpart.export_map volume Den`, `python -m larpart.bake reflect Den` |
+| Look at it | `python -m larpart.bake preview Den` |
+| Write the Unity files | `python -m larpart.export_map pack Den`, `python -m larpart.facts` |
 
 Then *Larpilla > Build Everything* in Unity. If only markers moved, skip the bake.
 

@@ -1,27 +1,28 @@
 # Status
 
-Written to be believed. "Checked" says how; if a line does not mention a headset, nobody has seen it in one.
+**Very early beta.** Written to be believed. "Checked" says how; if a line does not mention a headset, nobody has seen it in one.
 
 ## What has been checked, and how
 
 | | |
 |---|---|
-| Movement, rules, rooms, protocol, computer, name filter, wardrobe | 281 automated tests outside Unity |
-| All seven maps | The real movement code explored the real collision meshes for a virtual hour: no way out of any map, no falling through, no stuck spot, every marker reachable |
+| Movement, rules, rooms, protocol, computer, name filter, wardrobe | 233 automated tests outside Unity, and the same ones inside it |
+| The room | The real movement code explored the real collision meshes: no way out, no falling through, no stuck spot. Crown, golden banana, computer and stands can all be reached |
+| Terms, computer, camera, mirror | Used in the running game by a scripted player with two hands: every page of the terms turned and agreed to, a name and a room code typed key by key, all three sliders dragged, the camera picked up, carried, photographed and filmed with, and the mirror compared with and without the ape |
+| Two copies of the game | Three copies ran at the same time on one machine and played a round of Infection over the network. Each saw the others walk, typically 40 cm behind where they were at a run, and a tag passed from one to another |
 | Room with 16 players | Simulated, with delay, loss and cheating clients. Others appear at most 0.97 m behind where they are at full sprint; the host uploads about 197 kB/s |
 | Backend | 19 checks against Unity's published Cloud Code library with an in-memory store, including forged and replayed passes |
-| Every C# file | Compiled with no errors against the assemblies of Unity 6000.3.31f1 and the package versions that editor ships, once as the editor would and once as a player build would. Vivox is the exception: it does not ship with the editor, so its calls are checked against its documentation only |
-| Every shader | All 126 variants for Quest, PC VR and flat screens compiled against the URP inside that editor |
-| Models, maps, lighting | Looked at in renders that use the game's own shading |
+| Every C# file | Compiled with no errors against Unity 6000.3.31f1, once as the editor would and once as a player build would |
 | Names | Every sound, prop, texture and shader property the code asks for exists |
 
 ## What has not
 
-- **Nobody has worn a headset with it yet.** Unity 6000.3.31f1 imports, assembles and builds the project, and a play-mode test starts the game, visits all seven maps and opens a room. That ran on a flat virtual screen, so frame rate, comfort and controllers on a Quest are still untested.
-- **No APK exists yet**, and nothing has run on a Quest. Frame rate is designed for (budgets below), not measured.
+- **Nothing here has been measured on a headset.** Version 0.9.0 was started on one by a player, who found that they had no body. Frame rate, comfort, controllers and recording on a Quest are untested. All pictures come from Unity on a flat virtual screen.
+- **Filming on a headset** uses its own video chip through `LarpRecorder.java`. The Java compiles and the PC version makes good files, but no Quest has recorded with it yet.
+- **Online rooms and voice are off in this build.** Rooms work between copies on one network (see above). Playing over the internet needs a Unity Cloud project linked to the game.
 - **Nobody has heard the sounds.** They were generated and measured (levels, clipping, loop seams), not listened to.
-- **Unity Cloud, Relay and Vivox** have not been called for real. That needs a linked project.
 - **Movement feel** has been tuned by numbers. It needs hands.
+- **The LIV SDK is not in here.** The camera is the game's own. LIV gives its SDK only to registered developers, per game.
 
 ## Budgets the game is built to
 
@@ -30,27 +31,24 @@ Written to be believed. "Checked" says how; if a line does not mention a headset
 | Target | 72 Hz | 90 Hz | 90 to 144 Hz |
 | Real-time lights | none | one, for shadows only | one, for shadows only |
 | Post-processing, depth or colour copies | none | none | none |
-| Ape, near / middle / far | 11,100 / 4,700 / 1,600 triangles | same | same |
-| Largest map in view | about 90,000 triangles of world and 112,000 of leaves in chunks, before culling | same | same |
+| Ape, near / middle / far | 13,500 / 5,700 / 2,000 triangles, and 1,700 for the eyes | same | same |
+| The room | about 8,000 triangles in one material | same | same |
 
-If frames arrive late the resolution steps down by itself, and the graphics page has a low setting with a cheaper world shader.
+If frames arrive late the resolution steps down by itself. The mirror draws less often from across the room, and the camera
+only while somebody can see its screen or it is filming.
 
-## The brief, line by line
+## What is in it
 
-| Section | State |
+| | |
 |---|---|
-| Player model | Done: sculpted mesh without legs, 44 bones, fingers, 7 face shapes, blinking, talking mouth, IK, a lower body that trails and settles, three detail levels, attachment by bone |
-| Movement | Done: pushing, climbing, wall jumps and runs, sliding, surface grip, limits, swimming, ropes, zip lines |
-| Seven maps | Done: Den (hub), Forest, City, Caves, Mountains, Backrooms, Playground |
-| Multiplayer | Done in code: public and private rooms, regions, friends, 16 players, interpolation, reconnection, host-side checks. Netcode for GameObjects and Unity Relay instead of Photon |
-| Voice | Done in code: positional, mute, volume, push-to-talk, mouth movement |
-| Ten modes | Done |
-| Cosmetics | Done: 36 pieces in every category asked for, shop with stands, try-on, mirrors |
-| Computer | Done: 14 pages, physical keys |
-| Graphics | Done, with these choices: light is baked in Blender rather than Unity; reflections are one probe per map; ambient occlusion is part of the bake |
-| Sound | Done: 130 effects by surface and force, 21 loops, reverb zones, haptics |
-| Desktop mode | Done, all keys as listed |
-| Developer panel | Done, staff only in rooms |
-| Safety | Done: mute, block, report, kick, suspensions, bans, name filter, personal space. Reports are stored for you to read in Cloud Save; there is no moderation website |
-| Backrooms "procedurally arranged where appropriate" | The layout is generated by code but is the same every time, so everybody in a room agrees about the walls |
-| Start-up | Done: animated mark, real progress, version, connection state |
+| Player model | Plush ape without legs: 38 bones, two fingers and a thumb on each hand, 6 face shapes, blinking, talking mouth, IK, a lower body that trails and settles, three detail levels |
+| Movement | Pushing, climbing, wall jumps and runs, sliding, surface grip, limits, ropes |
+| Map | One room, where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne |
+| Computer | Name, room code, and three colour sliders from 000 to 255. Nothing else |
+| Terms | On the first start and after every update, before anything online |
+| Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |
+| Multiplayer | Public rooms and rooms by code, 16 players, interpolation, reconnection, host-side checks. Netcode for GameObjects and Unity Relay |
+| Voice | Positional, mute, volume, push-to-talk, mouth movement |
+| Modes | Casual, Infection, Tag, Freeze Tag, Hunt, Hide and Seek, Floor Is Lava, Sandbox. Horror and Parkour are in the code but need maps this version does not have, so nobody can pick them |
+| Cosmetics | 36 pieces on three stands, try-on, mirror |
+| Safety | Mute, block, report, kick, suspensions, bans, name filter, personal space. Reports are stored in Cloud Save; there is no moderation website |

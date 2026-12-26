@@ -118,10 +118,12 @@ namespace Larpilla.Tests
         [Test] public void TrophiesCannotBeFaked()
         {
             var net = new Net(); net.Join("HOST"); var p = net.Join("LIAR", t => { t.ClaimedUnlocks = uint.MaxValue; t.Outfit[0] = 2; t.Outfit[11] = 122; }); net.Run(.3f); var c = net.Peers[0].Client.Cards[1]; Assert.AreEqual(0, c.Outfit[0], "the real crown"); Assert.AreEqual(0, c.Outfit[11], "staff lights");
-            p.Client.SendLooks("LIAR", 1, 2, 3, new ushort[] { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121 }); net.Run(.3f); c = net.Peers[0].Client.Cards[1]; Assert.AreEqual(1, c.Outfit[0], "cardboard crown is free"); Assert.AreEqual(0, c.Outfit[11], "glitter is not"); Assert.IsTrue(net.Host.Log.Any(l => l.Contains("unauthorised")));
+            p.Client.SendLooks("LIAR", 1, 2, 3, new ushort[] { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 113, 0 }); net.Run(.3f); c = net.Peers[0].Client.Cards[1]; Assert.AreEqual(1, c.Outfit[0], "cardboard crown is free"); Assert.AreEqual(0, c.Outfit[10], "the broom staff has to be won"); Assert.IsTrue(net.Host.Log.Any(l => l.Contains("unauthorised")));
         }
 
-        static readonly Lazy<RSA> Server = new Lazy<RSA>(() => RSA.Create(2048));
+        /// <summary>RSA.Create(size) quietly makes a smaller key in Unity's runtime. This one asks for the size and gets it.</summary>
+        static RSA NewKey() => new RSACryptoServiceProvider(2048) { PersistKeyInCsp = false };
+        static readonly Lazy<RSA> Server = new Lazy<RSA>(NewKey);
         static byte[] Sign(PlayerPass p, RSA key = null) { var b = p.Body(); return b.Concat((key ?? Server.Value).SignData(b, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)).ToArray(); }
         static Net Guarded() { var net = new Net(new RoomRules { RoomId = "room-9", Code = "", ServerKey = Server.Value.ExportParameters(false), RequirePass = true }); net.Join("HOST", null, c => Sign(Pass("HOST", net, c))); net.Run(.3f); return net; }
         static PlayerPass Pass(string name, Net net, string challenge, PlayerRights rights = PlayerRights.None) => new PlayerPass { AccountId = "acc-" + name, Challenge = challenge, Rights = rights, Unlocks = 0b11, Expires = (uint)net.Unix + 600 };
@@ -130,7 +132,7 @@ namespace Larpilla.Tests
         [Test] public void OnlyTheServerCanGrantRights()
         {
             var net = Guarded(); Assert.AreEqual("SIGN IN TO PLAY ONLINE", Try(net, "NOPASS", null).Kicked);
-            using (var other = RSA.Create(2048)) Assert.AreEqual("BAD PASS", Try(net, "FORGER", c => Sign(Pass("FORGER", net, c, PlayerRights.Staff), other)).Kicked);
+            using (var other = NewKey()) Assert.AreEqual("BAD PASS", Try(net, "FORGER", c => Sign(Pass("FORGER", net, c, PlayerRights.Staff), other)).Kicked);
             Assert.AreEqual("BAD PASS", Try(net, "TAMPER", c => { var b = Sign(Pass("TAMPER", net, c)); b[1] = (byte)PlayerRights.Staff; return b; }).Kicked); Assert.AreEqual("PASS BELONGS TO SOMEONE ELSE", Try(net, "THIEF", c => Sign(Pass("STAFFER", net, c, PlayerRights.Staff))).Kicked);
             byte[] kept = null; Assert.IsNull(Try(net, "DEV", c => kept = Sign(Pass("DEV", net, c, PlayerRights.Staff))).Kicked); Assert.AreEqual("PASS IS FOR ANOTHER ROOM", Try(net, "DEV", _ => kept).Kicked, "a pass a host has seen cannot be used again");
             Assert.AreEqual("PASS EXPIRED", Try(net, "OLD", c => { var p = Pass("OLD", net, c); p.Expires = (uint)net.Unix - 1; return Sign(p); }).Kicked); StringAssert.StartsWith("BANNED FOR 3 DAYS", Try(net, "BANNED", c => { var p = Pass("BANNED", net, c); p.BannedUntil = (uint)net.Unix + 3 * 86400; return Sign(p); }).Kicked);

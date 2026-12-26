@@ -78,7 +78,6 @@ namespace Larpilla.Cosmetics
                 foreach (var r in piece.renderers) if (r != null) r.gameObject.layer = avatar.gameObject.layer;
                 if (piece.hideFromWearer && avatar.isLocal) foreach (var r in piece.renderers) if (r != null) { var m = r.material; m.SetFloat(HideId, 1f); }
             }
-            avatar.HatOn = worn[(int)CosmeticSlot.Head] != null && worn[(int)CosmeticSlot.Head].hatHair;
             if (changed) Relight();
         }
 

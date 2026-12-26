@@ -8,7 +8,7 @@ namespace Larpilla.Cosmetics
     /// <summary>The counter: dress at random, undress in one go, and dye your fur without walking to the computer.</summary>
     public sealed class ShopCounter : MonoBehaviour
     {
-        static readonly (string name, int r, int g, int b)[] Dyes = { ("LAGOON", 1, 7, 7), ("ROYAL", 2, 3, 8), ("CHERRY", 8, 1, 2), ("MARIGOLD", 9, 6, 1), ("PLUM", 5, 1, 7), ("MOSS", 3, 6, 2), ("SNOW", 9, 9, 9), ("COAL", 1, 1, 1) };
+        static readonly (string name, int r, int g, int b)[] Dyes = { ("LAGOON", 38, 186, 186), ("ROYAL", 47, 134, 232), ("CHERRY", 232, 58, 47), ("MARIGOLD", 245, 178, 42), ("PLUM", 164, 88, 226), ("MOSS", 62, 190, 96), ("SNOW", 240, 240, 240), ("COAL", 40, 40, 44) };
         void Start()
         {
             UiKit.AddSlab(transform, new Vector3(0, 0, -0.02f), new Vector3(1.02f, 0.46f, 0.03f), Palette.Ink, 0.5f); LarpText.Create(transform, "THE PROP DEPT", new Vector3(0f, 0.185f, 0.002f), 0.045f, Palette.Hazard, Align.Centre, Face.Title);

@@ -67,7 +67,7 @@ namespace Larpilla.DeveloperTools
                     Add(() => "SOLIDS" + On(showSolids), () => showSolids = !showSolids); Add(() => "HANDS" + On(showHands), () => showHands = !showHands); Add(() => "FREE CAMERA" + On(freeCam), () => { freeCam = !freeCam; fly = Vector3.zero; player.Held = freeCam; }); Add(() => "RECENTER", () => player.Teleport(player.Body.HeadPosition, player.eyes.transform.eulerAngles.y)); break;
                 case 1:
                     foreach (string map in MapStreamer.All) { string m = map; Add(() => m.ToUpperInvariant(), () => StartCoroutine(Go(m)), Palette.Teal); }
-                    Add(() => "MODE: " + Computer.Terminal.ModeName(ModeView.Mode), () => ModeView.Choose((GameModeId)(((int)ModeView.Mode + 1) % 10)), Palette.Hazard);
+                    Add(() => "MODE: " + ModeView.Title(ModeView.Mode), () => ModeView.Choose((GameModeId)(((int)ModeView.Mode + 1) % 10)), Palette.Hazard);
                     foreach (string toy in SandboxToys.Kinds) { int k = Array.IndexOf(SandboxToys.Kinds, toy); Add(() => "+ " + SandboxToys.Kinds[k], () => SandboxToys.Ask(k, player.Body.HeadPosition + player.eyes.transform.forward * 1.2f)); }
                     Add(() => "CLEAR TOYS", SandboxToys.AskClear); break;
                 case 2:

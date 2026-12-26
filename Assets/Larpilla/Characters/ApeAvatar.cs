@@ -24,12 +24,10 @@ namespace Larpilla.Characters
         public event Action<ApeAvatar> Posed;
 
         static readonly int FurId = Shader.PropertyToID("_FurColor"), HideId = Shader.PropertyToID("_HideHead"), StateId = Shader.PropertyToID("_State"), AmountId = Shader.PropertyToID("_StateAmount"), NeckId = Shader.PropertyToID("_LarpNeck"), NeckRightId = Shader.PropertyToID("_LarpNeckRight"), NeckFrontId = Shader.PropertyToID("_LarpNeckFront");
-        static readonly string[] Shapes = { "MouthOpen", "Smile", "Frown", "Oh", "Angry", "Surprised", "HatHair" };
+        static readonly string[] Shapes = { "MouthOpen", "Smile", "Frown", "Oh", "Angry", "Surprised" };
         readonly Transform[] bones = new Transform[(int)ApeBone.Count];
         readonly Quaternion[] bindRotation = new Quaternion[(int)ApeBone.Count];
-        readonly float[] weight = new float[7];
-        /// <summary>Set while a hat is on: flattens the quiff under it.</summary>
-        [System.NonSerialized] public bool HatOn;
+        readonly float[] weight = new float[6];
         int[][] shapeIndex;
         Vector3 lookPoint;
         float nextLook, nextBlink, blinkClock = 1f, mouth, stateAmount, groundTimer, ground = -999f;
@@ -110,7 +108,7 @@ namespace Larpilla.Characters
             for (int i = 0; i < bones.Length; i++) bones[i].SetPositionAndRotation(Poser.Position[i], Poser.Turn[i] * bindRotation[i]);
             if (isLocal)
             {   // the wearer's own eyes get a furry collar where their head would be
-                Quaternion chest = Poser.Turn[(int)ApeBone.Chest]; Shader.SetGlobalVector(NeckId, Poser.Position[(int)ApeBone.Neck] + chest * new Vector3(0f, 0.035f, 0.02f)); Shader.SetGlobalVector(NeckRightId, chest * Vector3.right); Shader.SetGlobalVector(NeckFrontId, chest * Vector3.forward);
+                Quaternion chest = Poser.Turn[(int)ApeBone.Chest]; Shader.SetGlobalVector(NeckId, Poser.Position[(int)ApeBone.Neck] + chest * new Vector3(0f, -0.012f, -0.01f)); Shader.SetGlobalVector(NeckRightId, chest * Vector3.right); Shader.SetGlobalVector(NeckFrontId, chest * Vector3.forward);
             }
             Detail(s.Head); Express(s, dt);
             Posed?.Invoke(this);
@@ -151,7 +149,7 @@ namespace Larpilla.Characters
             float round = 0.5f + 0.5f * Mathf.Sin(Time.time * 9.7f + s.Head.x);
             float smile = s.Face == Expression.Happy ? 0.9f : s.Face == Expression.Neutral ? 0.18f : 0f;
             Set(0, mouth * (1f - 0.55f * round), dt); Set(1, smile, dt); Set(2, s.Face == Expression.Sad ? 1f : s.Face == Expression.Angry ? 0.6f : 0f, dt);
-            Set(3, mouth * 0.55f * round, dt); Set(4, s.Face == Expression.Angry ? 1f : 0f, dt); Set(5, s.Face == Expression.Surprised ? 0.9f : 0f, dt); weight[6] = HatOn ? 1f : 0f;
+            Set(3, mouth * 0.55f * round, dt); Set(4, s.Face == Expression.Angry ? 1f : 0f, dt); Set(5, s.Face == Expression.Surprised ? 0.9f : 0f, dt);
             for (int b = 0; b < bodies.Length; b++) if (bodies[b] != null && bodies[b].isVisible) for (int k = 0; k < weight.Length; k++) if (shapeIndex[b][k] >= 0) bodies[b].SetBlendShapeWeight(shapeIndex[b][k], weight[k] * 100f);
             float want = state != 0 ? 1f : 0f;
             if (stateAmount != want) { stateAmount = Mathf.MoveTowards(stateAmount, want, dt * 2.5f); probes.Block.SetFloat(AmountId, stateAmount); if (state != 0) probes.Block.SetFloat(StateId, state); Push(); }

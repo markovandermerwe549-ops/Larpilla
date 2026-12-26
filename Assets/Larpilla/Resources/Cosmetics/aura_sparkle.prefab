@@ -4889,6 +4889,5 @@ MonoBehaviour:
   particles:
   - {fileID: 7352560985705250095}
   hideFromWearer: 0
-  hatHair: 0
   renderers:
   - {fileID: 5705711564421375853}

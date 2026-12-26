@@ -52,7 +52,6 @@ MonoBehaviour:
   motions: []
   particles: []
   hideFromWearer: 0
-  hatHair: 0
   renderers:
   - {fileID: 7708081870756443809}
 --- !u!1 &5052185750860670647

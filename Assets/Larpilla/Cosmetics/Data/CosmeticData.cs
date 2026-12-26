@@ -42,7 +42,7 @@ namespace Larpilla.Cosmetics
             new CosmeticDef(21, "glasses_goggles", "WELDING GOGGLES", CosmeticSlot.Eyes),
             new CosmeticDef(22, "glasses_3d", "3D GLASSES", CosmeticSlot.Eyes),
 
-            new CosmeticDef(30, "mask_plague", "PAPER PLAGUE DOCTOR", CosmeticSlot.Mask, UnlockRule.HorrorEscape),
+            new CosmeticDef(30, "mask_plague", "PAPER PLAGUE DOCTOR", CosmeticSlot.Mask),
             new CosmeticDef(31, "mask_bandana", "BANDIT RAG", CosmeticSlot.Mask),
             new CosmeticDef(32, "mask_dragon", "EGG-CARTON DRAGON", CosmeticSlot.Mask, UnlockRule.Free, CosmeticSlot.Eyes),
 
@@ -74,7 +74,7 @@ namespace Larpilla.Cosmetics
             new CosmeticDef(113, "held_staff", "BROOM STAFF", CosmeticSlot.Held, UnlockRule.InfectionSurvivor),
 
             new CosmeticDef(120, "aura_fireflies", "FIREFLIES", CosmeticSlot.Aura),
-            new CosmeticDef(121, "aura_sparkle", "GLITTER", CosmeticSlot.Aura, UnlockRule.ParkourUnderMinute),
+            new CosmeticDef(121, "aura_sparkle", "GLITTER", CosmeticSlot.Aura),
             new CosmeticDef(122, "aura_staff", "STAFF LIGHTS", CosmeticSlot.Aura, UnlockRule.Staff),
         };
 

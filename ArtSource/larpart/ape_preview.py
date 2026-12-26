@@ -7,7 +7,7 @@ def aim(rig, bone, d):
     pb = rig.pose.bones[bone]; bpy.context.view_layer.update(); m = pb.matrix.copy(); cur = (m.to_3x3() @ Vector((0, 1, 0))).normalized(); q = cur.rotation_difference(Vector(d).normalized()); loc = m.to_translation(); pb.matrix = Matrix.Translation(loc) @ q.to_matrix().to_4x4() @ Matrix.Translation(-loc) @ m; bpy.context.view_layer.update()
 def spin(rig, bone, axis, deg): pb = rig.pose.bones[bone]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion(axis, math.radians(deg)); bpy.context.view_layer.update()
 def curl(rig, s, amt, thumb=None):
-    for f in ('Index', 'Middle', 'Ring', 'Thumb'):
+    for f in ('Index', 'Middle', 'Thumb'):
         for i in (1, 2, 3):
             pb = rig.pose.bones[f'{f}{i}{s}']; bpy.context.view_layer.update(); m = pb.matrix; hn = Vector(A.HN * [1 if s == '_L' else -1, 1, 1]); hb = rig.pose.bones['Hand' + s]; q = (hb.matrix.to_3x3() @ hb.bone.matrix_local.to_3x3().inverted()); up = q @ hn; ax = (m.to_3x3() @ Vector((0, 1, 0))).cross(-up).normalized(); a = (amt if f != 'Thumb' else (amt * .6 if thumb is None else thumb)); loc = m.to_translation(); pb.matrix = Matrix.Translation(loc) @ Quaternion(ax, math.radians(a)).to_matrix().to_4x4() @ Matrix.Translation(-loc) @ m
     bpy.context.view_layer.update()

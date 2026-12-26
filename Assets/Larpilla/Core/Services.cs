@@ -20,6 +20,8 @@ namespace Larpilla
 
     public interface ISessionService
     {
+        /// <summary>False while the game has no way to reach other players.</summary>
+        bool Available { get; }
         bool InRoom { get; } bool IsPrivate { get; } bool IsBusy { get; } bool IsHost { get; }
         string Code { get; } string Status { get; }
         int PlayerCount { get; } int MaxPlayers { get; } int Ping { get; }
@@ -64,6 +66,10 @@ namespace Larpilla
     /// </summary>
     public static class Services
     {
+        /// <summary>Tests set this so that nothing they do ever reaches the real servers.</summary>
+        public static bool StayOffline;
+        /// <summary>Lets two copies on one machine sign in as two people. Development only; empty means the usual one.</summary>
+        public static string Identity = "";
         public static ISessionService Session = new OfflineSession();
         public static IRosterService Roster = new OfflineRoster();
         public static IVoiceService Voice = new OfflineVoice();
@@ -78,7 +84,7 @@ namespace Larpilla
         sealed class OfflineSession : ISessionService
         {
             static readonly string[] Auto = { "Automatic" };
-            public bool InRoom => false; public bool IsPrivate => false; public bool IsBusy => false; public bool IsHost => true;
+            public bool Available => false; public bool InRoom => false; public bool IsPrivate => false; public bool IsBusy => false; public bool IsHost => true;
             public string Code => ""; public string Status => "OFFLINE"; public int PlayerCount => 1; public int MaxPlayers => 16; public int Ping => 0;
             public IReadOnlyList<string> Regions => Auto; public int Region { get; set; }
             public event Action Changed { add { } remove { } }

@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using Larpilla.Audio;
-using Larpilla.GameModes;
 using Larpilla.Moderation;
 using Larpilla.Player;
 using Larpilla.UI;
@@ -8,91 +6,90 @@ using UnityEngine;
 
 namespace Larpilla.Computer
 {
-    /// <summary>The physical computer: a glass screen, 47 keys you really press, and the game behind it.</summary>
+    /// <summary>The physical computer: a screen, keys you really press, and three sliders for the colour of your fur.</summary>
     public sealed class TerminalView : MonoBehaviour, ITerminalHost
     {
         [Tooltip("Centre of the glass, +Z toward the player.")] public Transform screen;
-        [Tooltip("Centre of the key bed, +Z out of the keys, +Y away from the player.")] public Transform keyBed;
-        public Mesh keycap;
-        public Material keyMaterial;
+        [Tooltip("Centre of the key panel, +Z out of the keys, +Y away from the player.")] public Transform keyBed;
+        [Tooltip("Centre of the slider panel, the same way round.")] public Transform sliders;
+        [Tooltip("Where the colour you have made is shown.")] public Transform swatch;
         public AudioSource hum;
 
-        const float Pitch = 0.047f;
-        Terminal terminal;
-        LarpText text;
-        int drawn = -1;
-        float refresh;
-        static NameFilter filter;
+        const float Pitch = 0.050f, Left = -0.272f; static readonly Color Dim = new Color32(0x1F, 0x86, 0x74, 255), Glass = new Color32(0x06, 0x1A, 0x18, 255), Lit = new Color32(0x0E, 0x4A, 0x42, 255);
+        static readonly Color[] Channel = { new Color32(0xF0, 0x3A, 0x32, 255), new Color32(0x3F, 0xC8, 0x4E, 255), new Color32(0x3B, 0x82, 0xF6, 255) };
+        Terminal terminal; LarpText nameText, codeText, status, help; MeshRenderer nameBox, codeBox, paint; KeyPad pad; PressButton nameKey, codeKey;
+        readonly PressSlider[] knobs = new PressSlider[3]; readonly LarpText[] numbers = new LarpText[3];
+        int drawn = -1; bool blink; float next, saveAt; static NameFilter filter;
 
         public static NameFilter Filter => filter ??= new NameFilter(Resources.Load<TextAsset>("NameFilter").bytes);
+        public Terminal Terminal => terminal; public KeyPad Pad => pad; public PressSlider Slider(int channel) => knobs[channel];
 
         void Start()
         {
-            terminal = new Terminal(this);
-            text = LarpText.Create(screen, "", new Vector3(-0.262f, 0.0f, 0.004f), 0.0225f, Palette.Phosphor, Align.Left, Face.Mono);
-            BuildKeys();
-            ModeView.Changed += Dirty; Services.Session.Changed += Dirty; PlayerProfile.Changed += Dirty;
+            terminal = new Terminal(this); BuildScreen(); BuildKeys(); BuildSliders();
+            Services.Session.Changed += Dirty; PlayerProfile.Changed += OnProfile; OnProfile();
         }
-        void OnDestroy() { ModeView.Changed -= Dirty; Services.Session.Changed -= Dirty; PlayerProfile.Changed -= Dirty; }
+        void OnDestroy() { Services.Session.Changed -= Dirty; PlayerProfile.Changed -= OnProfile; }
         void Dirty() => drawn = -1;
+
+        void BuildScreen()
+        {
+            LarpText Say(string text, float x, float y, float size, Color color, Align align = Align.Left, Face face = Face.Body) => LarpText.Create(screen, text, new Vector3(x, y, 0.004f), size, color, align, face);
+            Say("LARPILLA", Left, 0.160f, 0.038f, Palette.Phosphor, Align.Left, Face.Title); Say("VERY EARLY BETA " + Application.version, -Left, 0.160f, 0.0195f, Palette.Hazard, Align.Right); UiKit.AddSlab(screen, new Vector3(0f, 0.130f, 0.001f), new Vector3(0.556f, 0.003f, 0.002f), Dim, 1f);
+            nameBox = UiKit.AddSlab(screen, new Vector3(0f, 0.066f, 0.0008f), new Vector3(0.572f, 0.106f, 0.002f), Glass, 0.6f); codeBox = UiKit.AddSlab(screen, new Vector3(0f, -0.048f, 0.0008f), new Vector3(0.572f, 0.106f, 0.002f), Glass, 0.6f);
+            Say("NAME", Left, 0.098f, 0.0215f, Dim); nameText = Say("", Left, 0.050f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono); Say("ROOM CODE", Left, -0.016f, 0.0215f, Dim); codeText = Say("", Left, -0.064f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono);
+            status = Say("", Left, -0.126f, 0.0235f, Palette.Bone); help = Say("", Left, -0.162f, 0.0205f, Palette.Hazard);
+            // touching a line on the glass picks it, just like its key does
+            Touch(new Vector3(0f, 0.066f, 0f), TerminalKey.Name); Touch(new Vector3(0f, -0.048f, 0f), TerminalKey.Code);
+        }
+        void Touch(Vector3 at, TerminalKey key) { var g = new GameObject("Touch " + key); g.transform.SetParent(screen, false); g.transform.localPosition = UiKit.At(at); g.layer = gameObject.layer; var b = g.AddComponent<PressButton>(); b.size = new Vector3(0.56f, 0.10f, 0.014f); b.sound = "click"; b.Pressed += () => terminal.Press(key); }
 
         void BuildKeys()
         {
-            string[] rows = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM_" };
-            float[] shift = { 0f, 0.25f, 0.5f, 0.9f };
-            for (int r = 0; r < rows.Length; r++)
-                for (int i = 0; i < rows[r].Length; i++) { char c = rows[r][i]; Key(c.ToString(), new Vector2(-0.335f + (i + shift[r]) * Pitch, (1.5f - r) * Pitch), 1f, Palette.Bone, Palette.Ink, KeyCode2.Character, c); }
-            float x = 0.245f;
-            Key("DELETE", new Vector2(x, 1.5f * Pitch), 1.9f, Palette.Alarm, Palette.Bone, KeyCode2.Delete); Key("ENTER", new Vector2(x, 0.5f * Pitch), 1.9f, Palette.Teal, Palette.Bone, KeyCode2.Enter);
-            Key("\u2191", new Vector2(x - 0.0225f, -0.5f * Pitch), 0.95f, Palette.Steel, Palette.Bone, KeyCode2.Up); Key("\u2193", new Vector2(x + 0.0225f, -0.5f * Pitch), 0.95f, Palette.Steel, Palette.Bone, KeyCode2.Down);
-            for (int o = 0; o < 3; o++) Key("OPTION " + (o + 1), new Vector2(x + 2.02f * Pitch, (1.5f - o) * Pitch), 1.9f, Palette.Hazard, Palette.Ink, (KeyCode2)((int)KeyCode2.Option1 + o));
+            pad = new GameObject("Keys").AddComponent<KeyPad>(); pad.gameObject.layer = gameObject.layer; pad.transform.SetParent(keyBed, false);
+            string[] rows = { "1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM_-" }; float[] shift = { 0f, 0.010f, 0.022f, 0.040f }; var cap = new Vector2(Pitch * 0.90f, Pitch * 0.90f);
+            for (int r = 0; r < rows.Length; r++) for (int i = 0; i < rows[r].Length; i++) { char c = rows[r][i]; pad.Add(c.ToString(), new Vector2(-0.300f + shift[r] + i * Pitch, 0.060f - r * Pitch), cap, r == 0 ? Palette.Card : Palette.Bone, Palette.Ink, 0.026f, () => terminal.Press(TerminalKey.Character, c)); }
+            pad.Add("DELETE", new Vector2(0.262f, 0.060f), new Vector2(0.108f, Pitch * 0.90f), Palette.Alarm, Color.white, 0.0195f, () => terminal.Press(TerminalKey.Delete));
+            pad.Add("ENTER", new Vector2(0.262f, -0.015f), new Vector2(0.108f, Pitch * 1.90f), Palette.Teal, Color.white, 0.024f, () => { terminal.Press(TerminalKey.Enter); Sfx.Play("beep", transform.position, 0.4f, 1f, 6f); });
+            nameKey = pad.Add("NAME", new Vector2(-0.205f, 0.119f), new Vector2(0.235f, 0.044f), Palette.Steel, Color.white, 0.024f, () => terminal.Press(TerminalKey.Name)); codeKey = pad.Add("ROOM CODE", new Vector2(0.045f, 0.119f), new Vector2(0.235f, 0.044f), Palette.Steel, Color.white, 0.024f, () => terminal.Press(TerminalKey.Code));
         }
 
-        void Key(string label, Vector2 at, float wide, Color color, Color ink, KeyCode2 code, char c = '\0')
+        void BuildSliders()
         {
-            var g = new GameObject("Key " + label); g.transform.SetParent(keyBed, false); g.transform.localPosition = UiKit.At(at); g.layer = gameObject.layer;
-            var cap = new GameObject("Cap", typeof(MeshFilter), typeof(MeshRenderer)); cap.transform.SetParent(g.transform, false); cap.layer = g.layer;
-            var size = new Vector3(Pitch * wide * 0.92f, Pitch * 0.92f, 0.02f);
-            cap.GetComponent<MeshFilter>().sharedMesh = keycap != null ? keycap : UiKit.Slab(size);
-            if (keycap != null) cap.transform.localScale = new Vector3(wide, 1f, 1f);
-            var rend = cap.GetComponent<MeshRenderer>(); rend.sharedMaterial = keyMaterial != null ? keyMaterial : Resources.Load<Material>("M_Panel"); UiKit.Paint(rend, color, 0.12f);
-            var rest = new Vector3(0f, 0f, 0.016f);
-            var t = LarpText.Create(cap.transform, label, new Vector3(0f, 0f, 0.0118f), label.Length > 1 ? 0.0125f : 0.022f, ink);
-            if (keycap != null) t.transform.localScale = new Vector3(1f / wide, 1f, 1f);
-            var b = g.AddComponent<PressButton>(); b.size = new Vector3(size.x, size.y, 0.026f); b.cap = cap.transform; b.sound = "key"; b.SetRest(rest);
-            b.Pressed += () => { terminal.Press(code, c); if (code == KeyCode2.Enter) Sfx.Play("beep", transform.position, 0.4f, 1f, 6f); };
+            LarpText.Create(sliders, "COLOR", new Vector3(0f, 0.121f, 0.004f), 0.030f, Palette.Bone, Align.Centre, Face.Title);
+            for (int i = 0; i < 3; i++)
+            {
+                int channel = i; float y = 0.058f - i * 0.074f; LarpText.Create(sliders, "RGB"[i].ToString(), new Vector3(-0.182f, y, 0.004f), 0.034f, Channel[i], Align.Centre, Face.Title);
+                UiKit.AddSlab(sliders, new Vector3(-0.036f, y, 0.003f), new Vector3(0.252f, 0.016f, 0.006f), Palette.Steel, 0.15f); var g = new GameObject("Slider " + "RGB"[i]); g.transform.SetParent(sliders, false); g.transform.localPosition = UiKit.At(new Vector3(-0.036f, y, 0f)); g.layer = gameObject.layer;
+                var knob = UiKit.AddSlab(g.transform, new Vector3(0f, 0f, 0.016f), new Vector3(0.036f, 0.056f, 0.026f), Channel[i], 0.35f); var s = knobs[i] = g.AddComponent<PressSlider>(); s.length = 0.215f; s.lane = 0.072f; s.knob = knob.transform; numbers[i] = LarpText.Create(sliders, "000", new Vector3(0.158f, y, 0.004f), 0.034f, Palette.Bone, Align.Centre, Face.Mono);
+                s.Changed += _ => Mix(); s.Released += () => saveAt = 0.01f;
+            }
+            paint = UiKit.AddSlab(swatch, new Vector3(0f, 0f, 0.010f), new Vector3(0.200f, 0.200f, 0.020f), Color.white, 0.25f);
         }
+
+        /// <summary>The fur follows the sliders at once. The rest of the world hears about it when things settle.</summary>
+        void Mix()
+        {
+            var p = PlayerProfile.Current; p.furR = knobs[0].Value; p.furG = knobs[1].Value; p.furB = knobs[2].Value; ShowColour(); if (LocalPlayer.Instance != null) LocalPlayer.Instance.avatar.SetFur(p.Fur); saveAt = Time.time + 0.25f;
+        }
+        void ShowColour() { var p = PlayerProfile.Current; numbers[0].Text = p.furR.ToString("000"); numbers[1].Text = p.furG.ToString("000"); numbers[2].Text = p.furB.ToString("000"); UiKit.Paint(paint, p.Fur, 0.25f); }
+        void OnProfile() { var p = PlayerProfile.Current; if (!knobs[0].Held) knobs[0].Set(p.furR); if (!knobs[1].Held) knobs[1].Set(p.furG); if (!knobs[2].Held) knobs[2].Set(p.furB); ShowColour(); Dirty(); }
 
         void Update()
         {
-            refresh -= Time.deltaTime;
-            bool live = terminal.Page == TerminalPage.Voice || terminal.Page == TerminalPage.Room || terminal.Page == TerminalPage.Friends;
-            if (refresh > 0f || (drawn == terminal.Version && !live)) return;
-            Camera eye = Camera.main;
-            if (eye != null && (eye.transform.position - screen.position).sqrMagnitude > 64f) return; // nobody can read it from there
-            refresh = live ? 0.12f : 0.03f;
-            drawn = terminal.Version;
-            text.Text = terminal.Render();
+            if (saveAt > 0f && Time.time >= saveAt) { saveAt = 0f; PlayerProfile.Touch(); }
+            if (drawn == terminal.Version && Time.time < next) return; Camera eye = Camera.main; if (eye != null && (eye.transform.position - screen.position).sqrMagnitude > 100f) return; // nobody can read it from there
+            if (Time.time >= next) { next = Time.time + 0.45f; blink = !blink; } drawn = terminal.Version; bool naming = terminal.Field == TerminalField.Name; string cursor = blink ? "_" : "";
+            nameText.Text = terminal.NameLine + (naming ? cursor : ""); codeText.Text = terminal.CodeLine + (naming ? "" : cursor); status.Text = terminal.StatusLine; help.Text = terminal.HelpLine; UiKit.Paint(nameBox, naming ? Lit : Glass, 0.6f); UiKit.Paint(codeBox, naming ? Glass : Lit, 0.6f);
+            pad.Light(nameKey, naming ? Palette.Hazard : (Color?)null); pad.Light(codeKey, naming ? (Color?)null : Palette.Hazard);
         }
 
         // ---- ITerminalHost ------------------------------------------------------------------------------------------
 
-        static PlayerProfile P => PlayerProfile.Current;
+        static PlayerProfile P => PlayerProfile.Current; static ISessionService S => Services.Session;
         public string PlayerName => P.name;
         public NameProblem TrySetName(string name) { var bad = Filter.Check(name); if (bad == NameProblem.None) { P.name = name; PlayerProfile.Touch(); } return bad; }
-        public (int r, int g, int b) Fur { get => (P.furR, P.furG, P.furB); set { P.furR = value.r; P.furG = value.g; P.furB = value.b; PlayerProfile.Touch(); if (LocalPlayer.Instance != null) LocalPlayer.Instance.avatar.SetFur(P.Fur); } }
-        public bool InRoom => Services.Session.InRoom; public bool RoomIsPrivate => Services.Session.IsPrivate; public bool IsBusy => Services.Session.IsBusy; public bool IsRoomHost => Services.Session.IsHost;
-        public string RoomCode => Services.Session.Code; public int PlayerCount => Services.Session.PlayerCount; public int MaxPlayers => Services.Session.MaxPlayers; public string ConnectionStatus => Services.Session.Status; public int Ping => Services.Session.Ping;
-        public void JoinPrivate(string code) => Services.Session.JoinPrivate(code); public void JoinPublic() => Services.Session.JoinPublic(); public void LeaveRoom() => Services.Session.Leave();
-        public GameModeId Mode => ModeView.Mode; public bool TrySetMode(GameModeId mode) => ModeView.Choose(mode);
-        public IReadOnlyList<string> Regions => Services.Session.Regions; public int Region { get => Services.Session.Region; set { Services.Session.Region = value; P.region = value; PlayerProfile.Touch(); } }
-        public GameSettings Settings => P.settings; public void SettingsChanged() { P.settings.Clamp(); PlayerProfile.Touch(); }
-        public float MicLevel => Services.Voice.LocalLevel; public string PlayerId => Services.Account.PlayerId; public string FriendCode => Services.Social.FriendCode;
-        readonly List<FriendInfo> friends = new List<FriendInfo>();
-        public IReadOnlyList<FriendInfo> Friends { get { friends.Clear(); foreach (var (name, online, room) in Services.Social.Friends) friends.Add(new FriendInfo(name, online, online && !string.IsNullOrEmpty(room))); return friends; } }
-        public void AddFriend(string code) => Services.Social.Add(code); public void JoinFriend(int index) => Services.Social.Join(index);
-        readonly string[] stats = new string[5];
-        public IReadOnlyList<string> PlayerStats { get { stats[0] = "TAGS            " + P.tags; stats[1] = "ROUNDS SURVIVED " + P.survived; stats[2] = "LAPS            " + P.laps; stats[3] = "BEST LAP        " + (P.bestLap > 0f ? ModePresenter.Clock(P.bestLap) : "-"); stats[4] = "CLIMBED         " + (int)P.metresClimbed + " M"; return stats; } }
-        public string News => Services.Account.News; public string Version => Application.version;
+        public bool Online => S.Available; public bool InRoom => S.InRoom; public bool RoomIsPrivate => S.IsPrivate; public bool IsBusy => S.IsBusy; public string RoomCode => S.Code; public int PlayerCount => S.PlayerCount; public int MaxPlayers => S.MaxPlayers; public string ConnectionStatus => S.Status;
+        public void JoinPrivate(string code) => S.JoinPrivate(code); public void JoinPublic() => S.JoinPublic();
     }
 }

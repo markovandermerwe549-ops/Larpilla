@@ -1,14 +1,30 @@
 # LARPILLA
 
-A multiplayer VR playground for apes who found an abandoned bunker, some cardboard and a lot of tape. You move with your
-arms. Everything else follows from that.
+**Very early beta.** A multiplayer VR playground for apes who found an abandoned bunker, some cardboard and a lot of tape.
+You move with your arms. Everything else follows from that.
 
 Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mouse for testing.
+
+![The room](Docs/Previews/Room.jpg)
 
 ## [⬇ Download Larpilla.apk](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla.apk)
 
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
-Version 0.9.1 is offline only for now. It fixes the invisible body in 0.9.0.
+If it will not install over an older version, remove the old one first.
+
+**New in 0.10.0**
+
+- One room, where you wake up, rebuilt from scratch: climbing wall, monkey bars, catwalk, rope, trampoline, hoop.
+- A new monkey: plush, rounder, two fingers and a thumb, and you can see your own arms and chest.
+- A new computer that only does your name, a room code, and your colour with three sliders from 000 to 255.
+- A camera you can grab: selfie, follow, through your eyes, photos and video.
+- Terms and conditions on the first start and after every update.
+
+Online rooms and voice are not switched on in this build yet.
+
+| | |
+|---|---|
+| ![The monkey](Docs/Previews/Character.jpg) | ![A selfie](Docs/Previews/Camera.jpg) |
 
 ## Working on the game
 
@@ -18,10 +34,10 @@ Version 0.9.1 is offline only for now. It fixes the invisible body in 0.9.0.
 
 | | |
 |---|---|
-| [Playing and testing](Assets/Larpilla/Documentation/Playing.md) | Controls, desktop mode, two players on one PC |
+| [Playing and testing](Assets/Larpilla/Documentation/Playing.md) | Controls, the computer, the camera, desktop mode, two players on one PC |
 | [Online services](Assets/Larpilla/Documentation/Online.md) | Rooms, voice, friends, trophies, staff |
 | [Building](Assets/Larpilla/Documentation/Building.md) | `Larpilla.apk`, PC VR, command line |
 | [How it works](Assets/Larpilla/Documentation/Architecture.md) | A map of the code, and where to change things |
-| [Making art](Assets/Larpilla/Documentation/Art.md) | How the maps, apes, sounds and textures are produced |
+| [Making art](Assets/Larpilla/Documentation/Art.md) | How the room, apes, sounds and textures are produced |
 | [Status](Assets/Larpilla/Documentation/Status.md) | What is finished, what is checked and how, what is not |
 | [Licences](Assets/Larpilla/Documentation/Licences.md) | Everything here that somebody else made |

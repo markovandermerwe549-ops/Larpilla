@@ -13,7 +13,28 @@ Push off the ground with your hands. Grip nothing: touching is holding.
 | Face forward again | Press the right stick |
 | Developer panel | Both sticks pressed (see below) |
 
-Turning, comfort ring, voice, graphics and the rest are on the computer in the Den, and the quick ones on your wrist.
+Turning, comfort ring, microphone, personal space and volumes are on your wrist.
+
+The first time you play, and after every update, the terms come up. Nobody moves or goes online before pressing **I AGREE**.
+
+## The computer
+
+It does three things and nothing else. Press **NAME**, type, press **ENTER**. Press **ROOM CODE**, type 4 to 10 letters or
+numbers, press **ENTER**: you join that room, or open it if nobody has. **ENTER** with no code takes you to a public room. The
+three sliders set your colour, red, green and blue, from 000 to 255.
+
+## The camera
+
+Take it off its shelf with grip, or call it with **CAMERA** on your wrist. Let go and it hangs in the air.
+
+| | |
+|---|---|
+| SELFIE, AHEAD, FOLLOW, MY EYES | Films you, what is in front, you from behind, or what you see |
+| ZOOM, STEADY | Five zooms, three amounts of smoothing |
+| PHOTO | Three seconds, then a 1920 x 1080 picture in *Pictures/LARPILLA* |
+| REC, STOP | 1280 x 720 at 30 frames with the game's sound. MP4 in *Movies/LARPILLA* on a headset, AVI in *Videos/LARPILLA* on a PC |
+
+Voices of other players are not in the recording. Menus and messages never show up in it.
 
 ## At a desk
 
@@ -38,6 +59,9 @@ Desktop players are marked as such and kept out of public VR rooms.
 1. Start a build and the editor on the same PC (or two PCs on one network).
 2. In one, open the developer panel, tab **NET**, press **HOST LAN**.
 3. In the other press **JOIN THIS PC**. For another machine, change the address in `NetDiagnostics.JoinLocal`.
+
+Development builds can also do it by themselves: start one with `-larpilla-host` and others with `-larpilla-join 127.0.0.1`,
+or all of them with `-larpilla-room CODE` to meet online. They stroll about and write down who they see.
 
 ## Developer panel
 

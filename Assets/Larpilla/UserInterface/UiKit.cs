@@ -18,8 +18,20 @@ namespace Larpilla.UI
     /// </summary>
     public static class UiKit
     {
+        /// <summary>A picture for a second camera to draw into, with the smoothest edges this graphics chip says it can do. Asking for more than that draws nothing at all.</summary>
+        public static RenderTexture Canvas(string name, int width, int height)
+        {
+            var d = new RenderTextureDescriptor(width, height, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB, 24) { msaaSamples = 4 }; int smooth = SystemInfo.GetRenderTextureSupportedMSAASampleCount(d); d.msaaSamples = smooth >= 4 ? 4 : 1; var t = new RenderTexture(d) { name = name }; t.Create(); return t;
+        }
+
+        static readonly Plane[] Sides = new Plane[6];
+        /// <summary>Whether a camera is looking at something, asked of its view rather than of the renderer, which only knows a frame later.</summary>
+        public static bool InView(Camera cam, Bounds what) { GeometryUtility.CalculateFrustumPlanes(cam, Sides); return GeometryUtility.TestPlanesAABB(Sides, what); }
+
         static readonly Dictionary<Vector3, Mesh> Slabs = new Dictionary<Vector3, Mesh>();
-        static readonly int ColorId = Shader.PropertyToID("_Color"), EmissionId = Shader.PropertyToID("_Emission");
+        static readonly int ColorId = Shader.PropertyToID("_Color"), EmissionId = Shader.PropertyToID("_Emission"), AmbientId = Shader.PropertyToID("_Ambient");
+        /// <summary>Panels bring their own soft light from above, so they look the same in every corner of the map.</summary>
+        static readonly Vector4[] Lamp = { new Vector4(0.62f, 0.62f, 0.62f), new Vector4(0.62f, 0.62f, 0.62f), new Vector4(1.0f, 1.0f, 1.0f), new Vector4(0.38f, 0.38f, 0.38f), new Vector4(0.72f, 0.72f, 0.72f), new Vector4(0.72f, 0.72f, 0.72f) };
         static MaterialPropertyBlock block;
 
         /// <summary>From the reader's coordinates to the panel's local space.</summary>
@@ -60,7 +72,7 @@ namespace Larpilla.UI
         public static void Paint(Renderer r, Color color, float glow = 0.35f)
         {
             block ??= new MaterialPropertyBlock();
-            r.GetPropertyBlock(block); block.SetColor(ColorId, color); block.SetColor(EmissionId, Color.white * glow); r.SetPropertyBlock(block);
+            r.GetPropertyBlock(block); block.SetColor(ColorId, color); block.SetColor(EmissionId, Color.white * glow); block.SetVectorArray(AmbientId, Lamp); r.SetPropertyBlock(block);
         }
 
         public sealed class Button { public PressButton Press; public LarpText Label; public MeshRenderer Face; public GameObject Root => Press.gameObject; public void Set(string text, Color color) { Label.Text = text; Paint(Face, color); } }

@@ -177,7 +177,7 @@ namespace Larpilla.Room
                 case RoomMessage.Report: TakeReport(seat, (WorldReport)r.Byte(), r.Byte()); break;
                 case RoomMessage.Vote: TakeVote(seat, (GameModeId)r.Byte()); break;
                 case RoomMessage.Looks:
-                    string name = r.Text(16); byte a = PlayerCard.Digit(r.Byte()), b = PlayerCard.Digit(r.Byte()), c = PlayerCard.Digit(r.Byte()); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
+                    string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
                     if (r.Failed) break;
                     seat.Card.Name = CleanName(name, seat.Card.AccountId); seat.Card.FurR = a; seat.Card.FurG = b; seat.Card.FurB = c; if (Dress(seat.Card, outfit) > 0) seat.abuse += 0.5f;
                     w.Begin(RoomMessage.LooksChanged); seat.Card.Write(w); ToAll(true); break;
@@ -234,7 +234,7 @@ namespace Larpilla.Room
 
         void TakeVote(Seat seat, GameModeId want)
         {
-            if (want > GameModeId.FreezeTag) { Punish(seat, 1f, "voted for nothing"); return; }
+            if (!world.Holds(want)) { Punish(seat, 1f, "voted for something we cannot play here"); return; }
             if (want == mode.Id) { seat.vote = -1; CountVotes(); return; }
             bool decides = (rules.Private && seat.Card.Host) || (seat.Card.Rights & PlayerRights.Staff) != 0 || Count == 1;
             if (decides) { SetMode(want); return; }

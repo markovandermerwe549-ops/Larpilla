@@ -14,21 +14,35 @@ def bolt(k, c, n, r=.008, tint=STEEL): disc(k, c, n, r, .006, 'steel', 8, tint=t
 
 @prop('computer')
 def _(p):
-    k = root(p); q = dict(collide=False); beige, dark = '#d8cdb4', '#a89c80'; T = rot(rx=-7); c = np.array([0, .150, .405]); f = lambda x, y, z: c + T @ np.array([x, y, z])
-    k.box(f(0, .02, 0), (.80, .10, .64), 'plain', R=T, tint=beige, bevel=.030, **q)                                      # bezel ring, front to back
-    for (x, z, w, h) in ((-.355, 0, .09, .64), (.355, 0, .09, .64), (0, .280, .70, .08), (0, -.285, .70, .07)): k.box(f(x, -.045, z), (w, .07, h), 'plain', R=T, tint=beige, bevel=.016, **q)
-    k.box(f(0, .17, .01), (.70, .24, .54), 'plain', R=T, tint=beige, bevel=.05, **q); k.box(f(0, .32, .01), (.48, .16, .40), 'plain', R=T, tint=dark, bevel=.05, **q); [k.box(f(0, .11 + i * .035, .291), (.40, .012, .02), 'rubber', R=T, tint=INK, **q) for i in range(6)]
-    k.box((0, .16, .055), (.44, .34, .05), 'plain', tint=dark, bevel=.015, **q); k.tube([(0, .17, .07), (0, .17, .13)], [.12, .10], 'plain', 18, tint=dark, **q)
-    G2 = root(p, 'glass'); V = []; n = 12; hw, hh = .315, .243
-    sheet(G2, lambda u, v: f((u - .5) * 2 * hw, -.040 - .018 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2), (v - .5) * 2 * hh), 10, 8, 'plain', two=False, tint='#0a1412')
-    [k.poly([f(a, -.072, b) for a, b in z], 'rubber', collide=False, tint=INK) for z in ([(-hw - .003, -hh - .003), (hw + .003, -hh - .003), (hw, -hh, ), (-hw, -hh)],)] if False else None
-    disc(k, f(.355, -.082, -.262), T @ np.array([0, -1, 0]), .013, .012, 'plain', 12, tint='#4df2c8', emit=3.); [disc(k, f(.355, -.085, z), T @ np.array([0, -1, 0]), .019, .020, 'plain', 14, tint=INK) for z in (-.19, -.13)]; k.box(f(-.355, -.082, -.25), (.05, .004, .07), 'paper', R=T @ rot(ry=6), tint='#ffe27a', **q); k.box(f(-.355, -.083, .21), (.055, .004, .055), 'paper', R=T @ rot(ry=-8), tint='#ff9fb0', **q)
-    tape(k, f(.30, -.084, .325), f(.39, -.084, .265), .045, T @ np.array([0, -1, 0])); tape(k, f(-.41, -.03, .10), f(-.41, .06, .12), .05, (-1, 0, 0)); [k.tube([f(s * .02, .12, .30), f(s * .16, .16, .47), f(s * .22, .17, .56)], .0045, 'steel', 6, tint=STEEL, **q) for s in (-1, 1)]; ball(k, f(-.22, .17, .565), .013, 'plain', tint=RED); ball(k, f(.22, .17, .565), .013, 'plain', tint=RED)
-    B = rot(rx=11); b = np.array([.022, -.215, .040]); h = lambda x, y, z: b + B @ np.array([x, y, z]); k.box(h(0, 0, -.004), (.86, .27, .046), 'plain', R=B, tint=beige, bevel=.014, **q); k.box(h(0, 0, .0205), (.800, .205, .004), 'rubber', R=B, tint='#15181c', **q); k.tube([h(-.40, .13, 0), (-.40, .02, .02), (-.30, .10, .015), (-.10, .14, .02)], .009, 'rubber', 7, tint=INK, **q); tape(k, h(-.425, -.05, .024), h(-.36, .02, .024), .035, B @ np.array([0, 0, 1])); k.box((.50, .10, .16), (.16, .34, .32), 'plain', tint=beige, bevel=.015, **q); [k.box((.50, -.072, z), (.12, .006, .012), 'rubber', tint=INK, **q) for z in (.27, .235)]; disc(k, (.50, -.073, .07), (0, -1, 0), .014, .010, 'plain', 12, tint=RED, emit=1.)
-    p.anchors = [('screen', f(0, -.0605, 0), T @ np.array([0, -1, 0]), T @ np.array([0, 0, 1])), ('keyBed', h(-.022, 0, .0225), B @ np.array([0, 0, 1]), B @ np.array([0, 1, 0]))]
-@prop('keycap')
+    """A console an ape can stand at: a fat old monitor, a steep key panel and a colour desk with three sliders."""
+    k = root(p); q = dict(collide=False); cream, tan, dark = '#f1e6cf', '#cdb98f', '#20262d'
+    # the slope: x along the desk, u up the slope, n out of the keys
+    R = rot(rx=47); c0 = np.array([0, -.250, .180]); s = lambda x, y, z: c0 + R @ np.array([x, y, z]); n, u = R @ np.array([0, 0, 1.]), R @ np.array([0, 1., 0])
+    k.box((0, .035, .10), (1.18, .50, .20), 'plain', tint=tan, bevel=.018, **q); k.box((0, -.345, .034), (1.18, .035, .068), 'plain', tint=tan, bevel=.008, **q)
+    for x in (-.59, .59): V = [(x, -.362, 0), (x, -.10, 0), (x, -.10, .30), (x, -.140, .300), (x, -.362, .062)]; k.poly(V if x > 0 else V[::-1], 'plain', tint=tan, collide=False)
+    k.box(s(0, 0, -.020), (1.20, .350, .040), 'plain', R=R, tint=cream, bevel=.014, **q); k.box(s(-.230, 0, .001), (.680, .310, .006), 'plain', R=R, tint=dark, **q); k.box(s(.370, 0, .001), (.430, .310, .006), 'plain', R=R, tint=dark, **q); [bolt(k, s(x, y, .002), n, .009) for x in (-.582, .125, .583) for y in (-.155, .155)]
+    # monitor
+    T = rot(rx=-8); c = np.array([-.170, .060, .555]); f = lambda x, y, z: c + T @ np.array([x, y, z]); front = T @ np.array([0, -1., 0])
+    k.box(f(0, .03, 0), (.74, .10, .52), 'plain', R=T, tint=cream, bevel=.028, **q)
+    for (x, z, w, h) in ((-.342, 0, .056, .52), (.342, 0, .056, .52), (0, .236, .66, .048), (0, -.236, .66, .048)): k.box(f(x, -.035, z), (w, .06, h), 'plain', R=T, tint=cream, bevel=.014, **q)
+    k.box(f(0, .16, .005), (.64, .20, .44), 'plain', R=T, tint=cream, bevel=.045, **q); k.box(f(0, .28, .005), (.44, .12, .32), 'plain', R=T, tint=tan, bevel=.04, **q); [k.box(f(0, .10 + i * .032, .227), (.36, .012, .014), 'rubber', R=T, tint=INK, **q) for i in range(5)]
+    g = root(p, 'glass'); sheet(g, lambda a, b: f((a - .5) * .632, -.034 - .014 * (1 - (2 * a - 1) ** 2) * (1 - (2 * b - 1) ** 2), (b - .5) * .428), 10, 8, 'plain', two=False, tint='#071210')
+    disc(k, f(.335, -.068, -.236), front, .010, .010, 'plain', 12, tint='#4df2c8', emit=3.); k.box(f(-.335, -.067, .150), (.044, .004, .058), 'paper', R=T @ rot(ry=6), tint='#ffe27a', **q); tape(k, f(.27, -.066, .262), f(.36, -.066, .205), .040, front); [k.tube([f(t * .02, .10, .24), f(t * .13, .13, .37), f(t * .18, .14, .44)], .0045, 'steel', 6, tint=STEEL, **q) for t in (-1, 1)]; [ball(k, f(t * .18, .14, .445), .013, 'plain', tint=RED) for t in (-1, 1)]
+    # the colour lamp
+    m = np.array([.390, .060, .515]); k.box(m, (.350, .34, .43), 'plain', tint=cream, bevel=.03, **q); k.box(m + [0, -.171, .010], (.262, .012, .262), 'plain', tint=dark, bevel=.004, **q); [bolt(k, m + [x, -.172, z], (0, -1, 0), .008) for x in (-.145, .145) for z in (-.185, .185)]; [k.box(m + [-.10 + i * .10, -.176, -.170], (.062, .008, .030), 'plain', tint=t, bevel=.003, **q) for i, t in enumerate((RED, '#3fc84e', '#3b82f6'))]
+    k.tube([(-.36, .24, .05), (-.52, .33, .02), (-.70, .36, .012)], .012, 'rubber', 7, tint=INK, **q)
+    p.anchors = [('screen', f(0, -.0515, 0), front, T @ np.array([0, 0, 1.])), ('keyBed', s(-.230, 0, .005), n, u), ('sliders', s(.370, 0, .005), n, u), ('swatch', m + [0, -.178, .010], (0, -1, 0), (0, 0, 1))]
+@prop('campad')
 def _(p):
-    k = root(p); w, h = .047 * .46, .047 * .46; P = [(-.010, 1.0), (.004, .96), (.0095, .82), (.0112, .72)]; V = np.array([[(sx * w * s, -d, sz * h * s) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for d, s in P]); [k.poly([V[i, j], V[i, (j + 1) % 4], V[i + 1, (j + 1) % 4], V[i + 1, j]], 'plain', collide=False) for i in range(3) for j in range(4)]; k.poly([V[3, j] for j in range(4)], 'plain', collide=False)
+    """The camera: a chunky tablet with a lens on its back, one on its front, and a handle on each side."""
+    k = root(p); q = dict(collide=False); body, grip = '#2c333c', '#14181d'
+    k.box((0, 0, 0), (.460, .036, .280), 'plain', tint=body, bevel=.012, **q); [k.box((x * .214, 0, z * .124), (.044, .046, .044), 'rubber', tint=TEAL, bevel=.012, **q) for x in (-1, 1) for z in (-1, 1)]
+    for x in (-1, 1): k.tube([(x * .222, 0, .095), (x * .262, 0, .088), (x * .272, 0, .060), (x * .272, 0, -.060), (x * .262, 0, -.088), (x * .222, 0, -.095)], .0165, 'rubber', 10, tint=grip, **q)
+    k.box((-.055, -.0185, .026), (.322, .004, .186), 'plain', tint='#05080a', **q)                      # surround of the picture
+    k.tube([(0, .016, .035), (0, .050, .035)], [.056, .050], 'plain', 20, tint=grip, **q); k.tube([(0, .044, .035), (0, .054, .035)], [.052, .052], 'plain', 20, tint=HAZ, **q); disc(k, (0, .0555, .035), (0, 1, 0), .036, .004, 'plain', 20, tint='#16324a'); disc(k, (.010, .058, .046), (0, 1, 0), .009, .002, 'plain', 10, tint='#bfe4ff', emit=.6)
+    disc(k, (-.055, -.0205, .1285), (0, -1, 0), .0095, .004, 'plain', 14, tint=grip); disc(k, (-.055, -.0228, .1285), (0, -1, 0), .0055, .002, 'plain', 12, tint='#3a6f9a', emit=.4); tape(k, (.12, .0195, -.08), (.20, .0195, -.03), .032, (0, 1, 0)); k.box((-.13, .0205, -.06), (.10, .003, .055), 'paper', R=rot(ry=-7), tint='#ffe27a', **q)
+    l = root(p, 'lamp'); disc(l, (.090, .021, .100), (0, 1, 0), .011, .006, 'plain', 12, tint='#ffffff', emit=3.); disc(l, (-.020, -.0205, .1285), (0, -1, 0), .0060, .004, 'plain', 12, tint='#ffffff', emit=3.)
+    p.anchors = [('screen', (-.055, -.0212, .026), (0, -1, 0), (0, 0, 1)), ('controls', (0, -.0182, 0), (0, -1, 0), (0, 0, 1)), ('back', (0, .060, .035), (0, 1, 0), (0, 0, 1)), ('front', (-.055, -.026, .1285), (0, -1, 0), (0, 0, 1))]
 @prop('shutter')
 def _(p):
     k = root(p); n = 24

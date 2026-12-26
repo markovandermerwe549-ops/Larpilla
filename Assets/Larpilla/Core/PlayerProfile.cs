@@ -8,10 +8,13 @@ namespace Larpilla
     [Serializable]
     public class PlayerProfile
     {
-        public int version = 1;
+        public const int Latest = 2;
+        public int version = Latest;
         public string name = "";
-        /// <summary>0..9 per channel, exactly what the terminal shows.</summary>
-        public int furR = 1, furG = 6, furB = 5;
+        /// <summary>0..255 per channel, exactly what the sliders show.</summary>
+        public int furR = 47, furG = 134, furB = 232;
+        /// <summary>The game version whose terms this player has agreed to. Every update asks again.</summary>
+        public string agreed = "";
         public ushort[] outfit = new ushort[12];
         public GameSettings settings = new GameSettings();
         public string[] muted = Array.Empty<string>(), blocked = Array.Empty<string>();
@@ -30,15 +33,17 @@ namespace Larpilla
         public static PlayerProfile Current => current ??= Load();
         public Color Fur => FurFrom(furR, furG, furB);
         public static Color FurFrom(int r, int g, int b) => new Color(Channel(r), Channel(g), Channel(b), 1f);
-        /// <summary>Curved so low digits give rich dark furs instead of jumping straight to pastel.</summary>
-        static float Channel(int v) => 0.02f + 0.93f * Mathf.Pow(Mathf.Clamp01(v / 9f), 1.7f);
+        /// <summary>What you dial is what you get, apart from the very bottom: fur that reflects nothing would look like a hole.</summary>
+        static float Channel(int v) => Mathf.Lerp(0.055f, 1f, Mathf.Clamp01(v / 255f));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Fresh() { current = null; dirty = false; Changed = null; Application.quitting -= Save; Application.quitting += Save; }
 
         /// <summary>Announce a change. The file is written a moment later by <see cref="SaveIfNeeded"/>.</summary>
         public static void Touch() { dirty = true; Changed?.Invoke(); }
-        public static void SaveIfNeeded() { if (dirty) Save(); }
+        /// <summary>Development only: play as somebody else without writing it down.</summary>
+        public static bool Frozen;
+        public static void SaveIfNeeded() { if (dirty && !Frozen) Save(); }
 
         static PlayerProfile Load()
         {
@@ -47,13 +52,17 @@ namespace Larpilla
                 if (File.Exists(Path))
                 {
                     var p = JsonUtility.FromJson<PlayerProfile>(File.ReadAllText(Path));
-                    if (p != null) { p.settings ??= new GameSettings(); p.settings.Clamp(); p.muted ??= Array.Empty<string>(); p.blocked ??= Array.Empty<string>(); p.friends ??= Array.Empty<string>(); return p; }
+                    if (p != null) { p.settings ??= new GameSettings(); p.settings.Clamp(); p.muted ??= Array.Empty<string>(); p.blocked ??= Array.Empty<string>(); p.friends ??= Array.Empty<string>(); p.agreed ??= ""; Upgrade(p); return p; }
                 }
             }
             catch (Exception e) { Debug.LogWarning("The profile could not be read, so a new one was started: " + e.Message); }
-            var rng = new System.Random();
-            return new PlayerProfile { name = "APE" + rng.Next(1000, 9999), furR = rng.Next(1, 9), furG = rng.Next(2, 9), furB = rng.Next(1, 9) };
+            var rng = new System.Random(); var c = Starters[rng.Next(Starters.Length)];
+            return new PlayerProfile { name = "MONKEY" + rng.Next(100, 999), furR = c.r, furG = c.g, furB = c.b };
         }
+        static readonly (int r, int g, int b)[] Starters = { (47, 134, 232), (232, 58, 47), (62, 190, 96), (245, 178, 42), (164, 88, 226), (240, 112, 176), (38, 186, 186), (240, 122, 40) };
+
+        /// <summary>The first version stored one digit per colour.</summary>
+        public static void Upgrade(PlayerProfile p) { if (p.version < 2) { p.furR = p.furR * 255 / 9; p.furG = p.furG * 255 / 9; p.furB = p.furB * 255 / 9; } p.version = Latest; }
 
         static void Save()
         {

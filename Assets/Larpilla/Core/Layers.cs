@@ -11,6 +11,10 @@ namespace Larpilla
         public const int Block = 10;
         /// <summary>The opening titles. While they run, the camera draws nothing else.</summary>
         public const int Stage = 11;
+        /// <summary>Menus, messages and anything else meant only for the wearer. Mirrors and the camera never show it.</summary>
+        public const int Private = 12;
+        /// <summary>What a mirror or the camera leaves out.</summary>
+        public const int Unseen = 1 << Stage | 1 << Private;
         /// <summary>What hands and bodies stop against.</summary>
         public const int Solid = 1 | 1 << Block;
     }

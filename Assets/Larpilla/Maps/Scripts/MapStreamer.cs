@@ -6,14 +6,12 @@ using UnityEngine.SceneManagement;
 
 namespace Larpilla.Maps
 {
-    /// <summary>
-    /// Loads maps around the player and drops ones they have left. All maps share one world, so nobody is ever
-    /// teleported: a tunnel is simply long enough to load what is behind it.
-    /// </summary>
+    /// <summary>Loads the map behind the titles and says honestly how far along it is. More maps would share the same world.</summary>
     public sealed class MapStreamer : MonoBehaviour
     {
         public const string Hub = "Den";
-        public static readonly string[] All = { "Den", "Forest", "City", "Caves", "Mountains", "Backrooms", "Playground" };
+        /// <summary>Every map in the game. There is one, and it is where you wake up.</summary>
+        public static readonly string[] All = { "Den" };
         public static MapStreamer Instance { get; private set; }
 
         sealed class Entry { public AsyncOperation Load; public bool Ready, Keep; public float LeftAt; }

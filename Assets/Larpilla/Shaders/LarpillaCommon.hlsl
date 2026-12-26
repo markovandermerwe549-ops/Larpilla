@@ -37,8 +37,8 @@ half3 LarpHaze(half3 colour, float3 positionWS)
     return lerp(haze, colour, exp(-d * _LarpFog.a));
 }
 
-// Filmic shoulder and toe (Narkowicz fit). Runs in the shader so Quest needs no post-processing pass.
-half3 LarpFilm(half3 x) { return saturate(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14)); }
+// A soft shoulder and no toe: bright colours never clip and shadows stay readable. Runs in the shader so Quest needs no post-processing pass.
+half3 LarpFilm(half3 x) { return 1 - exp(-1.7 * max(x, 0)); }
 
 half4 LarpFinish(half3 colour, float3 positionWS) { return half4(LarpFilm(LarpHaze(colour, positionWS)), 1); }
 

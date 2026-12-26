@@ -32,22 +32,10 @@ def close_mouth(v, t):
     m, dz = A.close_targets(v); q = A.Hinv(v); far = (v[:, 2] < .535) | ((q[:, 2] > .800) & ~m) | (q[:, 1] > .045) | (v[:, 0] > .24); d = harmonic(v, t, m | far, np.where(m, dz, 0.), .02); out = v.copy(); out[:, 2] += d; return out
 
 def mouthparts():
-    """Teeth and tongue, modelled on the open mouth. Returns vertices, triangles, tag (1 tooth, 2 tongue), lower-jaw flag."""
+    """The tongue, modelled on the open mouth. Returns vertices, triangles, tag (2 tongue), lower-jaw flag."""
     V, T, G, J = [], [], [], []; n = 0; h = A.HEAD_SCALE
     def add(v, f, tag, low):
         nonlocal n; V.append(v); T.append(f + n); G.append(np.full(len(v), tag)); J.append(np.full(len(v), low)); n += len(v)
-    def lump(c, r, R, seg=6, ring=4, sq=.55):
-        a = np.linspace(0, 2 * np.pi, seg, endpoint=False); b = np.linspace(-np.pi / 2, np.pi / 2, ring + 1)[1:-1]; P = [[0, 0, -1]] + [[np.sign(np.cos(x)) * abs(np.cos(x)) ** sq * np.cos(y) ** .5, np.sign(np.sin(x)) * abs(np.sin(x)) ** sq * np.cos(y) ** .5, np.sin(y)] for y in b for x in a] + [[0, 0, 1]]; P = np.array(P); F = []
-        for k in range(seg): F.append([0, 1 + (k + 1) % seg, 1 + k]); F.append([len(P) - 1, len(P) - 1 - seg + k, len(P) - 1 - seg + (k + 1) % seg])
-        for j in range(ring - 2):
-            for k in range(seg): a0, a1 = 1 + j * seg + k, 1 + j * seg + (k + 1) % seg; F += [[a0, a1, a1 + seg], [a0, a1 + seg, a0 + seg]]
-        return (P * r) @ R.T + c, np.array(F)
-    for low in (0, 1):
-        for i in range(4):  # half arch: incisor, incisor, fang, molar
-            u = (i + .5) / 4.6; ang = u * 1.30; rad = np.array([.0560, .0600]) * h; c = np.array([np.sin(ang) * rad[0], -.090 * h - np.cos(ang) * rad[1] - .004, 0]) + [0, .012 * h, 0]; fang = i == 2; ht = (.0118 + (.0052 if fang else 0) - low * .0020) * h; wd = (.0118 if not fang else .0090) * h
-            c[2] = A.MOUTH_C[2] + (1 if not low else -1) * (A.mouth_gap(c[None])[0] - .30 * ht); R = A.rot(0, 0, np.degrees(ang)); v, f = lump(c, [wd * .62, .0056 * h, ht], R, 6, 4, .5 if not fang else .9)
-            if fang: k = (v[:, 2] - c[2]) * (-1 if not low else 1) > 0; v[k, 0] = c[0] + (v[k, 0] - c[0]) * .55; v[k, 1] = c[1] + (v[k, 1] - c[1]) * .6
-            add(v, f, 1, low)
     y0 = A.MOUTH_C[1]; g = np.linspace(-.036, .078, 8) * h; prof = []
     for k, yy in enumerate(g):
         w = .036 * h * np.sin(np.clip((k + .55) / 4.2, 0, 1) * np.pi / 2) ** .8; z = A.MOUTH_C[2] - .0125 * h + .006 * h * np.sin(k / 7 * np.pi) + .004 * h * (k == 0); prof.append([[0, y0 + yy, z - .0030 * h], [w * .55, y0 + yy, z], [w, y0 + yy, z - .0045 * h], [w * .9, y0 + yy, z - .0130 * h], [0, y0 + yy, z - .0150 * h]])
@@ -60,7 +48,7 @@ EXPR = ['MouthOpen', 'Smile', 'Frown', 'Oh', 'Angry', 'Surprised']
 def bumpf(P, c, r): return np.exp(-(np.linalg.norm((P - c) / r, axis=1) ** 2) * 1.6)
 def expressions(closed, opened):
     """Blend shapes on the half mesh, as displacements from the closed-mouth rest pose."""
-    P = closed; h = A.HEAD_SCALE; q = A.Hinv(P); hd = A.ss(P[:, 2], .585, .640); corner = A.H(.066, -.112, .712); D = {}; z = np.zeros_like(P); D['MouthOpen'] = opened - closed
+    P = closed; h = A.HEAD_SCALE; q = A.Hinv(P); hd = A.ss(P[:, 2], .585, .640); corner = A.H(.060, -.112, .717); D = {}; z = np.zeros_like(P); D['MouthOpen'] = opened - closed
     def mv(*items): d = z.copy(); [d.__iadd__(bumpf(P, np.array(c), np.array(r) * h)[:, None] * np.array(a) * hd[:, None]) for c, r, a in items]; d[P[:, 0] < 1e-6, 0] = 0; return d
     cheek = A.H(.092, -.100, .765); brow_in, brow_out, brow_mid = A.H(.026, -.125, .900), A.H(.086, -.100, .900), A.H(.055, -.120, .905)
     D['Smile'] = mv((corner, (.040, .060, .034), (.016, .008, .024)), (cheek, (.036, .05, .032), (.007, -.006, .012))); D['Frown'] = mv((corner, (.040, .060, .036), (.004, 0, -.022)), (brow_in, (.032, .05, .026), (0, 0, .010)))
@@ -87,7 +75,8 @@ def weights(P, Nv=None):
     t = np.zeros((len(P), 5)); t[:, 4] = hd; t[:, 3] = nk * (1 - hd); t[:, 2] = ch * (1 - nk); t[:, 1] = sp_ * (1 - ch); t[:, 0] = 1 - sp_
     # arm chain by projected distance along each segment
     s_in = (P - A.S) @ A.ARM; da = segdist(P, A.S, A.E)[0] - .066; dt = segdist(P, np.array([0, .01, .26]), np.array([0, .01, .47]))[0] - .176; sh = ss(s_in, -.066, .050) * ss(dt - da, -.030, .034) * (z < .70); cl = ss(x, .070, .165) * ss(z, .43, .50) * (1 - ss(z, .60, .66)) * .55 * (1 - sh)
-    el = ss(((P - A.E) @ A.unit(A.ARM + A.FORE)), -.034, .034) * (x > .3); wr = ss((P - A.W) @ A.FORE, -.020, .026) * (x > .45); arm = np.where(x > .33, 1., sh); arm = np.where((z < .40) & (x < .20), 0, arm)
+    # elbow and wrist bend over about the thickness of the arm, or they fold like a sleeve
+    el = ss(((P - A.E) @ A.unit(A.ARM + A.FORE)), -.072, .072) * (x > .24); wr = ss((P - A.W) @ A.FORE, -.064, .034) * (x > .45); arm = np.where(x > .33, 1., sh); arm = np.where((z < .40) & (x < .20), 0, arm)
     body = 1 - arm; W[:, :5] = t * (body * (1 - cl))[:, None]; W[:, I['Clavicle']] = body * cl; W[:, I['UpperArm']] = arm * (1 - el); W[:, I['Forearm']] = arm * el * (1 - wr); hand = arm * el * wr
     # fingers: nearest chain wins, blending into the palm across the knuckle
     D = np.stack([np.min([segdist(P, A.FINGERS[f][i], A.FINGERS[f][i + 1])[0] for i in range(3)], 0) for f in A.FINGERS], 1); near = D.argmin(1); rest = hand.copy()
@@ -97,9 +86,9 @@ def weights(P, Nv=None):
     W[:, I['Hand']] = rest; return names, W / (W.sum(1, keepdims=True) + 1e-9)
 
 def build_half(target):
-    v, t = lowpoly(target); closed = close_mouth(v, t); mv, mt, mg, mj = mouthparts(); g = A.mouth_gap(mv); cl = mv.copy(); cl[:, 2] += np.where(mj == 1, 1.16, -.78) * A.mouth_gap(np.tile(A.MOUTH_C + [0, -.012, 0], (1, 1)))[0]
+    v, t = lowpoly(target); closed = close_mouth(v, t); mv, mt, mg, mj = mouthparts(); g = A.mouth_gap(mv); cl = mv.copy(); cl[:, 2] += np.where(mj == 1, 1 - A.SMILE, -(1 + A.SMILE)) * A.mouth_gap(np.tile(A.MOUTH_C + [0, -.012, 0], (1, 1)))[0]
     E = np.concatenate; n = len(v); lv, lt, lg, lb = [], [], [], []; o = n + len(mv)
-    for sg, ed, nm in ((1, 38, 'LidUpper'), (-1, 48, 'LidLower')):
+    for sg, ed, nm in ((1, 60, 'LidUpper'), (-1, 74, 'LidLower')):   # only a sliver of the upper one shows until it blinks
         a, f = A.lid(sg, ed, nu=15, nv=5); f = np.vstack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); lv.append(a + A.EYE); lt.append(f + o); lg.append(np.full(len(a), 3)); lb += [nm] * len(a); o += len(a)
     V = np.vstack([v, mv] + lv); C = np.vstack([closed, cl] + lv); T = np.vstack([t, mt + n] + lt); tag = E([np.zeros(n), mg] + lg).astype(int); nv = np.zeros_like(V); np.add.at(nv, t.ravel(), np.repeat(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), 3, 0)); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-12; names, W = weights(V, nv); I = {k: i for i, k in enumerate(names)}
     k = tag > 0; W[k] = 0; W[(tag == 1) | (tag == 2), I['Head']] = 1

@@ -47,12 +47,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Cosmetics.CosmeticPiece
   parts:
   - root: {fileID: 424432474965326600}
-    bone: 25
+    bone: 22
   skins: []
   motions: []
   particles: []
   hideFromWearer: 0
-  hatHair: 0
   renderers:
   - {fileID: 2526975579893500782}
 --- !u!1 &5952575056851821011

@@ -441,7 +441,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4964281626037744072}
   - component: {fileID: 8763322003567173490}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Wrist Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -559,6 +559,51 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 3
+--- !u!1 &4317654080581286385
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 775475503548051439}
+  - component: {fileID: 4677057488315373916}
+  m_Layer: 12
+  m_Name: Terms
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &775475503548051439
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4317654080581286385}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3892848654518423011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4677057488315373916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4317654080581286385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33df4dc33b1b72a7a913ed252665f8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.UI.TermsPanel
+  player: {fileID: 5027938918575934800}
 --- !u!1 &4784054138328660979
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,7 +614,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5543897698162044915}
   - component: {fileID: 789825561281964583}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Comfort Ring
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -615,7 +660,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4709452296727856511}
   - component: {fileID: 9047748513640620230}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Developer Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -691,6 +736,7 @@ Transform:
   - {fileID: 1927753646726237993}
   - {fileID: 8405820034446990680}
   - {fileID: 4964281626037744072}
+  - {fileID: 775475503548051439}
   - {fileID: 4709452296727856511}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -911,12 +957,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: d30dc7ad-b25e-4021-8734-2a811ce11571
+      m_Id: 5d249f32-6f5b-43b3-98e6-171f7e7cee9c
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: d178a025-da75-4c5e-913e-1bd7594a634c
+        m_Id: ee5453e4-ca6c-4384-a241-463dfab257cd
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -932,12 +978,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 4137554a-622c-4b4a-8125-d860b4f98add
+      m_Id: 6ed7d490-6b78-4773-8d9a-3690ac1592f2
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 15e65275-593c-4f0a-bd9c-43dfa1f3d805
+        m_Id: b9f9cab3-69ba-4da4-b452-4334e19bf327
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -953,12 +999,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 0836c4ae-e08a-4823-bddc-a58b077647ab
+      m_Id: c1ad0bbb-5160-4463-82c1-aca8e4f66e77
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: ed4bce89-97ec-4a87-8ab9-55132819b91c
+        m_Id: 197fe28c-39de-44f7-a73e-73a560961ee2
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -972,7 +1018,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 88034b42-a4ca-488c-b875-9ae8330c5c08
+    m_Id: 23e93580-b268-434e-b06e-37c661cbd749
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -982,7 +1028,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: b5a0dff3-5fa3-45d8-90b2-69eea7d84bc5
+    m_Id: b3d15ed0-0362-496a-9165-d14a8fc8e413
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -998,7 +1044,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8405820034446990680}
   - component: {fileID: 976883078313851982}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Toast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1269,6 +1315,10 @@ PrefabInstance:
       objectReference: {fileID: 1049086668796602846}
     - target: {fileID: -6914319505542653667, guid: 89c382e6a93b2ac21ab294ad98f124ce, type: 3}
       propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6914319505542653667, guid: 89c382e6a93b2ac21ab294ad98f124ce, type: 3}
+      propertyPath: m_AABB.m_Center.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -6914319505542653667, guid: 89c382e6a93b2ac21ab294ad98f124ce, type: 3}
