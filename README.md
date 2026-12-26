@@ -5,7 +5,12 @@ arms. Everything else follows from that.
 
 Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mouse for testing.
 
-## Start here
+## [⬇ Download Larpilla.apk](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla.apk)
+
+For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
+Version 0.9.0 is offline only and has not been tried on a headset yet.
+
+## Working on the game
 
 1. Open this folder with **Unity 6000.3.31f1**. For Quest builds, add *Android Build Support* with *OpenJDK* and *SDK & NDK Tools*.
 2. The first import takes a while. Then LARPILLA offers to assemble itself: say **Assemble now** (or use *Larpilla > Build Everything* later).

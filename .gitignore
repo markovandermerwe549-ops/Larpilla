@@ -12,6 +12,7 @@
 *.sln
 !/Backend/**/*.sln
 *.apk
+!/Larpilla.apk
 *.aab
 *.pidb
 .vs/
