@@ -8,7 +8,7 @@ Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mou
 ## [⬇ Download Larpilla.apk](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla.apk)
 
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
-Version 0.9.0 is offline only and has not been tried on a headset yet.
+Version 0.9.1 is offline only for now. It fixes the invisible body in 0.9.0.
 
 ## Working on the game
 

@@ -23,7 +23,7 @@ namespace Larpilla.Characters
         public Transform Interest;
         public event Action<ApeAvatar> Posed;
 
-        static readonly int FurId = Shader.PropertyToID("_FurColor"), HideId = Shader.PropertyToID("_HideHead"), StateId = Shader.PropertyToID("_State"), AmountId = Shader.PropertyToID("_StateAmount");
+        static readonly int FurId = Shader.PropertyToID("_FurColor"), HideId = Shader.PropertyToID("_HideHead"), StateId = Shader.PropertyToID("_State"), AmountId = Shader.PropertyToID("_StateAmount"), NeckId = Shader.PropertyToID("_LarpNeck"), NeckRightId = Shader.PropertyToID("_LarpNeckRight"), NeckFrontId = Shader.PropertyToID("_LarpNeckFront");
         static readonly string[] Shapes = { "MouthOpen", "Smile", "Frown", "Oh", "Angry", "Surprised", "HatHair" };
         readonly Transform[] bones = new Transform[(int)ApeBone.Count];
         readonly Quaternion[] bindRotation = new Quaternion[(int)ApeBone.Count];
@@ -108,6 +108,10 @@ namespace Larpilla.Characters
             }, dt);
             // Parents come before children in ApeBone, so one pass is enough.
             for (int i = 0; i < bones.Length; i++) bones[i].SetPositionAndRotation(Poser.Position[i], Poser.Turn[i] * bindRotation[i]);
+            if (isLocal)
+            {   // the wearer's own eyes get a furry collar where their head would be
+                Quaternion chest = Poser.Turn[(int)ApeBone.Chest]; Shader.SetGlobalVector(NeckId, Poser.Position[(int)ApeBone.Neck] + chest * new Vector3(0f, 0.035f, 0.02f)); Shader.SetGlobalVector(NeckRightId, chest * Vector3.right); Shader.SetGlobalVector(NeckFrontId, chest * Vector3.forward);
+            }
             Detail(s.Head); Express(s, dt);
             Posed?.Invoke(this);
         }

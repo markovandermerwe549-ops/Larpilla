@@ -30,10 +30,11 @@ Shader "Larpilla/Ape"
                 half4 _FurColor; float _FurGain, _Fuzz, _HideHead, _State, _StateAmount;
                 half4 _Ambient[6];
             CBUFFER_END
+            float4 _LarpNeck, _LarpNeckRight, _LarpNeckFront; // where the wearer's hidden head is folded away to, and which way that faces
             float _LarpFirstPerson; // 1 while the wearer's own eyes are rendering, 0 for mirrors and spectators
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; half4 color : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half3 normalWS : TEXCOORD2; half4 tangentWS : TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half3 normalWS : TEXCOORD2; half4 tangentWS : TEXCOORD3; half fold : TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
 
             Varyings vert(Attributes v)
             {
@@ -41,10 +42,10 @@ Shader "Larpilla/Ape"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                // The wearer's head is folded down into a collar. Shadows, mirrors and other players still get the whole ape.
+                o.fold = _HideHead * _LarpFirstPerson * v.color.r > 0.5; if (o.fold > 0.5) o.positionWS = _LarpNeck.xyz;
                 o.positionCS = TransformWorldToHClip(o.positionWS);
-                // Collapsing the head costs nothing and leaves no hole in shadows, mirrors or other players' views.
-                if (_HideHead * _LarpFirstPerson * v.color.r > 0.5) o.positionCS = float4(0, 0, -2, 1);
-                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.normalWS = o.fold > 0.5 ? cross(_LarpNeckFront.xyz, _LarpNeckRight.xyz) : TransformObjectToWorldNormal(v.normalOS);
                 o.tangentWS = half4(TransformObjectToWorldDir(v.tangentOS.xyz), v.tangentOS.w * GetOddNegativeScale());
                 o.uv = v.uv;
                 return o;
@@ -53,8 +54,11 @@ Shader "Larpilla/Ape"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                half4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-                half4 s = SAMPLE_TEXTURE2D(_Surface, sampler_Surface, i.uv);
+                // The collar borrows a patch of plain fur, laid flat over the shoulders and mirrored where it runs out.
+                float3 d = i.positionWS - _LarpNeck.xyz; float2 patch = abs(frac(float2(dot(d, _LarpNeckRight.xyz), dot(d, _LarpNeckFront.xyz)) / 0.44 + 0.25) * 2 - 1) * 2 - 1;
+                float2 uv = i.fold > 0.001 ? float2(0.868, 0.731) + patch * float2(0.062, -0.062) : i.uv;
+                half4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+                half4 s = SAMPLE_TEXTURE2D(_Surface, sampler_Surface, uv);
                 half3 n0 = normalize(i.normalWS), t = normalize(i.tangentWS.xyz);
                 half3 n = LarpUnpackNormal(s.rg, t, cross(n0, t) * i.tangentWS.w, n0, 1);
                 half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);

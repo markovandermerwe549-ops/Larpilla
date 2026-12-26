@@ -911,12 +911,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 217e8fb6-e27b-4ec4-b7a9-ec4235cf306e
+      m_Id: d30dc7ad-b25e-4021-8734-2a811ce11571
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: a87675e6-6731-4d4b-8f77-1dc24b314551
+        m_Id: d178a025-da75-4c5e-913e-1bd7594a634c
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -932,12 +932,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 7d0f95ae-07d7-4bcf-9dfc-2dcfcbd6ca9f
+      m_Id: 4137554a-622c-4b4a-8125-d860b4f98add
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 951b85a6-81fe-429c-b6bb-319d00eca03c
+        m_Id: 15e65275-593c-4f0a-bd9c-43dfa1f3d805
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -953,12 +953,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 1a0ac11c-4ff1-4cfa-81b1-2f9a4eab97db
+      m_Id: 0836c4ae-e08a-4823-bddc-a58b077647ab
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 3d9cfe1b-be43-46c4-a509-d6c9ab424943
+        m_Id: ed4bce89-97ec-4a87-8ab9-55132819b91c
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -972,7 +972,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: d1fbd572-b51d-43b9-a03f-ae4de8328e71
+    m_Id: 88034b42-a4ca-488c-b875-9ae8330c5c08
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -982,7 +982,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 3fef28e9-431a-45a5-81ac-20cbaaede65c
+    m_Id: b5a0dff3-5fa3-45d8-90b2-69eea7d84bc5
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1439,7 +1439,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4742473837712756890, guid: 89c382e6a93b2ac21ab294ad98f124ce, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

@@ -48,6 +48,8 @@ namespace Larpilla.EditorTools
         static ApeAvatar Ape(Transform parent, bool local)
         {
             var root = Forge.Child(parent, "Ape"); var model = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Root + "CharacterModels/Larpilla_Ape.fbx"), root.transform); model.name = "Model"; if (model.TryGetComponent(out Animator idle)) UnityEngine.Object.DestroyImmediate(idle);
+            // Unity adds one of these by itself to anything named _LOD0, _LOD1... It measures from the model, which stays behind while the bones move, and hides the whole ape. ApeAvatar picks the detail level.
+            foreach (var g in model.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(g);
             var bones = model.GetComponentsInChildren<Transform>(true); Transform Bone(string n) => bones.First(b => b.name == n); var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true); SkinnedMeshRenderer Skin(string n) => skins.First(s => s.name == n);
             var fur = Forge.Mat("M_Ape", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_Ape_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_Ape_Normal")); }); var eye = Forge.Mat("M_ApeEye", "Larpilla/Eye", m => m.SetTexture("_MainTex", Forge.Tex("T_Ape_Eye")));
             var ape = root.AddComponent<ApeAvatar>(); ape.model = model.transform; ape.isLocal = local; ape.eyes = Skin("Ape_Eyes"); ape.bodies = new[] { Skin("Ape_LOD0"), Skin("Ape_LOD1"), Skin("Ape_LOD2") };
