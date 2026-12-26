@@ -1,0 +1,59 @@
+{
+ "key": "back_wings",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.035,
+    "y": 0.49,
+    "z": -0.19
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "Chest",
+   "pivot": {
+    "x": 0.035,
+    "y": 0.49,
+    "z": -0.19
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "wing_l",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.7,
+   "swing": 9.0
+  },
+  {
+   "name": "wing_r",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.7,
+   "swing": -9.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

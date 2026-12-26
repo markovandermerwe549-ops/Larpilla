@@ -1,0 +1,34 @@
+{
+ "key": "torso_hoodie",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "Spine",
+   "bone": "Spine",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [
+  {
+   "name": "hoodie",
+   "material": "cloth"
+  }
+ ],
+ "anchors": []
+}

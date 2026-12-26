@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the project's engine-independent tests without Unity:  dotnet run -c Release -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable>
+    <RootNamespace>Larpilla.Headless</RootNamespace><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0660;CS0661;CS0414;CS0169</NoWarn><InvariantGlobalization>true</InvariantGlobalization><ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../Assets/Larpilla/Core/**/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Locomotion/*.cs" Exclude="../../Assets/Larpilla/Locomotion/Unity/**" />
+    <Compile Include="../../Assets/Larpilla/GameModes/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Networking/Protocol/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Networking/Room/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Moderation/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Computer/Terminal.cs" />
+    <Compile Include="../../Assets/Larpilla/Cosmetics/Data/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Characters/ApePoser.cs" />
+    <Compile Include="../../Assets/Larpilla/Tests/EditMode/**/*.cs" />
+    <PackageReference Include="NUnitLite" Version="3.14.0" />
+  </ItemGroup>
+</Project>

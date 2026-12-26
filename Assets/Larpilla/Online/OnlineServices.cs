@@ -1,0 +1,38 @@
+using System;
+using Larpilla.Networking;
+using Larpilla.Player;
+using Larpilla.UI;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using UnityEngine;
+
+namespace Larpilla.Online
+{
+    /// <summary>Signs in and swaps the offline services for real ones. If any of it fails, the game simply stays offline.</summary>
+    public sealed class OnlineServices : MonoBehaviour
+    {
+        public LocalPlayer player; public NetRoom room;
+        AccountService account; SocialService social; VoiceService voice; SessionService session; bool wasOpen;
+
+        async void Start()
+        {
+            if (string.IsNullOrEmpty(Application.cloudProjectId)) { BootScreen.Online = "OFFLINE: NO UNITY CLOUD PROJECT LINKED"; Debug.Log("LARPILLA is running offline. Link a Unity Cloud project (Edit > Project Settings > Services) for online play."); return; }
+            try
+            {
+                BootScreen.Online = "SIGNING IN"; await UnityServices.InitializeAsync(); if (this == null) return;
+                if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync(); if (this == null) return;
+                var key = Resources.Load<TextAsset>("ServerKey");
+                account = new AccountService(); Services.Account = account; room.Prove = account.ProveAsync; session = new SessionService(room, key != null ? key.text : ""); Services.Session = session; social = new SocialService(); Services.Social = social; voice = new VoiceService(room); Services.Voice = voice; BootScreen.Online = "ONLINE";
+                PlayerProfile.Changed += voice.SettingsChanged; await account.Open(); if (this == null) return; await session.LoadRegions(); if (this == null) return; await voice.Open();
+            }
+            catch (Exception e) { BootScreen.Online = "OFFLINE"; Debug.LogWarning("Online services are unavailable: " + e.Message); }
+        }
+
+        void Update()
+        {
+            if (voice != null) { voice.Tick(player); if (room.IsOpen != wasOpen) { wasOpen = room.IsOpen; if (wasOpen) voice.Join(room.Client.RoomId); else voice.Leave(); } }
+            social?.Tick();
+        }
+        void OnDestroy() { if (voice != null) PlayerProfile.Changed -= voice.SettingsChanged; }
+    }
+}

@@ -1,0 +1,296 @@
+{
+ "name": "Caves",
+ "origin": {
+  "x": 13.4,
+  "y": -7.4,
+  "z": 0.9
+ },
+ "boundsMin": {
+  "x": -31.484746551513673,
+  "y": -29.17881050109863,
+  "z": -0.7391545534133911
+ },
+ "boundsMax": {
+  "x": 53.276258850097655,
+  "y": -1.2225116729736332,
+  "z": 65.59713592529297
+ },
+ "atlas": "nature",
+ "fog": {
+  "r": 0.003035269835488375,
+  "g": 0.011612245179743885,
+  "b": 0.019382360956935723,
+  "a": 1.0
+ },
+ "fogDensity": 0.017,
+ "fogSun": {
+  "r": 0.003035269835488375,
+  "g": 0.011612245179743885,
+  "b": 0.019382360956935723,
+  "a": 1.0
+ },
+ "sun": {
+  "x": 0.0,
+  "y": 1.0,
+  "z": 0.0
+ },
+ "skyTop": {
+  "r": 0.0,
+  "g": 0.0,
+  "b": 0.0,
+  "a": 1.0
+ },
+ "skyLow": {
+  "r": 0.0,
+  "g": 0.0,
+  "b": 0.0,
+  "a": 1.0
+ },
+ "skyStrength": 0.0,
+ "outdoors": false,
+ "pulse": "crystal",
+ "marks": [
+  {
+   "kind": "gate",
+   "position": {
+    "x": 13.4,
+    "y": -7.4,
+    "z": 1.15
+   },
+   "yaw": 180.0,
+   "map": "Den",
+   "item": "",
+   "width": 2.4,
+   "height": 2.1,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "entry",
+   "position": {
+    "x": 13.4,
+    "y": -6.6,
+    "z": 3.9
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 13.4,
+    "y": -6.5,
+    "z": 6.9
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 12.8,
+    "y": -6.5,
+    "z": 9.9
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 13.1,
+    "y": -6.5,
+    "z": 13.9
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "watervolume",
+   "position": {
+    "x": 11.4,
+    "y": -27.55,
+    "z": 35.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 12.5,
+   "depth": 1.4,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": 13.4,
+    "y": -19.4,
+    "z": 33.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "cave",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drips",
+   "position": {
+    "x": 13.4,
+    "y": -11.4,
+    "z": 33.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 12.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 9,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": 45.4,
+    "y": -23.4,
+    "z": 47.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "echo",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "echo",
+   "position": {
+    "x": 45.4,
+    "y": -24.4,
+    "z": 47.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 8.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": -22.2,
+    "y": -23.4,
+    "z": 56.8
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "dragon_hoard",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

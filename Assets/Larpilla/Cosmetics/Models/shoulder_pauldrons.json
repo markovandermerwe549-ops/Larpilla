@@ -1,0 +1,29 @@
+{
+ "key": "shoulder_pauldrons",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "UpperArm_R",
+   "bone": "UpperArm_R",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

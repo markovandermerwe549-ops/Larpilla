@@ -1,0 +1,25 @@
+{
+    "name": "Larpilla.Networking",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Locomotion",
+        "Larpilla.GameModes",
+        "Larpilla.Moderation",
+        "Larpilla.Protocol",
+        "Larpilla.Gameplay",
+        "Larpilla.Cosmetics",
+        "Larpilla.Room",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

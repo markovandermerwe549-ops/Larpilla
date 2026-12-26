@@ -1,0 +1,177 @@
+using System;
+using System.Collections;
+using Larpilla.Characters;
+using Larpilla.Locomotion;
+using Larpilla.Maps;
+using Larpilla.Protocol;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR;
+
+namespace Larpilla.Player
+{
+    /// <summary>The player in this headset, or at this desk. Owns the solver, the camera rig and the avatar other people see.</summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class LocalPlayer : MonoBehaviour
+    {
+        public static LocalPlayer Instance { get; private set; }
+
+        [Header("Rig")]
+        public Transform trackingSpace;
+        public Camera eyes;
+        public SphereCollider probe;
+        public ApeAvatar avatar;
+        public LocomotionSettings settings;
+        [Tooltip("Layers hands and body collide with.")] public LayerMask solid = Layers.Solid;
+        [Tooltip("Kinematic bodies that let hands shove balls and swings.")] public Rigidbody leftBody, rightBody, torsoBody;
+
+        public ArmLocomotionSolver Body { get; private set; }
+        public IPlayerInput Input { get; private set; }
+        public PlayerFrame Frame { get; private set; }
+        public PhysicsWorld World { get; private set; }
+        public bool IsVR => Input != null && Input.IsVR;
+
+        /// <summary>Launch limit multiplier from the game mode: chasers are a touch quicker.</summary>
+        public float SpeedFactor = 1f;
+        /// <summary>Frozen, downed, waiting to seek, or in a menu.</summary>
+        public bool Held;
+        public Expression Face;
+        public float VoiceLevel;
+
+        public Quaternion LeftHandRotation => Body.Yaw * Frame.LeftRotation;
+        public Quaternion RightHandRotation => Body.Yaw * Frame.RightRotation;
+        /// <summary>Where the index finger points from, for pressing things.</summary>
+        public Vector3 Fingertip(bool left) => (left ? Body.Left.Position : Body.Right.Position) + (left ? LeftHandRotation : RightHandRotation) * new Vector3(0f, -0.012f, 0.085f);
+
+        public event Action MenuPressed, DeveloperPressed;
+        /// <summary>A hand met a surface: which hand, the contact, the speed.</summary>
+        public event Action<bool, HandContact> HandLanded;
+        public event Action<SurfaceType, float> BodyLanded;
+        /// <summary>The host or the map moved us; observers must not interpolate.</summary>
+        public event Action Teleported;
+
+        static readonly int FirstPersonId = Shader.PropertyToID("_LarpFirstPerson");
+        LocomotionTuning live;
+        Vector3 lastSafe;
+        float safeTimer, armScaleSeen;
+        bool ready;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            World = new PhysicsWorld(probe, solid);
+            if (settings != null) settings = Instantiate(settings); // the developer panel may change it; the asset stays as it was
+            Time.fixedDeltaTime = 1f / 72f; Time.maximumDeltaTime = 0.1f;
+            live = (settings != null ? settings.tuning : new LocomotionTuning()).Clone();
+            Body = new ArmLocomotionSolver(World, live);
+            RenderPipelineManager.beginCameraRendering += BeforeCamera;
+        }
+
+        IEnumerator Start()
+        {
+            // Give the XR loader a moment; fall back to a desk without a restart if there is no headset.
+            for (int i = 0; i < 10 && !XRSettings.isDeviceActive; i++) yield return null;
+            Input = XRSettings.isDeviceActive ? new XrPlayerInput() : new DesktopPlayerInput(World);
+            if (eyes.TryGetComponent(out UnityEngine.InputSystem.XR.TrackedPoseDriver driver)) driver.enabled = Input.IsVR; // it refreshes the head just before drawing, which only a headset needs
+            if (!Input.IsVR) { eyes.fieldOfView = 78f; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            Frame = Input.Read(Body, 1f / 72f);
+            Body.Teleport(transform.position + Vector3.up * 0.7f, transform.rotation, Frame.Pose);
+            lastSafe = Body.HeadPosition;
+            ready = true;
+            Teleported?.Invoke();
+        }
+
+        void OnDestroy()
+        {
+            RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+            Input?.Dispose();
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Own eyes do not see their own face; mirrors and spectators do.</summary>
+        void BeforeCamera(ScriptableRenderContext context, Camera cam) => Shader.SetGlobalFloat(FirstPersonId, cam == eyes ? 1f : 0f);
+
+        public void Teleport(Vector3 headPosition, float yaw)
+        {
+            if (Body == null) return;
+            Body.Teleport(headPosition, Quaternion.Euler(0f, yaw, 0f), Frame.Pose);
+            lastSafe = headPosition;
+            avatar.Poser.Reset();
+            Teleported?.Invoke();
+        }
+
+        void Update()
+        {
+            if (!ready) return;
+            float dt = Time.deltaTime;
+            Frame = Input.Read(Body, dt);
+            ApplyTuning();
+            if (Frame.Turn != 0f) Body.Turn(Frame.Turn);
+            if (Frame.Recenter) Recenter();
+            Body.HandsLocked = Held;
+            Body.Step(Frame.Pose, dt);
+            trackingSpace.SetPositionAndRotation(Body.Origin, Body.Yaw);
+            if (!Input.IsVR) eyes.transform.SetLocalPositionAndRotation(Frame.Pose.Head, Frame.HeadRotation);
+
+            if (Body.Left.JustTouched) Land(true, Body.Left);
+            if (Body.Right.JustTouched) Land(false, Body.Right);
+            if (Body.BodyImpact > 2.2f) BodyLanded?.Invoke(Body.BodySurface, Body.BodyImpact);
+            if (Frame.Menu) MenuPressed?.Invoke();
+            if (Frame.Developer) DeveloperPressed?.Invoke();
+            KeepInWorld(dt);
+            PlayerProfile.SaveIfNeeded();
+        }
+
+        void LateUpdate()
+        {
+            if (!ready) return;
+            avatar.Show(new RigSnapshot
+            {
+                Time = Time.time, Head = Body.HeadPosition, HeadRotation = Body.Yaw * Frame.HeadRotation, Velocity = Body.Velocity,
+                Left = Body.Left.Position, Right = Body.Right.Position, LeftRotation = LeftHandRotation, RightRotation = RightHandRotation,
+                LeftFingers = Frame.LeftFingers, RightFingers = Frame.RightFingers, LeftTouching = Body.Left.Touching, RightTouching = Body.Right.Touching, Voice = VoiceLevel, Face = Face
+            }, Time.deltaTime);
+        }
+
+        void FixedUpdate()
+        {
+            if (!ready) return;
+            if (leftBody != null) leftBody.MovePosition(Body.Left.Position);
+            if (rightBody != null) rightBody.MovePosition(Body.Right.Position);
+            if (torsoBody != null) torsoBody.MovePosition(Body.TorsoPosition);
+        }
+
+        void Land(bool left, in HandContact c)
+        {
+            HandLanded?.Invoke(left, c);
+            Input.Rumble(left, Mathf.Clamp(0.12f + c.ImpactSpeed * 0.09f, 0f, 0.8f), 0.035f);
+        }
+
+        void ApplyTuning()
+        {
+            var basis = settings != null ? settings.tuning : null;
+            if (basis == null) return;
+            live.maxLaunchSpeed = basis.maxLaunchSpeed * SpeedFactor;
+            float arms = PlayerProfile.Current.settings.ArmScale;
+            if (arms != armScaleSeen) { armScaleSeen = arms; live.armScale = arms; live.maxReach = basis.maxReach * arms; live.ClampToFairRange(); }
+        }
+
+        /// <summary>Faces the way the head is facing. Position never changes: that would be a way through walls.</summary>
+        void Recenter()
+        {
+            float head = (Frame.HeadRotation * Vector3.forward) is var f && new Vector2(f.x, f.z).sqrMagnitude > 0.01f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : 0f;
+            if (IsVR) Body.Turn(-head);
+        }
+
+        /// <summary>Falling out of a map should be impossible. If it happens anyway, return to the last solid ground.</summary>
+        void KeepInWorld(float dt)
+        {
+            safeTimer += dt;
+            var air = MapAtmosphere.Current;
+            float floor = air != null ? air.bounds.min.y - 6f : -200f;
+            if (Body.HeadPosition.y < floor) { Teleport(lastSafe + Vector3.up * 0.3f, Body.Yaw.eulerAngles.y); return; }
+            if (safeTimer > 1f && (Body.BodyGrounded || Body.AnyHandTouching) && Body.Velocity.sqrMagnitude < 4f) { lastSafe = Body.HeadPosition; safeTimer = 0f; }
+        }
+    }
+}

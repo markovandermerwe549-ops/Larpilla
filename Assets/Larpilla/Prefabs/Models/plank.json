@@ -1,0 +1,20 @@
+{
+ "key": "plank",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

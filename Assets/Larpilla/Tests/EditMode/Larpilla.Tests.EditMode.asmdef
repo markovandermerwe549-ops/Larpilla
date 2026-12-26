@@ -1,0 +1,32 @@
+{
+    "name": "Larpilla.Tests.EditMode",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Locomotion",
+        "Larpilla.GameModes",
+        "Larpilla.Moderation",
+        "Larpilla.Protocol",
+        "Larpilla.Gameplay",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Larpilla.Cosmetics",
+        "Larpilla.Room",
+        "Larpilla.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

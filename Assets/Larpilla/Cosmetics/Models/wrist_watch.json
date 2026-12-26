@@ -1,0 +1,40 @@
+{
+ "key": "wrist_watch",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Forearm_L",
+   "bone": "Forearm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "hand",
+   "bone": "Forearm_L",
+   "pivot": {
+    "x": -0.58666,
+    "y": 0.3066,
+    "z": 0.00339
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "hand",
+   "axis": {
+    "x": -0.67477,
+    "y": 0.73803,
+    "z": 0.0
+   },
+   "speed": 30.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

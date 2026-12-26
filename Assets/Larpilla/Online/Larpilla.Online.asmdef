@@ -1,0 +1,30 @@
+{
+    "name": "Larpilla.Online",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Locomotion",
+        "Larpilla.GameModes",
+        "Larpilla.Protocol",
+        "Larpilla.Gameplay",
+        "Larpilla.Cosmetics",
+        "Larpilla.Room",
+        "Larpilla.Networking",
+        "Unity.Netcode.Runtime",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer",
+        "Unity.Services.Vivox"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!LARPILLA_OFFLINE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

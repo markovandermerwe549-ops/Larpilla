@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet run: exercises the module against an in-memory Cloud Save, and checks its passes with the game's own verifier. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs" /><Compile Include="../../Tools/HeadlessTests/UnityMath.cs" /><Compile Include="../../Assets/Larpilla/Networking/Room/PlayerPass.cs" /><Compile Include="../../Assets/Larpilla/Networking/Room/NetBytes.cs" /><Compile Include="../../Assets/Larpilla/Networking/Room/RoomMessages.cs" /><Compile Include="../../Assets/Larpilla/Cosmetics/Data/CosmeticData.cs" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../LarpillaCloud/LarpillaCloud.csproj" /></ItemGroup>
+</Project>

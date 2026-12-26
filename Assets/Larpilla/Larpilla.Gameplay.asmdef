@@ -1,0 +1,25 @@
+{
+    "name": "Larpilla.Gameplay",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Locomotion",
+        "Larpilla.GameModes",
+        "Larpilla.Moderation",
+        "Larpilla.Protocol",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Larpilla.Cosmetics",
+        "Larpilla.Room"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

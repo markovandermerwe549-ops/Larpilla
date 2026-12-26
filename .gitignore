@@ -1,0 +1,33 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild/
+/[Bb]uilds/
+/[Uu]ser[Ss]ettings/
+*.csproj
+!/Tools/**/*.csproj
+!/Backend/**/*.csproj
+*.sln
+!/Backend/**/*.sln
+*.apk
+*.aab
+*.pidb
+.vs/
+.idea/
+.DS_Store
+# Tests and backend
+/Tools/**/bin/
+/Tools/**/obj/
+/Backend/**/bin/
+/Backend/**/obj/
+__pycache__/
+/ArtSource/.cache/
+/ArtSource/.venv/
+# The backend's private key must never be committed
+server_key_private*
+*.pem
+# Scratch files Unity leaves while building
+/.utmp/
+/Assets/_Recovery/

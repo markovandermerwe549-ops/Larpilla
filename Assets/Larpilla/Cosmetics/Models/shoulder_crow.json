@@ -1,0 +1,40 @@
+{
+ "key": "shoulder_crow",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.268,
+    "y": 0.674,
+    "z": 0.008
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "head",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.1,
+   "swing": 24.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

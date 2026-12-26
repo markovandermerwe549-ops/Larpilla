@@ -1,0 +1,19 @@
+{
+    "name": "Larpilla.Xr",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Gameplay",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Editor"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,16 @@
+{
+    "name": "Larpilla.GameModes",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

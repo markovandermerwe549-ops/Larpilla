@@ -1,0 +1,66 @@
+{
+ "key": "computer",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "glass",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": [
+  {
+   "name": "screen",
+   "position": {
+    "x": -0.0,
+    "y": 0.41237,
+    "z": -0.08995
+   },
+   "forward": {
+    "x": -0.0,
+    "y": 0.12187,
+    "z": 0.99255
+   },
+   "up": {
+    "x": -0.0,
+    "y": 0.99255,
+    "z": -0.12187
+   }
+  },
+  {
+   "name": "keyBed",
+   "position": {
+    "x": -0.0,
+    "y": 0.06209,
+    "z": 0.21929
+   },
+   "forward": {
+    "x": -0.0,
+    "y": 0.98163,
+    "z": 0.19081
+   },
+   "up": {
+    "x": -0.0,
+    "y": 0.19081,
+    "z": -0.98163
+   }
+  }
+ ]
+}

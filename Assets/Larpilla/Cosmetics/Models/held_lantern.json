@@ -1,0 +1,40 @@
+{
+ "key": "held_lantern",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hand_L",
+   "bone": "Hand_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "jar",
+   "bone": "Hand_L",
+   "pivot": {
+    "x": -0.60266,
+    "y": 0.13305,
+    "z": 0.0131
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "jar",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 2.1,
+   "swing": 9.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

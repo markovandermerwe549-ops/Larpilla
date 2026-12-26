@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Larpilla.Audio;
+using Larpilla.Characters;
+using Larpilla.Computer;
+using Larpilla.Cosmetics;
+using Larpilla.DeveloperTools;
+using Larpilla.Locomotion;
+using Larpilla.Maps;
+using Larpilla.Networking;
+using Larpilla.Physics;
+using Larpilla.Player;
+using Larpilla.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Larpilla.EditorTools
+{
+    /// <summary>Assembles every prefab from the meshes, sounds and scripts in the project. Run it again after changing any of them.</summary>
+    public static class PrefabForge
+    {
+        public static void All()
+        {
+            Shared(); Settings(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
+        }
+
+        // ---- materials found by name while the game runs -----------------------------------------------------------
+
+        static void Shared()
+        {
+            Forge.Mat("M_Text", "Larpilla/Text", m => m.SetTexture("_MainTex", Forge.Tex("T_LarpFont")), Forge.Resources);
+            Forge.Mat("M_Panel", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetFloat("_Gloss", 0.25f); }, Forge.Resources);
+        }
+        static LocomotionSettings Settings()
+        {
+            string path = Forge.Root + "Settings/Locomotion.asset"; var s = Forge.TryLoad<LocomotionSettings>(path); if (s != null) return s; // your tuning is kept
+            s = ScriptableObject.CreateInstance<LocomotionSettings>(); AssetDatabase.CreateAsset(s, path); return s;
+        }
+
+        // ---- apes --------------------------------------------------------------------------------------------------
+
+        static ApeAvatar Ape(Transform parent, bool local)
+        {
+            var root = Forge.Child(parent, "Ape"); var model = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Root + "CharacterModels/Larpilla_Ape.fbx"), root.transform); model.name = "Model"; if (model.TryGetComponent(out Animator idle)) UnityEngine.Object.DestroyImmediate(idle);
+            var bones = model.GetComponentsInChildren<Transform>(true); Transform Bone(string n) => bones.First(b => b.name == n); var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true); SkinnedMeshRenderer Skin(string n) => skins.First(s => s.name == n);
+            var fur = Forge.Mat("M_Ape", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_Ape_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_Ape_Normal")); }); var eye = Forge.Mat("M_ApeEye", "Larpilla/Eye", m => m.SetTexture("_MainTex", Forge.Tex("T_Ape_Eye")));
+            var ape = root.AddComponent<ApeAvatar>(); ape.model = model.transform; ape.isLocal = local; ape.eyes = Skin("Ape_Eyes"); ape.bodies = new[] { Skin("Ape_LOD0"), Skin("Ape_LOD1"), Skin("Ape_LOD2") };
+            foreach (var s in skins) { s.sharedMaterial = s == ape.eyes ? eye : fur; s.rootBone = Bone("Hips"); s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; }
+            ape.probes = root.AddComponent<ProbeLit>(); ape.probes.renderers = skins.Cast<Renderer>().ToArray(); ape.probes.point = Bone("Chest");
+            var mount = root.AddComponent<CosmeticMount>(); mount.avatar = ape; mount.isLocal = local; return ape;
+        }
+
+        static void Remote()
+        {
+            var g = new GameObject("Remote Player"); var r = g.AddComponent<RemotePlayer>(); r.avatar = Ape(g.transform, false); r.cosmetics = r.avatar.GetComponent<CosmeticMount>(); r.avatar.gameObject.AddComponent<SurfaceAudio>().avatar = r.avatar;
+            r.nameTag = Forge.Child(g.transform, "Name").AddComponent<NameTag>(); r.nameTag.avatar = r.avatar; Forge.Save(g, Forge.Prefabs + "RemotePlayer.prefab");
+        }
+
+        static InputActionProperty Read(string name, string path, string type) => new InputActionProperty(new InputAction(name, InputActionType.Value, path, expectedControlType: type));
+        static void Player()
+        {
+            var g = new GameObject("Player"); var p = g.AddComponent<LocalPlayer>(); p.settings = Settings(); p.trackingSpace = Forge.Child(g.transform, "Tracking Space").transform;
+            var eyes = Forge.Child(p.trackingSpace, "Eyes"); eyes.tag = "MainCamera"; var cam = p.eyes = eyes.AddComponent<Camera>(); cam.nearClipPlane = 0.03f; cam.farClipPlane = 420f; cam.allowHDR = false; cam.allowMSAA = true; cam.clearFlags = CameraClearFlags.Skybox; eyes.AddComponent<AudioListener>();
+            var data = cam.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; data.renderShadows = false; data.requiresDepthOption = CameraOverrideOption.Off; data.requiresColorOption = CameraOverrideOption.Off;
+            var head = eyes.AddComponent<TrackedPoseDriver>(); head.positionInput = Read("Head Position", "<XRHMD>/centerEyePosition", "Vector3"); head.rotationInput = Read("Head Rotation", "<XRHMD>/centerEyeRotation", "Quaternion"); head.trackingStateInput = Read("Head Tracking", "<XRHMD>/trackingState", "Integer"); head.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
+            var ring = Forge.Child(eyes.transform, "Comfort Ring").AddComponent<UI.Vignette>(); ring.player = p; ring.material = Forge.Mat("M_Vignette", "Larpilla/Fade", m => m.SetColor("_Color", Color.black));
+
+            p.probe = Forge.Child(g.transform, "Probe", layer: 2).AddComponent<SphereCollider>(); p.probe.isTrigger = true; p.probe.radius = 0.05f; // only ever used to measure overlaps
+            Rigidbody Pusher(string name, float radius) { var b = Forge.Child(g.transform, name, layer: Layers.Body); b.AddComponent<SphereCollider>().radius = radius; var r = b.AddComponent<Rigidbody>(); r.isKinematic = true; r.useGravity = false; r.interpolation = RigidbodyInterpolation.None; r.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; return r; }
+            p.leftBody = Pusher("Left Hand Body", 0.075f); p.rightBody = Pusher("Right Hand Body", 0.075f); p.torsoBody = Pusher("Torso Body", 0.17f);
+
+            p.avatar = Ape(g.transform, true); var sound = p.avatar.gameObject.AddComponent<SurfaceAudio>(); sound.player = p; sound.avatar = p.avatar;
+            sound.slide = Forge.Speaker(Forge.Child(p.trackingSpace, "Slide Sound"), Forge.Loop("slide"), 0f, 0f); sound.wind = Forge.Speaker(Forge.Child(p.trackingSpace, "Rush Sound"), Forge.Loop("rush"), 0f, 0f);
+            var grab = g.AddComponent<Grabber>(); grab.player = p; grab.loose = 1 << Layers.Loose | 1 << Layers.Block;
+            var toast = Forge.Child(g.transform, "Toast").AddComponent<Toast>(); toast.eyes = eyes.transform; var rules = g.AddComponent<ModePresenter>(); rules.player = p; rules.toast = toast;
+            var menu = Forge.Child(g.transform, "Wrist Menu").AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
+            var panel = Forge.Child(g.transform, "Developer Panel").AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
+            Forge.Save(g, Forge.Prefabs + "Player.prefab");
+        }
+
+        // ---- cosmetics ---------------------------------------------------------------------------------------------
+
+        static void Cosmetic(string key)
+        {
+            const string Folder = Forge.Root + "Cosmetics/Models/"; var info = Forge.Info(Folder + key + ".json"); var meshes = File.Exists(Folder + key + ".fbx") ? Forge.Meshes(Folder + key + ".fbx") : new Dictionary<string, Mesh>();
+            var g = new GameObject(key); var piece = g.AddComponent<CosmeticPiece>(); piece.hideFromWearer = info.hideFromWearer; piece.hatHair = info.hatHair; var parts = new List<CosmeticPiece.Part>(); var draw = new List<Renderer>(); var pivots = new Dictionary<string, Transform>();
+            foreach (var p in info.parts)
+            {   // the outer object sits at the ape's own origin, the inner one where the part turns
+                var hang = Forge.Child(g.transform, p.name).transform; var turn = Forge.Child(hang, "Pivot", p.pivot); draw.Add(Forge.Skin(turn, meshes[p.name], Forge.Props)); pivots[p.name] = turn.transform; parts.Add(new CosmeticPiece.Part { root = hang, bone = (ApeBone)Enum.Parse(typeof(ApeBone), p.bone) });
+            }
+            if (info.skins.Length > 0)
+            {
+                var body = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Folder + key + "_skin.fbx"), g.transform); body.name = "Garment"; if (body.TryGetComponent(out Animator idle)) UnityEngine.Object.DestroyImmediate(idle);
+                var hips = body.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hips"); piece.skins = body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                foreach (var s in piece.skins) { s.sharedMaterial = info.skins.First(k => k.name == s.name).material == "knit" ? Forge.Knit : Forge.Cloth; s.rootBone = hips; s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; draw.Add(s); }
+            }
+            piece.motions = info.motions.Select(m => new CosmeticPiece.Motion { target = pivots[m.name], axis = m.axis, speed = m.speed, swing = m.swing }).ToArray();
+            if (info.preset.Length > 0) { var aura = Forge.Child(g.transform, "Aura"); var glow = Aura(aura, info.preset); parts.Add(new CosmeticPiece.Part { root = aura.transform, bone = ApeBone.Chest }); piece.particles = new[] { glow }; draw.Add(glow.GetComponent<Renderer>()); }
+            piece.parts = parts.ToArray(); piece.renderers = draw.ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
+        }
+
+        static ParticleSystem Aura(GameObject g, string preset)
+        {
+            // The object stays at the ape's origin, where Attach expects it, so the cloud is raised inside the emitter.
+            var tint = preset == "fireflies" ? new Color(1.5f, 1.3f, 0.35f) : preset == "sparkle" ? new Color(1.6f, 1.2f, 1.9f) : new Color(0.3f, 2.2f, 1.7f); var m = Forge.Glow("M_Aura_" + preset, "T_Glow", tint, 0.12f, 40f);
+            var p = Forge.Particles(g, m, 0, preset == "sparkle" ? 26f : 9f, preset == "sparkle" ? 0.7f : 2.6f, preset == "sparkle" ? 0.035f : 0.05f, 0.04f, 60, Color.white); Forge.Emit(p, ParticleSystemShapeType.Sphere, Vector3.one, preset == "staff" ? 0.52f : 0.45f); var s = p.shape; s.position = new Vector3(0f, 0.42f, 0f);
+            if (preset == "staff") { var v = p.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local; v.orbitalY = 1.6f; s.shapeType = ParticleSystemShapeType.Circle; s.rotation = new Vector3(90f, 0f, 0f); s.radiusThickness = 0f; var main = p.main; main.simulationSpace = ParticleSystemSimulationSpace.Local; } else Forge.Wander(p, preset == "sparkle" ? 0.15f : 0.45f, 0.8f);
+            return p;
+        }
+
+        // ---- loose things ------------------------------------------------------------------------------------------
+
+        static PhysicsMaterial Feel(string name, float bounce, float grip) { string path = Forge.Materials + "Physics/" + name + ".physicMaterial"; Forge.Folder(Forge.Materials + "Physics"); var m = Forge.TryLoad<PhysicsMaterial>(path); if (m == null) { m = new PhysicsMaterial(name); AssetDatabase.CreateAsset(m, path); } m.bounciness = bounce; m.staticFriction = m.dynamicFriction = grip; m.bounceCombine = PhysicsMaterialCombine.Maximum; m.frictionCombine = PhysicsMaterialCombine.Average; EditorUtility.SetDirty(m); return m; }
+        static void Toy(string kind, string model, float mass, string sound, SurfaceType surface, bool climbable, float bounce, Action<GameObject> shape, Vector3? hold = null)
+        {
+            var g = Forge.Prop(model, null, kind, layer: climbable ? Layers.Block : Layers.Loose); shape(g); var feel = Feel("PM_" + kind, bounce, bounce > 0.5f ? 0.45f : 0.6f); foreach (var c in g.GetComponents<Collider>()) c.sharedMaterial = feel;
+            var r = g.AddComponent<Rigidbody>(); r.mass = mass; r.linearDamping = 0.05f; r.angularDamping = 0.25f; r.interpolation = RigidbodyInterpolation.Interpolate; r.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            var t = g.AddComponent<Throwable>(); t.sound = sound; t.climbable = climbable; if (hold.HasValue) t.hold = hold.Value; Forge.Tagged(t, surface, true); Forge.Save(g, Forge.Resources + "Toys/" + kind + ".prefab");
+        }
+        static void Ball(GameObject g, Vector3 at, float r) { var s = g.AddComponent<SphereCollider>(); s.center = at; s.radius = r; }
+        static void Hull(GameObject g, string name, Vector3[] points, int[] triangles) { var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Forge.Keep(name, () => { var m = new Mesh { vertices = points, triangles = triangles }; m.RecalculateNormals(); m.RecalculateBounds(); return m; }); c.convex = true; }
+        static void Toys()
+        {
+            Toy("BALL", "basketball", 0.6f, "hit_rubber", SurfaceType.Rubber, false, 0.80f, g => Ball(g, Vector3.zero, 0.122f)); Toy("DUCK", "toy_duck", 0.4f, "hit_plastic", SurfaceType.Plastic, false, 0.35f, g => { Ball(g, new Vector3(0f, 0f, -0.02f), 0.15f); Ball(g, new Vector3(0f, 0.185f, 0.13f), 0.10f); });
+            Toy("CRATE", "toy_crate", 6f, "hit_plank", SurfaceType.Wood, true, 0.05f, g => Forge.Box(g, Vector3.zero, Vector3.one * 0.50f), new Vector3(0f, -0.05f, 0.34f)); Toy("CUSHION", "toy_cushion", 1.2f, "hit_carpet", SurfaceType.Fabric, true, 0.10f, g => Forge.Box(g, Vector3.zero, new Vector3(0.68f, 0.16f, 0.68f)), new Vector3(0f, -0.03f, 0.36f));
+            const float W = 0.55f, L = 0.95f, H = 0.21f; Vector3[] ramp = { new Vector3(-W, -H, L), new Vector3(W, -H, L), new Vector3(W, -H, -L), new Vector3(-W, -H, -L), new Vector3(-W, H, -L), new Vector3(W, H, -L) };
+            Toy("RAMP", "toy_ramp", 7f, "hit_plank", SurfaceType.Wood, true, 0.05f, g => Hull(g, "Hull_Ramp", ramp, new[] { 0, 1, 2, 0, 2, 3, 0, 4, 5, 0, 5, 1, 3, 2, 5, 3, 5, 4, 0, 3, 4, 1, 5, 2 }), new Vector3(0f, 0f, 1.02f));
+            const int N = 14; var drum = Enumerable.Range(0, N * 2).Select(i => new Vector3(Mathf.Cos(i / 2 * Mathf.PI * 2f / N) * 0.30f, i % 2 == 0 ? -0.45f : 0.45f, Mathf.Sin(i / 2 * Mathf.PI * 2f / N) * 0.30f)).ToArray(); var skin = new List<int>(); for (int i = 0; i < N; i++) { int a = i * 2, b = (i + 1) % N * 2; skin.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 }); if (i > 0 && i < N - 1) skin.AddRange(new[] { 0, a, b, 1, b + 1, a + 1 }); }
+            Toy("BARREL", "toy_barrel", 8f, "hit_metal", SurfaceType.Metal, true, 0.15f, g => Hull(g, "Hull_Barrel", drum, skin.ToArray()), new Vector3(0f, 0f, 0.38f));
+        }
+
+        // ---- fixtures ----------------------------------------------------------------------------------------------
+
+        static GameObject Make(string name, Action<GameObject> build) { var g = new GameObject(name); build(g); return Forge.Save(g, Forge.Prefabs + name + ".prefab"); }
+        static Transform At(Transform parent, string name, Forge.AnchorInfo a) => Forge.Child(parent, name, a.position, a.Turn).transform;
+        static void Things()
+        {
+            Make("Computer", g =>
+            {
+                Forge.Prop("computer", g.transform, "Case", still: true); var t = g.AddComponent<TerminalView>(); t.screen = At(g.transform, "Screen", Forge.Anchor("computer", "screen")); t.keyBed = At(g.transform, "Key Bed", Forge.Anchor("computer", "keyBed")); t.keycap = Forge.Meshes(Forge.Models + "keycap.fbx").Values.First();
+                t.keyMaterial = Forge.Mat("M_Key", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetFloat("_Gloss", 0.30f); }); t.hum = Forge.Speaker(g, Forge.Loop("computer"), 0.35f, 1f, 0.5f, 5f, true); g.AddComponent<VolumeFollower>().loudness = 0.35f;
+                var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, 0.36f, -0.26f), new Vector3(0.66f, 0.62f, 0.32f)); Forge.Box(solid, new Vector3(0f, 0.022f, 0.21f), new Vector3(0.80f, 0.044f, 0.28f)); Forge.Tagged(solid.transform, SurfaceType.Plastic);
+            });
+            Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("ModeBoard", g => g.AddComponent<ModeBoard>()); Make("ParkourBoard", g => g.AddComponent<ParkourBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("GravityDial", g => g.AddComponent<GravityDial>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>()); Make("ToyDispenser", g => g.AddComponent<ToyDispenser>());
+            Make("NoticeBoard", g => { Forge.Prop("notice", g.transform, "Posts", still: true); var b = Forge.Child(g.transform, "Rules", new Vector3(0f, 0f, 0.05f)).AddComponent<ModeBoard>(); b.size = new Vector2(1.34f, 0.96f); var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, -0.05f, -0.01f), new Vector3(1.5f, 1.3f, 0.08f)); Forge.Tagged(solid.transform, SurfaceType.Wood); });
+            Make("ShopStand", g => { var s = g.AddComponent<ShopStand>(); s.pivot = Forge.Child(g.transform, "Display", new Vector3(0f, 0.32f, 0f)).transform; });
+            Make("Radio", g => { Forge.Prop("radio", g.transform, "Box", still: true); Forge.Speaker(g, Forge.Loop("den_radio"), 0.6f, 1f, 1.2f, 14f, true); var v = g.AddComponent<VolumeFollower>(); v.music = true; v.loudness = 0.6f; });
+            Make("Understudy", g => { Forge.Prop("understudy", g.transform, "Paper"); var u = g.AddComponent<Understudy>(); Transform P(string n) => g.GetComponentsInChildren<Transform>(true).First(t => t.name == n); u.body = P("body"); u.head = P("head"); u.leftUpper = P("leftUpper"); u.leftLower = P("leftLower"); u.rightUpper = P("rightUpper"); u.rightLower = P("rightLower"); u.leftLower.SetParent(u.leftUpper, true); u.rightLower.SetParent(u.rightUpper, true); foreach (var t in new[] { u.head, u.leftUpper, u.rightUpper }) t.SetParent(u.body, true); u.breathing = Forge.Loop("understudy_breath"); u.chasing = Forge.Loop("understudy_chase"); u.voice = Forge.Speaker(Forge.Child(g.transform, "Voice", new Vector3(0f, 1.9f, 0f)), u.breathing, 0f, 1f, 1.5f, 20f); u.steps = Forge.Speaker(Forge.Child(g.transform, "Steps"), Forge.Loop("understudy_steps"), 0f, 1f, 1f, 16f); });
+            Make("FuseBox", g => { Forge.Prop("fusebox", g.transform, "Cabinet", still: true); var f = g.AddComponent<FuseBox>(); f.lever = g.GetComponentsInChildren<Transform>().First(t => t.name == "lever"); f.lamp = g.GetComponentsInChildren<Renderer>().First(r => r.name == "lamp"); f.hum = Forge.Speaker(g, Forge.Loop("computer"), 0.4f, 1f, 0.8f, 7f); var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, 0f, -0.05f), new Vector3(0.56f, 0.78f, 0.12f)); Forge.Tagged(solid.transform, SurfaceType.Metal); });
+            Make("ExitDoor", g => { Forge.Prop("exit_door", g.transform, "Door", still: true).transform.localPosition = new Vector3(0f, -1.2f, -0.12f); g.AddComponent<ExitDoor>(); });
+            Make("Swing", g => { Forge.Prop("swing", g.transform, "Seat"); g.AddComponent<Pendulum>().length = 5.2f; Forge.Box(g, new Vector3(0f, -5.2f, 0f), new Vector3(0.62f, 0.06f, 0.30f)); foreach (float x in new[] { -0.27f, 0.27f }) { var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(x, -2.6f, 0f); c.height = 5.2f; c.radius = 0.028f; } Forge.Tagged(g.transform, SurfaceType.Rope, true); });
+            Make("RopeSwing", g => { Forge.Prop("rope", g.transform, "Rope"); g.AddComponent<Pendulum>().length = 4f; var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(0f, -2.1f, 0f); c.height = 4.2f; c.radius = 0.042f; foreach (float k in new[] { 0.55f, 0.70f, 0.85f, 1f }) Ball(g, new Vector3(0f, -4f * k, 0f), 0.075f); Forge.Tagged(g.transform, SurfaceType.Rope, true); });
+            Make("MovingPlatform", g => { Forge.Prop("platform", g.transform, "Deck"); g.AddComponent<MovingPlatform>(); Forge.Box(g, new Vector3(0f, 0.02f, 0f), new Vector3(2.6f, 0.26f, 2.6f)); Forge.Tagged(g.transform, SurfaceType.Rubber, true); });
+            Make("LaunchPad", g => { Forge.Prop("launchpad", g.transform, "Pad", still: true); var l = g.AddComponent<Launcher>(); l.radius = 0.85f; l.bed = g.GetComponentsInChildren<Transform>().First(t => t.name == "bed"); var c = Forge.Child(g.transform, "Solid"); Forge.Box(c, new Vector3(0f, 0.04f, 0f), new Vector3(1.5f, 0.08f, 1.5f)); Forge.Tagged(c.transform, SurfaceType.Rubber); });
+            Make("Checkpoint", g => Forge.Prop("ring", g.transform, "Ring", still: true));
+            Make("Gate", g =>
+            {
+                var gate = g.AddComponent<MapGate>(); var s = Forge.Child(g.transform, "Shutter"); Forge.Prop("shutter", s.transform, "Slats"); Forge.Box(s, new Vector3(0f, 1.5f, 0f), new Vector3(3.2f, 3f, 0.12f)); Forge.Tagged(s.transform, SurfaceType.Metal, true); gate.shutter = s.transform; gate.motor = Forge.Speaker(g, Forge.Loop("motor"), 0.6f, 1f, 1f, 14f); g.AddComponent<VolumeFollower>().loudness = 0.6f;
+                var lamp = Forge.Prop("gate_lamp", s.transform, "Lamp"); lamp.transform.localPosition = new Vector3(0f, 2.1f, 0.055f); lamp.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); gate.lamp = lamp.GetComponentsInChildren<Renderer>().First(r => r.name == "lamp");
+            });
+            Make("Campfire", g => { Fire(g, 1f); });
+            Make("Hearth", g => { Fire(g, 0.62f); });
+        }
+
+        static void Fire(GameObject g, float size)
+        {
+            var cross = Forge.Keep("Flame", () => { var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>(); for (int i = 0; i < 3; i++) { float a = i * Mathf.PI / 3f; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.36f; int k = v.Count; v.AddRange(new[] { -d, d, d + Vector3.up, -d + Vector3.up }); u.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }); t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); } var m = new Mesh(); m.SetVertices(v); m.SetUVs(0, u); m.SetTriangles(t, 0); m.SetColors(Enumerable.Repeat(Color.white, v.Count).ToList()); m.RecalculateNormals(); m.RecalculateBounds(); return m; });
+            var flame = Forge.Child(g.transform, "Flame"); flame.transform.localScale = Vector3.one * (size * 0.95f); Forge.Skin(flame, cross, Forge.Glow("M_Flame", "T_Flame", new Color(1.9f, 1.25f, 0.8f), 0.15f, 70f, 0.45f)); flame.AddComponent<Flame>();
+            var sparks = Forge.Particles(Forge.Child(g.transform, "Sparks", new Vector3(0f, 0.3f * size, 0f)), Forge.Glow("M_Spark", "T_Glow", new Color(2.6f, 1.1f, 0.3f), 0.2f, 50f), 0, 9f * size, 1.6f, 0.022f, 0.5f, 40, Color.white); Forge.Emit(sparks, ParticleSystemShapeType.Sphere, Vector3.one, 0.16f * size); Forge.Drift(sparks, new Vector3(-0.15f, 0.7f, -0.15f), new Vector3(0.15f, 1.5f, 0.15f)); Forge.Wander(sparks, 0.35f, 0.9f);
+            Forge.Speaker(g, Forge.Loop("fire"), 0.7f * size, 1f, 1f, 13f, true); g.AddComponent<VolumeFollower>().loudness = 0.7f * size;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "name": "Larpilla.Tests.PlayMode",
+    "rootNamespace": "Larpilla",
+    "references": [
+        "Larpilla.Core",
+        "Larpilla.Locomotion",
+        "Larpilla.GameModes",
+        "Larpilla.Protocol",
+        "Larpilla.Gameplay",
+        "Larpilla.Cosmetics",
+        "Larpilla.Room",
+        "UnityEngine.TestRunner",
+        "Larpilla.Networking",
+        "Unity.Netcode.Runtime"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

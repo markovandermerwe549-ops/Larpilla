@@ -1,0 +1,101 @@
+{
+ "key": "logo",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "0L",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.91562,
+    "y": -0.2,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "1A",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.63688,
+    "y": -0.17,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "2R",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.33343,
+    "y": -0.22,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "3P",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.04058,
+    "y": -0.18,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "4I",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.1676,
+    "y": -0.21,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "5L",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.35813,
+    "y": -0.17,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "6L",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.60865,
+    "y": -0.22,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "7A",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.88739,
+    "y": -0.19,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "8ape",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.33,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "9crown",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.54,
+    "z": 0.012
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

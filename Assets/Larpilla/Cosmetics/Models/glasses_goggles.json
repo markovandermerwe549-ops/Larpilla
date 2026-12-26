@@ -1,0 +1,20 @@
+{
+ "key": "glasses_goggles",
+ "hideFromWearer": true,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

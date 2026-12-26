@@ -1,0 +1,34 @@
+{
+ "key": "torso_tunic",
+ "hideFromWearer": false,
+ "hatHair": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hips",
+   "bone": "Hips",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [
+  {
+   "name": "tunic",
+   "material": "cloth"
+  }
+ ],
+ "anchors": []
+}

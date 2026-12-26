@@ -1,0 +1,141 @@
+"""Things the game places and moves: the computer, shutters, toys, fuse boxes, the Understudy, the logo."""
+from . import paths
+import sys, numpy as np
+from . import cosmetics as C_, nature as N
+from .cosmetics import Piece, lathe, sheet, blob, card, disc, ball, ring, tape, TEAL, BONE, HAZ, RED, INK, STEEL
+from .kit import rot, unit
+from .sdf import Sculpt
+G = {}; OUT = paths.ASSETS + '/Prefabs/Models'
+def prop(key):
+    def d(f): G[key] = (f, {}); return f
+    return d
+def root(p, name='body', pivot=(0, 0, 0)): return p.on('Root', name, pivot)
+def bolt(k, c, n, r=.008, tint=STEEL): disc(k, c, n, r, .006, 'steel', 8, tint=tint)
+
+@prop('computer')
+def _(p):
+    k = root(p); q = dict(collide=False); beige, dark = '#d8cdb4', '#a89c80'; T = rot(rx=-7); c = np.array([0, .150, .405]); f = lambda x, y, z: c + T @ np.array([x, y, z])
+    k.box(f(0, .02, 0), (.80, .10, .64), 'plain', R=T, tint=beige, bevel=.030, **q)                                      # bezel ring, front to back
+    for (x, z, w, h) in ((-.355, 0, .09, .64), (.355, 0, .09, .64), (0, .280, .70, .08), (0, -.285, .70, .07)): k.box(f(x, -.045, z), (w, .07, h), 'plain', R=T, tint=beige, bevel=.016, **q)
+    k.box(f(0, .17, .01), (.70, .24, .54), 'plain', R=T, tint=beige, bevel=.05, **q); k.box(f(0, .32, .01), (.48, .16, .40), 'plain', R=T, tint=dark, bevel=.05, **q); [k.box(f(0, .11 + i * .035, .291), (.40, .012, .02), 'rubber', R=T, tint=INK, **q) for i in range(6)]
+    k.box((0, .16, .055), (.44, .34, .05), 'plain', tint=dark, bevel=.015, **q); k.tube([(0, .17, .07), (0, .17, .13)], [.12, .10], 'plain', 18, tint=dark, **q)
+    G2 = root(p, 'glass'); V = []; n = 12; hw, hh = .315, .243
+    sheet(G2, lambda u, v: f((u - .5) * 2 * hw, -.040 - .018 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2), (v - .5) * 2 * hh), 10, 8, 'plain', two=False, tint='#0a1412')
+    [k.poly([f(a, -.072, b) for a, b in z], 'rubber', collide=False, tint=INK) for z in ([(-hw - .003, -hh - .003), (hw + .003, -hh - .003), (hw, -hh, ), (-hw, -hh)],)] if False else None
+    disc(k, f(.355, -.082, -.262), T @ np.array([0, -1, 0]), .013, .012, 'plain', 12, tint='#4df2c8', emit=3.); [disc(k, f(.355, -.085, z), T @ np.array([0, -1, 0]), .019, .020, 'plain', 14, tint=INK) for z in (-.19, -.13)]; k.box(f(-.355, -.082, -.25), (.05, .004, .07), 'paper', R=T @ rot(ry=6), tint='#ffe27a', **q); k.box(f(-.355, -.083, .21), (.055, .004, .055), 'paper', R=T @ rot(ry=-8), tint='#ff9fb0', **q)
+    tape(k, f(.30, -.084, .325), f(.39, -.084, .265), .045, T @ np.array([0, -1, 0])); tape(k, f(-.41, -.03, .10), f(-.41, .06, .12), .05, (-1, 0, 0)); [k.tube([f(s * .02, .12, .30), f(s * .16, .16, .47), f(s * .22, .17, .56)], .0045, 'steel', 6, tint=STEEL, **q) for s in (-1, 1)]; ball(k, f(-.22, .17, .565), .013, 'plain', tint=RED); ball(k, f(.22, .17, .565), .013, 'plain', tint=RED)
+    B = rot(rx=11); b = np.array([.022, -.215, .040]); h = lambda x, y, z: b + B @ np.array([x, y, z]); k.box(h(0, 0, -.004), (.86, .27, .046), 'plain', R=B, tint=beige, bevel=.014, **q); k.box(h(0, 0, .0205), (.800, .205, .004), 'rubber', R=B, tint='#15181c', **q); k.tube([h(-.40, .13, 0), (-.40, .02, .02), (-.30, .10, .015), (-.10, .14, .02)], .009, 'rubber', 7, tint=INK, **q); tape(k, h(-.425, -.05, .024), h(-.36, .02, .024), .035, B @ np.array([0, 0, 1])); k.box((.50, .10, .16), (.16, .34, .32), 'plain', tint=beige, bevel=.015, **q); [k.box((.50, -.072, z), (.12, .006, .012), 'rubber', tint=INK, **q) for z in (.27, .235)]; disc(k, (.50, -.073, .07), (0, -1, 0), .014, .010, 'plain', 12, tint=RED, emit=1.)
+    p.anchors = [('screen', f(0, -.0605, 0), T @ np.array([0, -1, 0]), T @ np.array([0, 0, 1])), ('keyBed', h(-.022, 0, .0225), B @ np.array([0, 0, 1]), B @ np.array([0, 1, 0]))]
+@prop('keycap')
+def _(p):
+    k = root(p); w, h = .047 * .46, .047 * .46; P = [(-.010, 1.0), (.004, .96), (.0095, .82), (.0112, .72)]; V = np.array([[(sx * w * s, -d, sz * h * s) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for d, s in P]); [k.poly([V[i, j], V[i, (j + 1) % 4], V[i + 1, (j + 1) % 4], V[i + 1, j]], 'plain', collide=False) for i in range(3) for j in range(4)]; k.poly([V[3, j] for j in range(4)], 'plain', collide=False)
+@prop('shutter')
+def _(p):
+    k = root(p); n = 24
+    for i in range(n): z = (i + .5) / n * 3.0; k.poly([(-1.6, -.030, z - .055), (1.6, -.030, z - .055), (1.6, -.052, z), (-1.6, -.052, z)], 'steel', collide=False, tint='#6f7a86'); k.poly([(-1.6, -.052, z), (1.6, -.052, z), (1.6, -.030, z + .062), (-1.6, -.030, z + .062)], 'steel', collide=False, tint='#86929e'); k.poly([(1.6, .030, z - .062), (-1.6, .030, z - .062), (-1.6, .030, z + .062), (1.6, .030, z + .062)], 'steel', collide=False, tint='#5a636d')
+    k.box((0, 0, .075), (3.2, .13, .15), 'steel', tint='#4a525c', bevel=.01, collide=False); [k.poly([(-1.6 + i * .32, -.067, .005), (-1.44 + i * .32, -.067, .005), (-1.34 + i * .32, -.067, .145), (-1.50 + i * .32, -.067, .145)], 'plain', collide=False, tint=HAZ) for i in range(10)]; [k.tube([(x - .09, -.066, .10), (x - .09, -.115, .10), (x + .09, -.115, .10), (x + .09, -.066, .10)], .011, 'steel', 7, collide=False, tint=INK) for x in (-.8, .8)]
+@prop('gate_lamp')
+def _(p): k = root(p, 'cage'); lathe(k, [(.075, 0), (.080, .010), (.075, .025)], 'steel', 14, two=False, tint=INK); [k.tube([(np.cos(a) * .062, np.sin(a) * .062, .02), (np.cos(a) * .060, np.sin(a) * .060, .11), (0, 0, .145)], .005, 'steel', 5, collide=False, tint=INK) for a in np.linspace(0, np.pi * 2, 5)[:-1]]; g = root(p, 'lamp'); lathe(g, [(.048, .02), (.048, .09), (.035, .118), (0, .128)], 'plain', 14, two=False, tint='#ffffff', emit=3.)
+@prop('swing')
+def _(p):
+    k = root(p); L = 5.2; k.box((0, 0, -L), (.62, .30, .055), 'planks', tint=RED, bevel=.012, collide=False)
+    for x in (-.27, .27): [k.tube([(x, 0, -i * .13), (x, 0, -i * .13 - .13)], .012 if i % 2 else .009, 'steel', 6, collide=False, tint='#9aa3ad' if i % 2 else '#7a838d') for i in range(int(L / .13))]; bolt(k, (x, 0, -L + .032), (0, 0, 1), .02)
+@prop('rope')
+def _(p): k = root(p); L = 4.0; k.tube([(0, 0, -z) for z in np.linspace(0, L, 21)], .026, 'rope', 9, collide=False, tint='#d9b98a'); [ball(k, (0, 0, -z), .062, 'rope', (12, 8), sq=(1, 1, .8), tint='#c9a878') for z in (L * .55, L * .70, L * .85, L)]; k.tube([(0, 0, -L), (0, 0, -L - .22)], [.036, .055], 'rope', 9, collide=False, tint='#e3c79a')
+@prop('basketball')
+def _(p): k = root(p); r = .122; ball(k, (0, 0, 0), r, 'rubber', (24, 16), tint='#e0702a'); t = np.linspace(0, 2 * np.pi, 33); [ring(k, P, .0022, 'plain', 4, tint=INK) for P in ([(np.cos(a) * r, np.sin(a) * r, 0) for a in t], [(np.cos(a) * r, 0, np.sin(a) * r) for a in t], [(np.cos(a) * r * .80, r * .60 * np.sign(1) * (.55 + .45 * np.cos(a * 2) * 0), np.sin(a) * r * .80) for a in t], [(np.cos(a) * r * .80, -r * .60, np.sin(a) * r * .80) for a in t])]
+@prop('toy_crate')
+def _(p):
+    k = root(p); h = .24
+    k.box((0, 0, 0), (h * 1.9, h * 1.9, h * 1.9), 'planks', tint='#c98a54', collide=False)
+    for a in range(3):
+        for u in (-1, 1):
+            for v in (-1, 1): c = np.zeros(3); c[(a + 1) % 3], c[(a + 2) % 3] = u * h * .92, v * h * .92; s = np.full(3, .055); s[a] = h * 2; k.box(c, s, 'planks', tint='#8a5a34', bevel=.006, collide=False)
+@prop('toy_cushion')
+def _(p): k = root(p); s = Sculpt(); s.box((0, 0, 0), (.30, .30, .05), .05, .02); blob(k, 'cushion', s, (-.4, -.4, -.16), (.4, .4, .16), .022, 700, 'fabric', relief=lambda V, Nn: V * [1, 1, 1] + np.c_[V[:, :2] * 0, np.sign(V[:, 2]) * .045 * np.clip(1 - (np.hypot(V[:, 0], V[:, 1]) / .42) ** 2, 0, 1)], tint='#7a3a8a'); ball(k, (0, 0, .098), .020, 'plain', (8, 6), sq=(1, 1, .5), tint=HAZ)
+@prop('toy_ramp')
+def _(p): k = root(p); w, l, h = .55, .95, .42; A, B, C, D, E, F = (-w, -l, -h / 2), (w, -l, -h / 2), (w, l, -h / 2), (-w, l, -h / 2), (-w, l, h / 2), (w, l, h / 2); [k.poly(z, 'plywood', collide=False, tint=t) for z, t in (([A, B, F, E], '#ffe2b8'), ([B, A, D, C], '#c9a070'), ([C, D, E, F], '#d8b48a'), ([B, C, F], '#d8b48a'), ([D, A, E], '#d8b48a'))]; [k.plank((x, -l + .06, -h / 2 + .022), (x, l - .02, h / 2 + .006), .05, .02, 'plain', tint=TEAL, collide=False) for x in (-w + .04, w - .04)]
+@prop('toy_barrel')
+def _(p): k = root(p); lathe(k, [(0, -.45), (.27, -.45), (.29, -.43), (.285, -.16), (.302, -.145), (.285, -.13), (.285, .13), (.302, .145), (.285, .16), (.29, .43), (.27, .45), (0, .45)], 'steel', 22, two=False, tint='#3a6fa0'); disc(k, (.12, 0, .455), (0, 0, 1), .035, .016, 'steel', 10, tint=INK); sheet(k, lambda u, v: np.array([np.sin((u - .5) * .9) * .2875, -np.cos((u - .5) * .9) * .2875, -.08 + .17 * v]), 6, 1, 'paper', two=False, tint=HAZ)
+@prop('toy_duck')
+def _(p):
+    k = root(p); s = Sculpt(); s.ell((0, .02, 0), (.155, .20, .125), .05).ell((0, .20, .06), (.05, .07, .035), .05, rot(35, 0, 0)).ell((0, -.13, .185), (.105, .105, .10), .035); [s.ell((x * .135, .04, .03), (.035, .11, .06), .03, rot(0, x * 12, 0)) for x in (-1, 1)]; blob(k, 'duck', s, (-.25, -.35, -.2), (.25, .35, .35), .016, 1100, 'plain', tint='#ffd23a'); s = Sculpt(); s.ell((0, -.245, .165), (.055, .055, .018), .01).ell((0, -.235, .148), (.042, .042, .014), .01); blob(k, 'beak', s, (-.1, -.35, .1), (.1, -.15, .22), .008, 260, 'plain', tint='#f07a1e'); [(ball(k, (x * .060, -.205, .220), .021, 'plain', (10, 7), tint=INK), ball(k, (x * .066, -.220, .228), .007, 'plain', (6, 4), tint='#ffffff', emit=.5)) for x in (-1, 1)]
+@prop('fusebox')
+def _(p):
+    k = root(p); q = dict(collide=False); k.box((0, .02, 0), (.56, .16, .78), 'steel', tint='#5d6974', bevel=.012, **q); k.box((0, -.062, 0), (.48, .012, .70), 'steel', tint='#39424b', **q); k.box((-.40, -.10, 0), (.26, .014, .76), 'steel', R=rot(rz=-52), tint='#6f7a86', bevel=.004, **q); k.poly([(-.10, -.072, .24), (.10, -.072, .24), (0, -.072, .335)], 'plain', collide=False, tint=HAZ); k.poly([(-.012, -.075, .262), (.018, -.075, .262), (-.004, -.075, .312)], 'plain', collide=False, tint=INK); [k.box((x, -.078, -.27), (.055, .03, .10), 'plain', tint='#d8cdb4', bevel=.006, **q) for x in (-.15, -.05, .05, .15)]; [k.tube([(x, .02, .39), (x, .02, .62)], .022, 'steel', 8, tint='#4a525c', **q) for x in (-.14, .14)]; k.box((0, -.075, .0), (.16, .03, .26), 'rubber', tint=INK, bevel=.006, **q)
+    [(k.tube([(x, .03, -.38), (x, .03, -.99)], .024, 'steel', 8, tint='#4a525c', **q), k.box((x, .03, -.985), (.14, .22, .03), 'steel', tint='#39424b', **q)) for x in (-.19, .19)]
+    l = root(p, 'lever', (0, -.085, 0)); l.tube([(-.055, 0, 0), (.055, 0, 0)], .022, 'steel', 10, tint=STEEL, **q); l.tube([(0, -.01, 0), (0, -.135, 0)], .013, 'steel', 8, tint=STEEL, **q); l.tube([(-.05, -.145, 0), (.05, -.145, 0)], .022, 'rubber', 10, tint=RED, **q); g = root(p, 'lamp'); disc(g, (.18, -.078, .27), (0, -1, 0), .030, .03, 'plain', 14, tint='#ffffff', emit=3.)
+@prop('understudy')
+def _(p):
+    paper, ink = '#d9cfba', '#2a2420'; k = root(p, 'body'); rng = np.random.default_rng(6); q = dict(collide=False)
+    for s in (-1, 1): k.tube([(s * .10, .02, 1.02), (s * .15, -.02, .55), (s * .12, .05, .06)], [.050, .034, .030], 'paper', 9, tint=paper, **q); k.box((s * .12, -.03, .025), (.10, .24, .05), 'paper', tint=paper, bevel=.012, **q)
+    S = Sculpt(); S.ell((0, .02, 1.08), (.17, .13, .16), .08).ell((0, 0, 1.42), (.20, .15, .26), .10).cone((-.20, .0, 1.62), (.20, .0, 1.62), .075, .075, .08).cone((0, .02, 1.6), (0, -.05, 1.83), .06, .05, .05); blob(k, 'under', S, (-.4, -.3, .85), (.4, .3, 1.95), .026, 900, 'paper', relief=lambda V, Nn: V + Nn * (.012 * np.sin(V[:, 2] * 46 + np.sin(V[:, 0] * 14) * 2))[:, None], tint=paper)
+    for i in range(38): a, z = rng.uniform(0, 6.28), rng.uniform(.95, 1.62); r = .17 + .05 * np.sin((z - .9) * 3); o = np.array([np.sin(a) * r, -np.cos(a) * r * .78, z]); d = np.array([rng.normal(0, .05), rng.normal(0, .03), -rng.uniform(.16, .42)]); w = np.array([np.cos(a), np.sin(a), 0]) * .022; sheet(k, lambda u, v: o + d * v + w * (u - .5) * 2 + np.array([np.sin(a), -np.cos(a), 0]) * .05 * v * (1 - .3 * v), 1, 3, 'paper', th=.002, tint=paper if i % 3 else '#bfb49c')
+    h = root(p, 'head', (0, -.05, 1.84)); S = Sculpt(); S.ell((0, -.02, .12), (.17, .15, .18), .05).ell((0, -.13, .04), (.11, .09, .075), .05); [S.ell((s * .18, .0, .14), (.035, .05, .055), .02) for s in (-1, 1)]; blob(h, 'uhead', S, (-.3, -.3, -.12), (.3, .22, .36), .018, 900, 'paper', relief=lambda V, Nn: V + Nn * (.004 * np.sin(V[:, 0] * 60) * np.sin(V[:, 2] * 55))[:, None], tint='#ece3cf')
+    from .sdf import Sculpt as _S
+    face = lambda x, z: np.array([x, -.155 - .060 * np.exp(-((x / .12) ** 2 + ((z - .04) / .08) ** 2)) + .55 * x * x * 2.0, z])
+    for s in (-1, 1): e = face(s * .066, .165) + [0, .012, 0]; disc(h, e, unit([s * .35, -1, .1]), .042, .012, 'plain', 16, tint='#0c0a09'); disc(h, e + [0, -.008, -.004], unit([s * .35, -1, .1]), .007, .006, 'plain', 8, tint='#fff6d0', emit=3.); h.tube([face(s * .030, .232) + [0, -.004, 0], face(s * .066, .244) + [0, -.004, 0], face(s * .106, .226) + [0, .004, 0]], .006, 'plain', 5, tint=ink, **q)
+    m = [face(x, .035 - .055 * np.cos(x / .13 * 1.5) + .0) + [0, -.012 + .30 * abs(x) * .4, 0] for x in np.linspace(-.125, .125, 15)]; h.tube(m, .0105, 'plain', 6, tint='#a8201a', **q); [h.box(m[i] + np.array([0, -.004, .012]), (.012, .006, .018), 'plain', tint='#f7f2e4', **q) for i in range(2, 13)]; [disc(h, m[i], (0, -1, 0), .012, .006, 'plain', 8, tint='#a8201a') for i in (0, 14)]; ring(h, [(np.sin(a) * .185, -.02 - np.cos(a) * .165, .10) for a in np.linspace(.9, 2 * np.pi - .9, 21)], .005, 'rubber', 5, tint=INK)
+    for s, nm in ((-1, 'left'), (1, 'right')):   # Blender +X becomes Unity -X, so its left arm is on this side after export
+        s = -s; u = root(p, nm + 'Upper', (s * .24, 0, 1.62)); u.tube([(0, 0, 0), (s * .05, .02, -.30), (s * .06, .03, -.62)], [.055, .036, .030], 'paper', 9, tint=paper, **q); ring(u, [(s * .03 + np.cos(a) * .046, np.sin(a) * .046, -.16) for a in np.linspace(0, 2 * np.pi, 11)], .006, 'tape', 5, tint='#a7adb3')
+        l = root(p, nm + 'Lower', (s * .30, .03, 1.00)); l.tube([(0, 0, 0), (s * .01, -.03, -.36), (0, -.05, -.66)], [.032, .028, .022], 'paper', 9, tint=paper, **q); [l.tube([(x * .4, -.05, -.65), (x, -.07, -.80), (x * 1.2, -.10 - abs(x), -.95)], [.014, .011, .002], 'paper', 6, tint=ink if i % 2 else paper, **q) for i, x in enumerate((-.055, -.02, .02, .055))]
+@prop('ring')
+def _(p): k = root(p); ring(k, [(np.sin(a), 0, np.cos(a)) for a in np.linspace(0, 2 * np.pi, 49)], .050, 'plain', 10, tint='#ffffff', emit=3.); f = root(p, 'frame'); ring(f, [(np.sin(a) * 1.085, .0, np.cos(a) * 1.085) for a in np.linspace(0, 2 * np.pi, 41)], .036, 'steel', 7, tint='#4a525c')
+@prop('launchpad')
+def _(p):
+    k = root(p); lathe(k, [(.95, 0), (.95, .05), (.90, .075), (0, .075)], 'steel', 28, two=False, tint='#3a4250'); b = root(p, 'bed'); lathe(b, [(.80, .070), (.80, .095), (.77, .105), (0, .105)], 'rubber', 28, two=False, tint='#20262e')
+    for i in range(3): o = (i - 1) * .30; s = .9 - .18 * abs(i - 1) * 0; b.poly([(-.34, o - .18, .108), (0, o + .02, .108), (.34, o - .18, .108), (.34, o - .06, .108), (0, o + .14, .108), (-.34, o - .06, .108)][:3] + [(0, o + .14, .108)], 'plain', collide=False, tint='#ffb52e', emit=2.4) if False else [b.poly(z, 'plain', collide=False, tint='#ffb52e', emit=2.4) for z in ([(-.34, o - .17, .108), (0, o + .03, .108), (0, o + .15, .108), (-.34, o - .05, .108)], [(0, o + .03, .108), (.34, o - .17, .108), (.34, o - .05, .108), (0, o + .15, .108)])]
+@prop('platform')
+def _(p): k = root(p); q = dict(collide=False); k.box((0, 0, 0), (2.6, 2.6, .22), 'steel', tint='#59616b', bevel=.03, **q); k.box((0, 0, .125), (2.4, 2.4, .05), 'rubber', tint=HAZ, bevel=.02, **q); [k.box((x * 1.18, y * 1.18, .155), (.14, .14, .02), 'plain', tint=INK, **q) for x in (-1, 1) for y in (-1, 1)]; [k.tube([(x, -1.2, -.14), (x, 1.2, -.14)], .06, 'steel', 8, tint=INK, **q) for x in (-.8, .8)]
+@prop('golden_banana')
+def _(p): k = root(p); t = np.linspace(-1.25, 1.25, 15); P = [(np.sin(a) * .20, 0, -np.cos(a) * .20 + .12) for a in t]; k.tube(P, .046 * np.sqrt(np.clip(1 - (t / 1.42) ** 2, .05, 1)), 'gold', 7, collide=False, tint='#ffcf3a'); k.tube([P[-1], np.array(P[-1]) + [.020, 0, .045]], [.013, .010], 'gold', 6, collide=False, tint='#b98a2a'); disc(k, P[0], (-.3, 0, 1), .012, .012, 'plain', 7, tint='#4a3a18')
+@prop('token')
+def _(p): k = root(p); disc(k, (0, 0, 0), (0, 1, 0), .13, .022, 'gold', 30, tint='#ffd86a'); [ring(k, [(np.cos(a) * r, y, np.sin(a) * r) for a in np.linspace(0, 2 * np.pi, 33)], .006, 'gold', 6, tint='#ffe9a0') for r, y in ((.128, -.010), (.128, .010), (.098, -.012), (.098, .012))]; [k.poly([(x * .075, sg * -.0125, z * .075) for x, z in q_][::sg], 'gold', collide=False, tint='#c9862a') for sg in (1, -1) for q_ in ([(-1, -.6), (1, -.6), (1, -.1), (-1, -.1)], [(-1, -.1), (-.45, -.1), (-1.05, .7)], [(-.45, -.1), (.45, -.1), (0, .95)], [(.45, -.1), (1, -.1), (1.05, .7)])]
+@prop('chest')
+def _(p): k = root(p); q = dict(collide=False); k.box((0, 0, .16), (.62, .40, .30), 'planks', tint='#8a5a34', bevel=.012, **q); k.tube([(-.31, .03, .32), (.31, .03, .32)], .19, 'planks', 16, tint='#7a4a2c', **q); [disc(k, (x, .03, .32), (np.sign(x), 0, 0), .186, .014, 'planks', 18, tint='#8a5a34') for x in (-.314, .314)]; [k.box((x, 0, .17), (.05, .42, .33), 'gold', tint='#c98a3a', bevel=.004, **q) for x in (-.22, .22)]; rng = np.random.default_rng(2); [disc(k, (rng.uniform(-.34, .34), rng.uniform(-.42, -.22), .012 + i * .0006), unit([rng.normal(0, .3), rng.normal(0, .3), 1]), .026, .007, 'gold', 11, tint=[HAZ, RED, TEAL, '#c4cad0'][i % 4]) for i in range(40)]
+@prop('flame')
+def _(p):
+    k = root(p)
+    for i in range(3): a = i * np.pi / 3; u = np.array([np.cos(a), np.sin(a), 0]); k.poly([-u * .34, u * .34, u * .34 + [0, 0, .95], -u * .34 + [0, 0, .95]], 'plain', uv=np.array([[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 1), (0, 1)]], float), collide=False)
+@prop('radio')
+def _(p):
+    k = root(p); q = dict(collide=False); k.box((0, 0, .15), (.46, .15, .25), 'plain', tint=RED, bevel=.022, **q); [(disc(k, (x, -.078, .125), (0, -1, 0), .080, .016, 'rubber', 20, tint=INK), disc(k, (x, -.088, .125), (0, -1, 0), .058, .006, 'steel', 18, tint=STEEL), disc(k, (x, -.093, .125), (0, -1, 0), .020, .008, 'plain', 12, tint=INK)) for x in (-.13, .13)]
+    k.box((0, -.078, .235), (.36, .010, .048), 'plain', tint='#fff1c9', emit=1.1, **q); k.box((.05, -.085, .235), (.006, .006, .044), 'plain', tint=RED, **q); [k.box((x, 0, .285), (.035, .035, .018), 'plain', tint=c, bevel=.004, **q) for x, c in ((-.06, INK), (0, INK), (.06, TEAL))]; k.tube([(-.21, .0, .26), (-.19, .0, .36), (.19, .0, .36), (.21, .0, .26)], .012, 'plain', 8, tint=INK, **q); k.tube([(.19, .05, .27), (.33, .08, .56)], .005, 'steel', 6, tint=STEEL, **q); tape(k, (-.23, -.079, .06), (-.10, -.079, .03), .045, (0, -1, 0)); [k.box((x, 0, .012), (.05, .12, .025), 'rubber', tint=INK, **q) for x in (-.17, .17)]
+@prop('notice')
+def _(p):
+    k = root(p); q = dict(collide=False); [k.box((x, .035, -.30), (.09, .06, 2.30), 'planks', tint='#8a5a34', bevel=.008, **q) for x in (-.62, .62)]; k.box((0, .012, 0), (1.44, .05, 1.06), 'planks', tint='#a9774a', bevel=.01, **q); [k.box((0, .0, z), (1.56, .08, .07), 'planks', tint='#7a4a2c', bevel=.008, **q) for z in (-.545, .545)]; [bolt(k, (x, -.016, z), (0, -1, 0), .012) for x in (-.66, .66) for z in (-.48, .48)]; k.poly([(-.80, .04, .62), (.80, .04, .62), (0, .04, .92)], 'planks', thick=.05, collide=False, tint='#7a4a2c')
+@prop('plank')
+def _(p): k = root(p); k.box((0, 0, 0), (1., .05, .10), 'planks', tint='#9a6a40', bevel=.008, collide=False)
+@prop('exit_door')
+def _(p):
+    k = root(p); q = dict(collide=False); k.box((0, .03, 1.05), (1.02, .06, 2.10), 'steel', tint='#7a3a34', bevel=.008, **q); [k.box((x, .02, 1.07), (.09, .12, 2.24), 'steel', tint='#3a4048', bevel=.006, **q) for x in (-.56, .56)]; k.box((0, .02, 2.16), (1.21, .12, .10), 'steel', tint='#3a4048', bevel=.006, **q); k.box((0, -.002, 1.72), (.34, .012, .42), 'plain', tint='#1c2a2c', **q); [k.box((x, -.035, 1.02), (.05, .07, .10), 'steel', tint=INK, **q) for x in (-.40, .40)]; k.tube([(-.42, -.075, 1.02), (.42, -.075, 1.02)], .026, 'plain', 12, tint=RED, **q); k.box((0, -.05, 2.42), (.62, .10, .24), 'plain', tint='#0e3a24', bevel=.01, **q); k.box((0, -.104, 2.42), (.56, .006, .19), 'plain', tint='#46ff9a', emit=1.4, **q)
+
+# ---- the mark: letters cut from cardboard with a kitchen knife ------------------------------------------------------
+LET = dict(L=[[(0, 0), (.62, .02), (.60, .26), (0, .24)], [(0, .24), (.27, .24), (.25, 1.0), (.02, .98)]], A=[[(0, 0), (.27, .02), (.46, .98), (.28, 1.0)], [(.46, .98), (.28, 1.0), (.50, 0), (.78, .01)], [(.20, .22), (.58, .22), (.54, .43), (.24, .43)]], R=[[(0, 0), (.26, 0), (.26, 1.0), (.02, .98)], [(.26, .78), (.50, .80), (.56, 1.0), (.26, 1.0)], [(.44, .46), (.70, .52), (.70, .90), (.50, .80)], [(.26, .40), (.62, .40), (.62, .58), (.26, .60)], [(.26, .42), (.46, .42), (.76, 0), (.46, .0)], [(.50, .80), (.70, .90), (.56, 1.0)]], P=[[(0, 0), (.26, .01), (.26, .99), (.02, 1.0)], [(.26, .78), (.50, .79), (.58, .98), (.26, 1.0)], [(.44, .44), (.72, .50), (.72, .88), (.50, .79)], [(.26, .36), (.62, .37), (.62, .56), (.26, .56)], [(.50, .79), (.72, .88), (.58, .98)]], I=[[(0, .01), (.28, 0), (.27, 1.0), (.01, .99)]])
+def ccw(z): z = np.array(z, float); a = sum(z[i][0] * z[(i + 1) % len(z)][1] - z[(i + 1) % len(z)][0] * z[i][1] for i in range(len(z))); return z if a > 0 else z[::-1]
+@prop('logo')
+def _(p):
+    x = 0; word = 'LARPILLA'; W = {c: max(q[0] for z in LET[c] for q in z) for c in LET}; tot = sum(W[c] for c in word) + .09 * 7; sc = 2.05 / tot; cols = ['#fff1dc', HAZ, '#fff1dc', TEAL, '#fff1dc', RED, '#fff1dc', HAZ]
+    for i, c in enumerate(word):
+        w = W[c]; cx = (x + w / 2 - tot / 2) * sc; dz = [.00, .03, -.02, .02, -.01, .03, -.02, .01][i]; R = rot(ry=[-4, 3, -2, 4, -3, 2, -4, 3][i]); k = root(p, f'{i}{c}', (cx, 0, -.20 + dz)); x += w + .09
+        for j, z in enumerate(LET[c]):
+            q = ccw([((a - w / 2) * sc, (b - .5) * sc) for a, b in z]); F = [R @ np.array([a, -.028 - .0035 * j, b]) for a, b in q]; k.poly(F, 'cardboard', thick=.050, collide=False, tint=cols[i]); o = [R @ np.array([a + .012, .030 + .0025 * j, b - .014]) for a, b in q]; k.poly(o, 'cardboard', thick=.030, collide=False, tint='#5a4028')
+        (i in (1, 4, 6)) and tape(k, R @ np.array([-w * .3 * sc, -.045, .10]), R @ np.array([w * .2 * sc, -.045, .16]), .055, (0, -1, 0))
+    # the crowned ape above it
+    k = root(p, '8ape', (0, 0, .33)); a = np.linspace(0, 2 * np.pi, 29)[:-1]; el = lambda cx, cz, rx, rz, y, col, m='cardboard', th=.02: card(k, [(cx + np.cos(t) * rx, y, cz + np.sin(t) * rz) for t in a], th, m, tint=col)
+    [el(s * .245, .01, .075, .095, .010, '#0f7a70') for s in (-1, 1)]; [el(s * .245, .01, .045, .060, -.008, BONE, 'paper', .01) for s in (-1, 1)]; el(0, 0, .235, .215, 0, TEAL); [el(s * .085, .035, .100, .105, -.018, BONE, 'paper', .012) for s in (-1, 1)]; el(0, -.085, .125, .085, -.030, BONE, 'paper', .012)
+    for s in (-1, 1): el(s * .085, .040, .048, .054, -.034, INK, 'plain', .010); el(s * .085 + .015, .060, .015, .017, -.042, '#ffffff', 'plain', .006); el(s * .018, -.055, .009, .008, -.040, INK, 'plain', .006)
+    k.tube([(np.sin(t) * .085, -.044, -.075 - np.cos(t) * .045) for t in np.linspace(-1.1, 1.1, 11)], .0065, 'plain', 6, collide=False, tint=INK)
+    c = root(p, '9crown', (0, -.012, .54)); pts = [-.20, -.12, -.04, .04, .12, .20]; card(c, [(-.200, -.02, -.055), (.200, -.02, -.055), (.206, -.02, .02), (-.206, -.02, .02)], .024, 'cardboard', tint='#ffd24a'); [card(c, [(m - .072, -.02, .02), (m + .072, -.02, .02), (m * 1.14, -.02, .165 if m else .20)], .024, 'cardboard', tint='#ffd24a') for m in (-.138, 0, .138)]; [disc(c, (m * 1.14, -.034, (.165 if m else .20) - .004), (0, -1, 0), .020, .018, 'plain', 14, tint=t) for m, t in ((-.138, RED), (0, TEAL), (.138, RED))]; [disc(c, (m, -.036, -.018), (0, -1, 0), .017, .012, 'plain', 6, tint=t) for m, t in ((-.11, TEAL), (0, RED), (.11, TEAL))]
+
+if __name__ == '__main__':
+    import os, json; C_.C.clear(); C_.C.update(G); C_.OUT = OUT; C_.WORK = paths.CACHE + '/props'; cmd = sys.argv[1]; ks = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] else list(G)
+    if cmd == 'export': C_.export(ks)
+    if cmd == 'preview':
+        import bpy, cv2; from . import bl; ims = []; cols, size = int(sys.argv[4]) if len(sys.argv) > 4 else 6, 300
+        for key in ks:
+            bl.reset(); bl.world('#59636e', .9); d = np.load(f'{C_.WORK}/{key}.npz'); m = bpy.data.materials.new('p'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(C_.TEX + '/T_Props.png'); vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Tint'; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; L = nt.links.new; L(t.outputs[0], mx.inputs[6]); L(vc.outputs[0], mx.inputs[7]); L(mx.outputs[2], b.inputs['Base Color']); L(mx.outputs[2], b.inputs['Emission Color']); iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; L(vc.outputs[1], iv.inputs[1]); L(iv.outputs[0], b.inputs['Emission Strength']); al = []
+            for n in {k.split('|')[0] for k in d.files}: P, Nn, UV, Cc = (d[f'{n}|{x}'] for x in 'PNUC'); o = bl.mesh_obj(n, P.reshape(-1, 3), np.arange(P.size // 3).reshape(-1, 3), uvs={'UVMap': UV.reshape(-1, 2)}, mat=m); o.data.normals_split_custom_set(Nn.reshape(-1, 3).astype(np.float32).tolist()); a = o.data.color_attributes.new('Tint', 'FLOAT_COLOR', 'CORNER'); q = Cc.reshape(-1, 4).copy(); q[:, :3] = q[:, :3] ** 2 * 2; a.data.foreach_set('color', q.astype(np.float32).ravel()); al.append(P.reshape(-1, 3))
+            al = np.concatenate(al); c = (al.min(0) + al.max(0)) / 2; r = np.linalg.norm(al.max(0) - al.min(0)) * .55; view = unit(np.array([.45, -1, .35])); bl.area(tuple(c + np.array([1.2, -1.6, 1.6]) * r * 1.6), tuple(c), r * 1.5, 90 * r * r); bl.area(tuple(c + np.array([-1.6, .8, 1.0]) * r * 1.6), tuple(c), r * 1.5, 50 * r * r, '#ffd9b0'); bl.camera(tuple(c + view * r * 3.1), tuple(c), 50); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 10; s.cycles.use_denoising = False; s.render.resolution_x = s.render.resolution_y = size; s.render.threads_mode = 'FIXED'; s.render.threads = 2; s.view_settings.view_transform = 'AgX'; s.render.filepath = f'{C_.WORK}/_p.png'; bpy.ops.render.render(write_still=True); im = cv2.imread(s.render.filepath)[..., :3]; cv2.putText(im, key, (6, 14), 0, .42, (255, 255, 255), 1); ims.append(im)
+        while len(ims) % cols: ims.append(np.zeros_like(ims[0]))
+        cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[i:i + cols]) for i in range(0, len(ims), cols)]))

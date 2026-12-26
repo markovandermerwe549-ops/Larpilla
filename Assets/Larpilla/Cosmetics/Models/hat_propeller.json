@@ -1,0 +1,40 @@
+{
+ "key": "hat_propeller",
+ "hideFromWearer": false,
+ "hatHair": true,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "blades",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.998,
+    "z": -0.002
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "blades",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 520.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}
