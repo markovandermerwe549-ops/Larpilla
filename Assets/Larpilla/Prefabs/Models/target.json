@@ -1,0 +1,47 @@
+{
+ "key": "target",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "board",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.08,
+    "z": -0.045
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": [
+  {
+   "name": "centre",
+   "position": {
+    "x": 0.0,
+    "y": 0.38,
+    "z": -0.02
+   },
+   "forward": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 1.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

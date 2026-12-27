@@ -12,10 +12,12 @@ namespace Larpilla.Locomotion
         /// <summary>Degrees by which a handle leans forward in a relaxed fist. At zero it would stand square to the forearm.</summary>
         const float Lean = 25f;
         static readonly Vector3 Fingers = new Vector3(0f, -Mathf.Cos(Lean * Mathf.Deg2Rad), Mathf.Sin(Lean * Mathf.Deg2Rad));
-        static readonly Quaternion Left = Quaternion.LookRotation(Fingers, Vector3.left), Right = Quaternion.LookRotation(Fingers, Vector3.right);
+        static readonly Quaternion Left = Quaternion.LookRotation(Fingers, Vector3.left), Right = Quaternion.LookRotation(Fingers, Vector3.right), Barrel = Quaternion.Euler(60f, 0f, 0f);
 
         /// <summary>Fingers forward, back of the hand up.</summary>
         public static Quaternion FromGrip(Quaternion grip, bool left) => grip * (left ? Left : Right);
+        /// <summary>Where a pistol would point, for controllers that only say how they are held.</summary>
+        public static Quaternion AimFromGrip(Quaternion grip) => grip * Barrel;
 
         /// <summary>
         /// Lays a hand flat on what it touches: its back faces away from the surface and the fingers keep their

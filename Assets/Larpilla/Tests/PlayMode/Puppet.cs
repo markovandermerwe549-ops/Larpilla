@@ -11,6 +11,8 @@ namespace Larpilla.Tests
     {
         readonly Vector3[] now = new Vector3[2], want = new Vector3[2]; readonly Quaternion[] turn = { Quaternion.identity, Quaternion.identity }; readonly bool[] placed = new bool[2], grip = new bool[2]; float speed = 2f; int buzzes;
         public float Pitch; public Vector3 Head = new Vector3(0f, 1.5f, 0f); public int Buzzes => buzzes;
+        /// <summary>Where the right controller points, and how far its trigger is pulled.</summary>
+        public Quaternion? Aim; public float Trigger; public bool Reload;
         public bool IsVR => false;
 
         public PlayerFrame Read(ArmLocomotionSolver body, float dt)
@@ -18,7 +20,7 @@ namespace Larpilla.Tests
             var back = Quaternion.Inverse(body.Yaw); var f = new PlayerFrame { HeadRotation = Quaternion.Euler(Pitch, 0f, 0f), LeftRotation = back * turn[0], RightRotation = back * turn[1], LeftGrab = grip[0], RightGrab = grip[1] };
             f.LeftFingers = new FingerPose { Index = grip[0] ? 1f : 0f, Grip = grip[0] ? 1f : 0.6f, Thumb = 1f }; f.RightFingers = new FingerPose { Index = grip[1] ? 1f : 0f, Grip = grip[1] ? 1f : 0.6f, Thumb = 1f };
             Vector3 Local(int h) { if (!placed[h]) return Head + new Vector3(h == 0 ? -0.24f : 0.24f, -0.25f, 0.28f); now[h] = Vector3.MoveTowards(now[h], want[h], speed * dt); return Head + back * (now[h] - body.HeadPosition); }
-            f.Pose = new LocomotionInput { Head = Head, LeftHand = Local(0), RightHand = Local(1) }; return f;
+            f.Pose = new LocomotionInput { Head = Head, LeftHand = Local(0), RightHand = Local(1) }; f.RightTrigger = Trigger; f.Reload = Reload; if (Aim.HasValue) f.RightAim = back * Aim.Value; return f;
         }
         public void Rumble(bool left, float strength, float seconds) => buzzes++;
         public void Dispose() { }

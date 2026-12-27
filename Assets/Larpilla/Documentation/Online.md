@@ -13,7 +13,7 @@ The project is linked already (`cloudProjectId` in `ProjectSettings.asset`); put
 
 Players sign in anonymously, and only after they have agreed to the terms does the game look for a public room. The game sends a display name, a fur colour and an outfit; it asks for no e-mail, age or real name.
 
-## 2. Make the key that signs player passes
+## 2. Make the key that signs player passes (optional)
 
 ```bash
 Tools/make_server_key.sh
@@ -23,9 +23,9 @@ This writes the public half into the project and the private half to `server_key
 **Secret Manager**, add a secret called `LARP_PASS_KEY` for your environment, paste the private half, then delete the file.
 Never ship or commit it: whoever has it can make themselves staff.
 
-Until the key exists, rooms still work, but nobody has rights or online trophies, and public rooms cannot refuse banned accounts.
+Until the key exists, rooms still work, and so do the owner, roles and bans (below), but there are no online trophies and reports go nowhere.
 
-## 3. Deploy the backend
+## 3. Deploy the backend (optional)
 
 `Backend/LarpillaCloud` is a Cloud Code C# module. Either install the *Deployment* package and deploy
 `Backend/LarpillaCloud.ccmr` from *Services > Deployment*, or use the command line:
@@ -46,6 +46,23 @@ Start the game once while linked, then find your player ID in the dashboard unde
 Staff can name moderators from then on with the module's `Grant` function. Moderators can remove players and suspend
 them for up to a week; only staff can go further.
 
+## The owner, roles and bans
+
+These work without any backend. `Networking/Room/Passport.cs`, `Decree.cs` and `DecreeBook.cs`:
+
+- Every device makes itself a key (Ed25519) the first time it runs. At the door the host asks a random question and the game
+  signs it, so nobody can pretend to be somebody else.
+- The owner has a second key, worked out from the **owner code**. The game only knows the public half, in
+  `Resources/OwnerKey.txt`. Make a code of your own with `python3 Tools/make_owner_code.py ~/OWNER_CODE.txt`. Whoever knows the
+  code is the owner. A new code ends the old one and everything that was signed with it.
+- A role or a ban is a short note about one player, signed by the owner. Players carry their own role with them. Bans are
+  passed on from game to game, and every host checks the signature before it lets anybody in. The newest note counts.
+- Orders from mods, admins and co-owners are signed too, and a role never reaches people of the same rank or above.
+
+What this cannot do: a banned player who removes the game and installs it again gets a new key and looks like a new player.
+A ban reaches a room once anybody in it has heard of it. And somebody who changes the game itself can host a room that ignores
+bans; no peer-hosted game can prevent that.
+
 ## How rooms are found
 
 `Online/SessionService.cs` does it. A private room is published under a fingerprint of its code, never the code itself. Everybody
@@ -62,8 +79,8 @@ service of its own and works on a home network too. The microphone is closed whi
 
 ## Who decides what
 
-One player's machine hosts each room and referees it: tags, rounds, lava, checkpoints, fuses, the creature, props, votes.
-It checks every movement packet for speed and reach and corrects what it does not believe. The backend decides who you
-are: rights, trophies and bans arrive in a signed pass that answers a random question from the host, so it can be neither
+One player's machine hosts each room and referees it: who is in the Grid, every shot, points, props.
+It checks every movement packet for speed and reach and corrects what it does not believe. The owner's signature decides about roles and bans (above). With the backend, trophies
+and staff rights arrive in a signed pass that answers a random question from the host, so it can be neither
 forged nor replayed. A cheating *host* is the remaining weak point, as in any peer-hosted game. If that becomes a problem,
 `RoomHost` has no Unity dependencies and can run on a dedicated server.

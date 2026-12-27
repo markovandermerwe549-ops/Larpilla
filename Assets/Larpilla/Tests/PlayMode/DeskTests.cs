@@ -64,5 +64,16 @@ namespace Larpilla.Tests
             var s = pc.Slider(0); Transform k = s.transform; Vector3 right = -k.right; yield return Aim(k.position + right * ((s.Value / 255f - 0.5f) * s.length)); yield return Hold(true); yield return Aim(k.position + right * (0.5f * s.length)); yield return Wait(0.1f); yield return Hold(false); Assert.AreEqual(255, me.furR, 3, "A slider follows the mouse.");
             Assert.IsEmpty(errors, string.Join("\n", errors.Take(4)));
         }
+
+        [UnityTest, Timeout(170000)]
+        public IEnumerator TheGridIsPlayedWithAMouse()
+        {
+            var me = PlayerProfile.Current; me.agreed = TermsPanel.Stamp; yield return SceneManager.LoadSceneAsync("Boot"); float start = Time.realtimeSinceStartup; while (Object.FindAnyObjectByType<BootScreen>() != null) { Assert.Less(Time.realtimeSinceStartup - start, 60f); yield return null; }
+            var p = LocalPlayer.Instance; p.eyes.cullingMask = 0; foreach (var m in Object.FindObjectsByType<Cosmetics.Mirror>(FindObjectsSortMode.None)) m.enabled = false; Capture.CameraPad.Instance.gameObject.SetActive(false);
+            Transform go = Named("Button GRID"); Vector3 face = go.forward; face.y = 0f; Vector3 stand = go.position + face.normalized * 0.9f; stand.y = 0.6f; p.Teleport(stand, Quaternion.LookRotation(-face).eulerAngles.y); yield return Wait(0.8f); yield return Click(go);
+            start = Time.realtimeSinceStartup; while (!(GameModes.GridView.Local.InGrid && Arena.Shooter.Armed)) { Assert.Less(Time.realtimeSinceStartup - start, 60f, "The click never led to the Grid."); yield return null; } yield return Wait(0.6f);
+            var mark = GridPlayTests.Nearest(); Assert.IsNotNull(mark, "Nothing to shoot at from here."); yield return Aim(mark.transform.position + Vector3.up * 0.35f); yield return Hold(true); yield return Hold(false); yield return Wait(0.2f); Assert.AreEqual(1, Arena.Shooter.Knocked, "Left click shoots."); Assert.IsFalse(mark.Up);
+            var gun = Object.FindAnyObjectByType<Arena.Shooter>(); int left = gun.Loaded; yield return Press(Key.R); yield return Wait(GameModes.GridRules.ReloadSeconds + 0.3f); Assert.AreEqual(GameModes.GridRules.Magazine, gun.Loaded, "R reloads. There were " + left); Assert.IsEmpty(errors, string.Join("\n", errors.Take(4)));
+        }
     }
 }

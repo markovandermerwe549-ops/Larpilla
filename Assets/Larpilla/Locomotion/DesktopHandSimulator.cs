@@ -39,7 +39,7 @@ namespace Larpilla.Locomotion
         public bool Climbing { get; private set; }
         /// <summary>A finger is on its way out or back.</summary>
         public bool Poking => pokeClock >= 0f;
-        Vector3? pokeTo;
+        Vector3? pokeTo; bool free;
 
         public DesktopHandSimulator(ILocomotionWorld world) { this.world = world; }
 
@@ -69,7 +69,7 @@ namespace Larpilla.Locomotion
             float reach = Mathf.Min(intent.AimDistance + 0.06f, 0.98f);
             if (intent.LeftReach) wantL = eye + intent.Look * reach + new Vector3(-0.05f, 0f, 0f);
             if (intent.RightReach) wantR = eye + intent.Look * reach + new Vector3(0.05f, 0f, 0f);
-            if (intent.Poke && pokeClock < 0f) { pokeClock = 0f; pokeTo = intent.PokeAt; }
+            if (intent.Poke && pokeClock < 0f) { pokeClock = 0f; pokeTo = intent.PokeAt; free = pokeTo.HasValue; } // what was clicked counts as pressed; a hand that ran into it would shove the ape away
             if (pokeClock >= 0f)
             {
                 pokeClock += dt;
@@ -81,7 +81,8 @@ namespace Larpilla.Locomotion
             if (!started) { left = wantL; right = wantR; started = true; }
             left = Vector3.MoveTowards(left, wantL, HandSpeed * dt);
             right = Vector3.MoveTowards(right, wantR, HandSpeed * dt);
-            Pose = new LocomotionInput { Head = head, LeftHand = head + left, RightHand = head + right };
+            if (free && pokeClock < 0f && (right - wantR).sqrMagnitude < 0.0004f) free = false; // back where it came from
+            Pose = new LocomotionInput { Head = head, LeftHand = head + left, RightHand = head + right, RightFree = free };
             return Pose;
         }
 

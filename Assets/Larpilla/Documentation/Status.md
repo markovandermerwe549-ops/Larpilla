@@ -9,7 +9,9 @@
 | Movement, rules, rooms, protocol, computer, name filter, wardrobe | 249 automated tests outside Unity, and the same ones inside it |
 | The room | The real movement code explored the real collision meshes: no way out, no falling through, no stuck spot. Crown, golden banana, computer and stands can all be reached |
 | Terms, computer, camera, mirror | Used in the running game by a scripted player with two hands: every page of the terms turned and agreed to, a name and a room code typed key by key, all three sliders dragged, the camera picked up, carried, photographed and filmed with, and the mirror compared with and without the ape |
-| Two copies of the game | Three copies ran at the same time on one machine and played a round of Infection over the network. Each saw the others walk, typically 40 cm behind where they were at a run, and a tag passed from one to another |
+| The Grid | Played in the running game twice, once by a scripted player with two hands and once with a mouse: press GRID, get the pistol, knock over cardboard apes, empty the magazine, load, go home. Four copies shot at each other in one room |
+| Owner, roles, bans | 14 tests with cheats: forged, borrowed, altered and outdated notes, stolen names and accounts, orders signed by somebody else. The signature code agrees with the published test values and with an independent library. In the running game a scripted owner typed the code, gave every role, made one up, banned and pardoned. With four separate copies the owner, a guest in somebody else's room, banned a player, who was thrown out and refused at the door |
+| Several copies of the game | Three copies ran at the same time on one machine. Each saw the others walk, typically 40 cm behind where they were at a run |
 | Online rooms | Separate copies of the game met through Unity's real accounts and rooms: strangers pressing public at the same moment, friends typing the same code at once, two of three leaving a public room for a code, a host who left, a host whose game was killed and came back, and everybody's game being killed at once. All found each other again, the last two in about 20 seconds from starting the game. A network that blocks the relay is noticed and named |
 | Room with 16 players | Simulated, with delay, loss and cheating clients. Others appear at most 0.97 m behind where they are at full sprint; the host uploads about 197 kB/s |
 | Backend | 19 checks against Unity's published Cloud Code library with an in-memory store, including forged and replayed passes |
@@ -24,6 +26,7 @@
 - **Voice has not been heard by a person.** Three copies hummed a different note each, and each was measured to hear the other two and not itself. A real microphone, echo from the headset's speakers, and what it sounds like are untested.
 - **Nobody has heard the sounds.** They were generated and measured (levels, clipping, loop seams), not listened to.
 - **Movement feel** has been tuned by numbers. It needs hands.
+- **The PC download is still 0.10.3.** At a desk a click on the computer can push you back a little, so that the next click misses its key.
 - **The LIV SDK is not in here.** The camera is the game's own. LIV gives its SDK only to registered developers, per game.
 
 ## Budgets the game is built to
@@ -46,12 +49,13 @@ only while somebody can see its screen or it is filming.
 | Player model | Plush ape without legs of its own: 38 bones, two fingers and a thumb on each hand, 6 face shapes, blinking, talking mouth, IK, a lower body that trails and settles, three detail levels |
 | Legs | Clip-on, on or off with a switch on the mirror. 10 bones, two detail levels (3,000 and 1,000 triangles). Steps, wall footing, dangling, sitting |
 | Movement | Pushing, climbing, wall jumps and runs, sliding, surface grip, limits, ropes |
-| Map | One room, where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne |
+| Maps | The room where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne. And the Grid |
 | Computer | Name, room code, and three colour sliders from 000 to 255. Nothing else |
 | Terms | On the first start and after every update, before anything online |
 | Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |
 | Multiplayer | Public rooms and rooms by code, 16 players, interpolation, reconnection, host-side checks. Netcode for GameObjects and Unity Relay |
 | Voice | Travels in the room's own connection, packed with Opus. Positional, mute, volume, push-to-talk, noise gate, mouth movement |
-| Modes | Casual, Infection, Tag, Freeze Tag, Hunt, Hide and Seek, Floor Is Lava, Sandbox. Horror and Parkour are in the code but need maps this version does not have, so nobody can pick them |
+| The Grid (beta) | An arena, a pistol for everybody, 100 health, first to 15 points, launch pads, practice targets |
+| Roles | Owner, co-owner, admin, mod, beta tester, and roles with a name and color of their own. The owner's wall gives and takes them |
 | Cosmetics | 36 pieces and the legs on three stands, try-on, mirror |
-| Safety | Mute, block, report, kick, suspensions, bans, name filter, personal space. Reports, suspensions and bans need the backend from [Online.md](Online.md) to be deployed, which has not happened yet: until then REPORT only mutes the player for you. There is no moderation website |
+| Safety | Mute, block, kick, silence, bans by the owner, name filter, personal space. Reports only mute the player for you until the backend from [Online.md](Online.md) is deployed, which has not happened yet. A banned player who installs the game again counts as a new one. There is no moderation website |

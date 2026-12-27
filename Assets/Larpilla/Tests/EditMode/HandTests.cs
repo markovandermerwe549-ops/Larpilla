@@ -25,6 +25,8 @@ namespace Larpilla.Tests
             Near(Vector3.up, r * Vector3.up, 5f, "back of the right hand"); Near(Vector3.up, l * Vector3.up, 5f, "back of the left hand"); Near(Vector3.forward, r * Vector3.forward, 12f, "right fingers"); Near(Vector3.forward, l * Vector3.forward, 12f, "left fingers");
         }
 
+        [Test] public void ABarrelPointsWhereTheForearmDoes() => Near(Vector3.forward, HandFrame.AimFromGrip(Fist(new Vector3(0f, 0.87f, 0.5f), Vector3.forward)) * Vector3.forward, 8f, "barrel");
+
         [Test] public void PalmsLieFlatOnWhatTheyTouch()
         {
             var rng = new System.Random(3); Vector3 Any() => new Vector3((float)rng.NextDouble() * 2 - 1, (float)rng.NextDouble() * 2 - 1, (float)rng.NextDouble() * 2 - 1).normalized;

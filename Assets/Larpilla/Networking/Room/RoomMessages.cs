@@ -7,15 +7,12 @@ namespace Larpilla.Room
     public enum RoomMessage : byte
     {
         // player to host
-        Pose = 1, Report, Vote, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, SetVar, Answer, Voice,
+        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice, Decrees,
         // host to player
-        Welcome = 32, Joined, Left, LooksChanged, Poses, Mode, ModeEvent, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Votes, Creature, Pull, Var, Challenge, Said
+        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said, Decreed
     }
 
-    public enum WorldReport : byte { Touched, Lava, Checkpoint, Objective }
-    /// <summary>Small numbers the whole room shares.</summary>
-    public enum RoomVar : byte { GravityTenths, Count }
-    public enum ModerateAction : byte { Remove, Pull }
+    public enum ModerateAction : byte { Remove, Pull, Silence }
 
     /// <summary>What everyone in the room knows about a player.</summary>
     public sealed class PlayerCard
@@ -25,31 +22,46 @@ namespace Larpilla.Room
         public byte FurR = 47, FurG = 134, FurB = 232;
         public readonly ushort[] Outfit = new ushort[Wardrobe.Slots];
         public PlayerRights Rights;
-        public bool Desktop, Host;
+        /// <summary>Silenced: the host passes on nothing they say.</summary>
+        public bool Desktop, Host, Silenced;
+        /// <summary>Fingerprint of the key they proved to have. Empty where nobody checks.</summary>
+        public string Key = "";
+        /// <summary>What the owner made of them, and what it says above their head.</summary>
+        public Rank Rank; public string Label = ""; public byte TagR, TagG, TagB;
+        /// <summary>Known to the host only: the name they asked for, the key they claim, and the question they were asked.</summary>
+        public string AskedName = "", Challenge = ""; public byte[] PublicKey = Array.Empty<byte>(), Told = Array.Empty<byte>();
         /// <summary>Known to the host only: what they have earned, and what they asked to wear.</summary>
         public uint Unlocks = 1; public ushort[] Wanted = Array.Empty<ushort>();
 
-        /// <summary>Id used by game modes. Zero means nobody, so slots are shifted by one.</summary>
+        /// <summary>Id used by the rules. Zero means nobody, so slots are shifted by one.</summary>
         public ulong Id => (ulong)(Slot + 1);
 
         public void Write(NetWriter w)
         {
-            w.Byte(Slot).Text(AccountId).Text(Name).Byte(FurR).Byte(FurG).Byte(FurB).Byte((byte)Rights | (Desktop ? 64 : 0) | (Host ? 128 : 0));
+            w.Byte(Slot).Text(AccountId).Text(Name).Byte(FurR).Byte(FurG).Byte(FurB).Byte((byte)Rights | (Silenced ? 32 : 0) | (Desktop ? 64 : 0) | (Host ? 128 : 0));
             foreach (ushort o in Outfit) w.UShort(o);
+            w.Text(Key).Byte((byte)Rank).Text(Label).Byte(TagR).Byte(TagG).Byte(TagB);
         }
         public static PlayerCard Read(ref NetReader r)
         {
             var c = new PlayerCard { Slot = r.Byte(), AccountId = r.Text(64), Name = r.Text(16), FurR = r.Byte(), FurG = r.Byte(), FurB = r.Byte() };
-            int flags = r.Byte(); c.Rights = (PlayerRights)(flags & 3); c.Desktop = (flags & 64) != 0; c.Host = (flags & 128) != 0;
+            int flags = r.Byte(); c.Rights = (PlayerRights)(flags & 3); c.Silenced = (flags & 32) != 0; c.Desktop = (flags & 64) != 0; c.Host = (flags & 128) != 0;
             for (int i = 0; i < c.Outfit.Length; i++) c.Outfit[i] = r.UShort();
-            return c;
+            c.Key = r.Text(32); c.Rank = (Rank)r.Byte(); c.Label = r.Text(Decree.MaxLabel); c.TagR = r.Byte(); c.TagG = r.Byte(); c.TagB = r.Byte(); return c;
+        }
+
+        /// <summary>Gives them a role, or takes it away. Custom roles bring their own words and colour.</summary>
+        public void Wear(Rank rank, string label = "", byte r = 0, byte g = 0, byte b = 0)
+        {
+            Rights = Rights & ~Decree.RightsOf(Rank) | Decree.RightsOf(rank); Rank = rank;
+            if (rank == Rank.Custom) { Label = label; TagR = r; TagG = g; TagB = b; } else { Label = Decree.Title(rank); (TagR, TagG, TagB) = Decree.Colour(rank); }
         }
     }
 
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 7;
+        public const ushort ProtocolVersion = 8;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";
@@ -57,12 +69,14 @@ namespace Larpilla.Room
         public ushort[] Outfit = Array.Empty<ushort>();
         /// <summary>Only honoured in rooms that trust their players, such as a local network test.</summary>
         public uint ClaimedUnlocks = 1;
+        /// <summary>The public half of this player's key, and the owner's newest word about them.</summary>
+        public byte[] Key = Array.Empty<byte>(), Decree = Array.Empty<byte>();
 
         public byte[] Pack()
         {
             var w = new NetWriter().Begin().UShort(Version).Bool(Desktop).Text(AccountId).Text(Name).Byte(FurR).Byte(FurG).Byte(FurB).UInt(ClaimedUnlocks).Byte(Outfit.Length);
             foreach (ushort o in Outfit) w.UShort(o);
-            return w.Copy();
+            return w.Blob(Key).Blob(Decree).Copy();
         }
         public static bool TryRead(ReadOnlySpan<byte> bytes, out JoinTicket t)
         {
@@ -70,7 +84,7 @@ namespace Larpilla.Room
             if (r.Failed || t.Version != ProtocolVersion) return !r.Failed;  // an older build: readable enough to say so
             t.Desktop = r.Bool(); t.AccountId = r.Text(64); t.Name = r.Text(16); t.FurR = r.Byte(); t.FurG = r.Byte(); t.FurB = r.Byte(); t.ClaimedUnlocks = r.UInt();
             int n = r.Byte(); if (n > 32) return false; t.Outfit = new ushort[n]; for (int i = 0; i < n; i++) t.Outfit[i] = r.UShort();
-            return !r.Failed;
+            t.Key = r.Blob(Ed25519.KeyBytes); t.Decree = r.Blob(Room.Decree.MaxBytes); return !r.Failed;
         }
     }
 

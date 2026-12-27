@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Larpilla
 {
+    [Serializable] public struct CustomRole { public string label; public int r, g, b; }
+
     /// <summary>The player's saved identity, outfit and settings. One small JSON file, written atomically.</summary>
     [Serializable]
     public class PlayerProfile
@@ -22,8 +24,9 @@ namespace Larpilla
         public uint unlocks = 1;
         public string friendCode = "";
         public string[] friends = Array.Empty<string>();
-        public int region, tags, survived, laps;
-        public float bestLap, metresClimbed;
+        public int region, tags, wins;
+        /// <summary>Roles the owner made up, ready to be given again.</summary>
+        public CustomRole[] roles = Array.Empty<CustomRole>();
 
         public static event Action Changed;
         static PlayerProfile current;
@@ -52,7 +55,7 @@ namespace Larpilla
                 if (File.Exists(Path))
                 {
                     var p = JsonUtility.FromJson<PlayerProfile>(File.ReadAllText(Path));
-                    if (p != null) { p.settings ??= new GameSettings(); p.settings.Clamp(); p.muted ??= Array.Empty<string>(); p.blocked ??= Array.Empty<string>(); p.friends ??= Array.Empty<string>(); p.agreed ??= ""; Upgrade(p); return p; }
+                    if (p != null) { p.settings ??= new GameSettings(); p.settings.Clamp(); p.muted ??= Array.Empty<string>(); p.blocked ??= Array.Empty<string>(); p.friends ??= Array.Empty<string>(); p.roles ??= Array.Empty<CustomRole>(); p.agreed ??= ""; Upgrade(p); return p; }
                 }
             }
             catch (Exception e) { Debug.LogWarning("The profile could not be read, so a new one was started: " + e.Message); }
@@ -66,7 +69,7 @@ namespace Larpilla
 
         static void Save()
         {
-            if (current == null) return;
+            if (current == null || Frozen) return;
             dirty = false;
             try
             {

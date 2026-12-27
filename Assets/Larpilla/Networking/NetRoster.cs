@@ -22,7 +22,7 @@ namespace Larpilla.Networking
                 foreach (var c in room.Client.Cards)
                 {
                     if (c == null) continue; bool me = c.Slot == room.Client.Slot, blocked = Array.IndexOf(p.blocked, c.AccountId) >= 0;
-                    list.Add(new RosterEntry { Id = c.Id, AccountId = c.AccountId, Name = blocked ? "BLOCKED" : c.Name, Fur = PlayerProfile.FurFrom(c.FurR, c.FurG, c.FurB), IsLocal = me, IsHost = c.Host, IsStaff = c.Rights != PlayerRights.None, Muted = Array.IndexOf(p.muted, c.AccountId) >= 0, Blocked = blocked, Talking = !blocked && (me ? Services.Voice.LocalLevel : Services.Voice.LevelOf(c.AccountId)) > 0.08f });
+                    list.Add(new RosterEntry { Id = c.Id, AccountId = c.AccountId, Name = blocked ? "BLOCKED" : c.Name, Fur = PlayerProfile.FurFrom(c.FurR, c.FurG, c.FurB), IsLocal = me, IsHost = c.Host, IsStaff = c.Rights != PlayerRights.None, Key = c.Key, Label = blocked ? "" : c.Label, Tag = new Color32(c.TagR, c.TagG, c.TagB, 255), MayRemove = RoomHost.May(room.Client.Me, ModerateAction.Remove, c), MaySilence = RoomHost.May(room.Client.Me, ModerateAction.Silence, c), Silenced = c.Silenced, Muted = Array.IndexOf(p.muted, c.AccountId) >= 0, Blocked = blocked, Talking = !blocked && (me ? Services.Voice.LocalLevel : Services.Voice.LevelOf(c.AccountId)) > 0.08f });
                 }
                 return list;
             }
@@ -34,5 +34,6 @@ namespace Larpilla.Networking
         void Done() { PlayerProfile.Touch(); builtAt = -1f; Changed?.Invoke(); }
         public void Report(string id, ReportReason reason) { SetMuted(id, true); Services.Account.Report(id, reason); }
         public void Remove(ulong id) { if (room.IsOpen && id >= 1 && id <= RoomHost.Seats) room.Client.Remove((int)id - 1); }
+        public void Silence(ulong id) { if (room.IsOpen && id >= 1 && id <= RoomHost.Seats) room.Client.Silence((int)id - 1); }
     }
 }

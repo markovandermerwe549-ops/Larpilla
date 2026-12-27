@@ -4,8 +4,8 @@ using Larpilla.Moderation;
 
 namespace Larpilla.Computer
 {
-    /// <summary>The two things you can type. Colours have sliders of their own.</summary>
-    public enum TerminalField : byte { Name, Code }
+    /// <summary>The two things you can type, and the owner's secret for whoever wants the owner's name. Colours have sliders of their own.</summary>
+    public enum TerminalField : byte { Name, Code, Owner }
 
     public enum TerminalKey : byte { Character, Delete, Enter, Name, Code }
 
@@ -14,6 +14,8 @@ namespace Larpilla.Computer
     {
         string PlayerName { get; }
         NameProblem TrySetName(string name);
+        /// <summary>Checks an owner code, and calls back when it knows.</summary>
+        void Claim(string code, Action<bool> done);
 
         bool Online { get; }
         bool InRoom { get; }
@@ -34,7 +36,7 @@ namespace Larpilla.Computer
     public sealed class Terminal
     {
         readonly ITerminalHost host;
-        readonly StringBuilder typed = new StringBuilder(16);
+        readonly StringBuilder typed = new StringBuilder(20); const int OwnerCode = 16; string wanted = ""; bool checking;
 
         public TerminalField Field { get; private set; }
         public string Typed => typed.ToString();
@@ -58,23 +60,31 @@ namespace Larpilla.Computer
             }
         }
 
+        /// <summary>Somebody wants the owner's name. Fine, if they are.</summary>
+        public void AskOwner(string name) { Select(TerminalField.Owner); wanted = name; Message = "IS IT YOU? TYPE THE OWNER CODE"; Version++; }
+
         void Select(TerminalField f) { if (Field != f) typed.Clear(); Field = f; }
 
         void Type(char c)
         {
             bool plain = c >= '0' && c <= '9' || c >= 'A' && c <= 'Z';
             if (Field == TerminalField.Name) { if ((plain || c == '_' || c == '-') && typed.Length < NameFilter.MaxLength) typed.Append(c); }
-            else if (plain && typed.Length < Larpilla.RoomCode.MaxLength) typed.Append(c);
+            else if (plain && typed.Length < (Field == TerminalField.Owner ? OwnerCode : Larpilla.RoomCode.MaxLength)) typed.Append(c);
         }
 
         void Enter()
         {
             string text = typed.ToString();
+            if (Field == TerminalField.Owner)
+            {
+                if (checking) return; if (text.Length < OwnerCode) { Message = $"THE OWNER CODE HAS {OwnerCode} LETTERS AND NUMBERS"; return; } checking = true; typed.Clear(); Message = "CHECKING...";
+                host.Claim(text, ok => { checking = false; Version++; if (!ok) { Message = "THAT IS NOT THE OWNER CODE"; return; } Field = TerminalField.Name; Message = host.TrySetName(wanted) == NameProblem.None ? "WELCOME BACK, BOSS!" : "YOU ARE THE OWNER. NOW TYPE YOUR NAME"; }); return;
+            }
             if (Field == TerminalField.Name)
             {
                 if (text.Length == 0) { Message = "TYPE YOUR NAME FIRST"; return; }
                 string name = NameFilter.Clean(text); var problem = host.TrySetName(name);
-                if (problem == NameProblem.None) { Message = "HELLO, " + name + "!"; typed.Clear(); } else Message = NameFilter.Explain(problem);
+                if (problem == NameProblem.None) { Message = "HELLO, " + name + "!"; typed.Clear(); } else if (problem == NameProblem.Reserved) AskOwner(name); else Message = NameFilter.Explain(problem);
                 return;
             }
             if (!host.Online) { Message = "NO CONNECTION RIGHT NOW"; return; }
@@ -90,10 +100,11 @@ namespace Larpilla.Computer
 
         // ---- what the screen says ----------------------------------------------------------------------------------
 
-        public string NameLine => Field == TerminalField.Name && typed.Length > 0 ? Typed : host.PlayerName;
+        /// <summary>The name, or stars while a secret is being typed.</summary>
+        public string NameLine => Field == TerminalField.Owner ? new string('*', typed.Length) : Field == TerminalField.Name && typed.Length > 0 ? Typed : host.PlayerName;
         /// <summary>The code being typed, or the room you are in.</summary>
         public string CodeLine => Field == TerminalField.Code && typed.Length > 0 ? Typed : !host.InRoom ? "" : host.RoomIsPrivate ? host.RoomCode : "PUBLIC";
         public string StatusLine => host.InRoom ? $"{host.PlayerCount} OF {host.MaxPlayers} MONKEYS HERE" : host.ConnectionStatus;
-        public string HelpLine => Message.Length > 0 ? Message : Field == TerminalField.Name ? "TYPE A NAME, THEN PRESS ENTER" : "FRIENDS TYPE THE SAME CODE. NO CODE = PUBLIC";
+        public string HelpLine => Message.Length > 0 ? Message : Field == TerminalField.Owner ? "TYPE THE OWNER CODE, OR PRESS NAME" : Field == TerminalField.Name ? "TYPE A NAME, THEN PRESS ENTER" : "FRIENDS TYPE THE SAME CODE. NO CODE = PUBLIC";
     }
 }

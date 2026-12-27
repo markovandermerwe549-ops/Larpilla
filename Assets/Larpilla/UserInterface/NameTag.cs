@@ -9,12 +9,13 @@ namespace Larpilla.UI
     public sealed class NameTag : MonoBehaviour
     {
         public ApeAvatar avatar;
-        LarpText label;
+        LarpText label, role;
         bool wanted = true;
 
-        public void Show(string name, Color color) { Make(); label.Text = name; label.Color = color; }
+        /// <summary>The name, and above it the role the owner gave them, in its own colour.</summary>
+        public void Show(string name, Color color, string title = "", Color tint = default) { Make(); label.Text = name; label.Color = color; role.Text = title; role.Color = tint; }
         public bool Visible { set => wanted = value; }
-        void Make() { if (label == null) label = LarpText.Create(transform, "", Vector3.zero, 0.062f, Palette.Bone, Align.Centre, Face.Title); }
+        void Make() { if (label != null) return; label = LarpText.Create(transform, "", Vector3.zero, 0.062f, Palette.Bone, Align.Centre, Face.Title); role = LarpText.Create(label.transform, "", new Vector3(0f, 0.062f, 0f), 0.046f, Palette.Bone, Align.Centre, Face.Title); }
 
         void OnEnable() => RenderPipelineManager.beginCameraRendering += Turn;
         void OnDisable() => RenderPipelineManager.beginCameraRendering -= Turn;

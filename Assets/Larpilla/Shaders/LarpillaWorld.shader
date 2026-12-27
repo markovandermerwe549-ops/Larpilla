@@ -12,6 +12,7 @@ Shader "Larpilla/World"
         _Detail ("Normal Detail", Range(0, 1.5)) = 1
         _Sheen ("Wet Sheen", Range(0, 2)) = 1
         _RowFlip ("Array Rows Start At The Bottom", Float) = 0
+        _Joins ("Meshes Say Where Ground Materials Meet", Float) = 0
     }
     SubShader
     {
@@ -23,7 +24,7 @@ Shader "Larpilla/World"
         TEXTURE2D(_LightA); SAMPLER(sampler_LightA);
         TEXTURE2D(_LightB); SAMPLER(sampler_LightB);
         CBUFFER_START(UnityPerMaterial)
-            float _LightRange, _Pulse, _Detail, _Sheen, _RowFlip;
+            float _LightRange, _Pulse, _Detail, _Sheen, _RowFlip, _Joins;
         CBUFFER_END
         ENDHLSL
 
@@ -67,7 +68,7 @@ Shader "Larpilla/World"
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.tangentWS = half4(TransformObjectToWorldDir(v.tangentOS.xyz), v.tangentOS.w * GetOddNegativeScale());
                 o.uv = float4(v.uv, v.light);
-                o.layers = float2(Slice(v.layer.x), Slice(v.blend.x)); o.second = float3(v.second, v.blend.y);
+                o.layers = float2(Slice(v.layer.x), Slice(v.blend.x)); o.second = float3(v.second, v.blend.y * _Joins); // a channel the mesh does not have reads as one it does, not as zero
                 o.tint = half4(LarpDecode(v.color.rgb, 2), v.layer.y * lerp(1, _Pulse, v.color.a));
                 return o;
             }

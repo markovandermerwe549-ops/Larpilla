@@ -17,11 +17,16 @@ them. If you think a younger child has played online, ask us to delete what ther
 Your monkey's name, color, costumes and settings, and the players you muted or blocked. Photos and videos you take in the
 game are saved in your own gallery. We cannot see any of this.
 
+The game also makes a secret key for itself, once, from random numbers. It proves that you are the same player as last time.
+The key never leaves your device. It says nothing about you or your device, and it is gone when you remove the game.
+
 ## What leaves your device when you play online
 
 | What | What for | How long |
 |---|---|---|
 | An anonymous player ID, made by Unity for this game | To tell players apart | Until it is deleted |
+| A random player number that belongs to that key | So that a role or a ban counts in every room | While you are in the room |
+| Only if the owner gives you a role or bans you: your player number, the name of your monkey, the role, or how long the ban lasts | So that every room knows. The game passes this note from player to player | On the devices it has reached, until a newer note about you replaces it |
 | The name, color and costumes of your monkey | Shown to the people in your room | While you are in the room |
 | How your head and hands move | So others can see you move | Passed on and forgotten |
 | Your voice, while the microphone is on | So people in your room can hear you | Passed on and forgotten, never recorded |
@@ -50,6 +55,8 @@ Everybody can ask for this, wherever you live, and it is free.
   [issue on GitHub](https://github.com/markovandermerwe549-ops/Larpilla/issues). Say what your monkey is called and when you
   last played, but not your real name. We delete your anonymous ID and everything stored with it within 30 days. We can only
   refuse if the law makes us keep something, and then we tell you why.
+- **A role or a ban:** the owner can take it back at any time. An empty note then replaces the old one wherever the game
+  meets it. We cannot reach into other players' devices to delete it there by hand.
 
 You can ask us in the same way what we have about you, or ask any other question about this page.
 

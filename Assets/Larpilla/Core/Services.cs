@@ -13,6 +13,8 @@ namespace Larpilla
         public string Name;
         public Color Fur;
         public bool IsLocal, IsHost, IsStaff, Muted, Blocked, Talking;
+        /// <summary>Fingerprint of their key, the role the owner gave them, and what this player may do to them because of their own.</summary>
+        public string Key, Label; public Color Tag; public bool MayRemove, MaySilence, Silenced;
         public int Ping;
     }
 
@@ -39,6 +41,8 @@ namespace Larpilla
         void Report(string accountId, ReportReason reason);
         /// <summary>Host and staff only; the server checks.</summary>
         void Remove(ulong id);
+        /// <summary>For moderators: nobody hears them any more, or they are heard again.</summary>
+        void Silence(ulong id);
     }
 
     /// <summary>What the developer panel can see and do on the network.</summary>
@@ -98,7 +102,7 @@ namespace Larpilla
         {
             public IReadOnlyList<RosterEntry> Players => Array.Empty<RosterEntry>();
             public event Action Changed { add { } remove { } }
-            public void SetMuted(string a, bool m) { } public void SetBlocked(string a, bool b) { } public void Report(string a, ReportReason r) { } public void Remove(ulong id) { }
+            public void SetMuted(string a, bool m) { } public void SetBlocked(string a, bool b) { } public void Report(string a, ReportReason r) { } public void Remove(ulong id) { } public void Silence(ulong id) { }
         }
         sealed class OfflineVoice : IVoiceService { public float LocalLevel => 0f; public bool Available => false; public string Status => "VOICE OFFLINE"; public string Details => ""; public float LevelOf(string a) => 0f; }
         sealed class OfflineSocial : ISocialService { public string FriendCode => "------"; public IReadOnlyList<(string name, bool online, string room)> Friends => Array.Empty<(string, bool, string)>(); public void Add(string c) { } public void Join(int i) { } }

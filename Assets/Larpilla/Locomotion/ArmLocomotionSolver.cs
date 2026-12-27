@@ -6,12 +6,14 @@ namespace Larpilla.Locomotion
     public struct LocomotionInput
     {
         public Vector3 Head, LeftHand, RightHand;
+        /// <summary>The right hand is only for show: at a desk it goes to what was clicked. It passes through things and pushes nothing.</summary>
+        public bool RightFree;
 
         public static LocomotionInput Lerp(in LocomotionInput a, in LocomotionInput b, float t) => new LocomotionInput
         {
             Head = Vector3.Lerp(a.Head, b.Head, t),
             LeftHand = Vector3.Lerp(a.LeftHand, b.LeftHand, t),
-            RightHand = Vector3.Lerp(a.RightHand, b.RightHand, t)
+            RightHand = Vector3.Lerp(a.RightHand, b.RightHand, t), RightFree = b.RightFree
         };
     }
 
@@ -142,7 +144,7 @@ namespace Larpilla.Locomotion
                 {
                     Head = Vector3.Lerp(from.Head, input.Head, k),
                     LeftHand = Vector3.Lerp(from.LeftHand, input.LeftHand, k * left),
-                    RightHand = Vector3.Lerp(from.RightHand, input.RightHand, k * right)
+                    RightHand = Vector3.Lerp(from.RightHand, input.RightHand, k * right), RightFree = input.RightFree
                 }, dt / n);
             }
             leftSpeed = (input.LeftHand - from.LeftHand).magnitude / dt;
@@ -178,7 +180,7 @@ namespace Larpilla.Locomotion
             if (!HandsLocked)
             {
                 holdL = Grip(ref Left, HandTarget(input.LeftHand, head, drift), dt, out pushL);
-                holdR = Grip(ref Right, HandTarget(input.RightHand, head, drift), dt, out pushR);
+                if (!input.RightFree) holdR = Grip(ref Right, HandTarget(input.RightHand, head, drift), dt, out pushR);
             }
             Vector3 push = holdL && holdR ? (pushL + pushR) * 0.5f : pushL + pushR;
 
@@ -188,7 +190,7 @@ namespace Larpilla.Locomotion
             // The body may have been stopped short, so settle the hands against where it ended up.
             Vector3 finalHead = headWorld;
             Settle(ref Left, HandTarget(input.LeftHand, finalHead), finalHead, holdL);
-            Settle(ref Right, HandTarget(input.RightHand, finalHead), finalHead, holdR);
+            if (input.RightFree) { Right.Position = Right.Target = HandTarget(input.RightHand, finalHead); Right.Touching = false; Right.SlideSpeed = 0f; } else Settle(ref Right, HandTarget(input.RightHand, finalHead), finalHead, holdR);
 
             Remember(Origin - start, dt);
             if (holdL || holdR) Velocity = LaunchVelocity(holdL, holdR);

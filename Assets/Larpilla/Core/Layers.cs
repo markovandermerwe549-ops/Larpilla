@@ -13,6 +13,8 @@ namespace Larpilla
         public const int Stage = 11;
         /// <summary>Menus, messages and anything else meant only for the wearer. Mirrors and the camera never show it.</summary>
         public const int Private = 12;
+        /// <summary>Cardboard to shoot at. Bullets meet it, hands do not.</summary>
+        public const int Target = 13;
         /// <summary>What a mirror or the camera leaves out.</summary>
         public const int Unseen = 1 << Stage | 1 << Private;
         /// <summary>What hands and bodies stop against.</summary>

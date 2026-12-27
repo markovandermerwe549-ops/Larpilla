@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Larpilla.Arena;
 using Larpilla.Audio;
 using Larpilla.Cosmetics;
+using Larpilla.GameModes;
 using Larpilla.Player;
 using UnityEngine;
 
@@ -14,8 +16,6 @@ namespace Larpilla.UI
     public sealed class WristMenu : MonoBehaviour
     {
         public LocalPlayer player;
-        [Tooltip("Where GO HOME puts you.")] public Vector3 home = new Vector3(0f, 1f, 0f);
-        public float homeYaw;
 
         Transform board; LarpText title, info; readonly List<(UiKit.Button b, Func<string> text)> live = new List<(UiKit.Button, Func<string>)>();
         bool open, opening; Vector3 ahead = Vector3.forward; float shown, next;
@@ -29,21 +29,22 @@ namespace Larpilla.UI
         void Build()
         {
             board = new GameObject("Board").transform; board.SetParent(transform, false); board.gameObject.layer = gameObject.layer;
-            UiKit.AddSlab(board, new Vector3(0, -0.0085f, -0.012f), new Vector3(0.34f, 0.502f, 0.02f), Palette.Ink, 0.55f);
+            UiKit.AddSlab(board, new Vector3(0, 0.0188f, -0.012f), new Vector3(0.34f, 0.4475f, 0.02f), Palette.Ink, 0.55f);
             title = LarpText.Create(board, "LARPILLA", new Vector3(0f, 0.214f, 0.002f), 0.030f, Palette.Teal, Align.Centre, Face.Title); LarpText.Create(board, "VERY EARLY BETA " + Application.version, new Vector3(0f, 0.190f, 0.002f), 0.0135f, Palette.Hazard); info = LarpText.Create(board, "", new Vector3(0f, 0.168f, 0.002f), 0.0155f, Palette.Bone, Align.Centre, Face.Body, 0.32f);
             int i = 0;
-            void Add(Func<string> text, Color c, Action act, bool wide = false) { var at = new Vector3(wide ? 0f : i % 2 == 0 ? -0.082f : 0.082f, 0.128f - i / 2 * 0.058f, 0f); i += wide ? 2 : 1; live.Add((UiKit.AddButton(board, text(), at, new Vector2(wide ? 0.319f : 0.155f, 0.050f), c, () => { act(); next = 0f; }, 0.0165f), text)); }
+            void Add(Func<string> text, Color c, Action act, bool wide = false) { var at = new Vector3(wide ? 0f : i % 2 == 0 ? -0.082f : 0.082f, 0.132f - i / 2 * 0.0505f, 0f); i += wide ? 2 : 1; live.Add((UiKit.AddButton(board, text(), at, new Vector2(wide ? 0.319f : 0.155f, 0.044f), c, () => { act(); next = 0f; }, 0.0165f), text)); }
             Add(() => Services.Session.InRoom ? "LEAVE ROOM" : Services.Session.IsBusy ? "JOINING..." : "JOIN PUBLIC", Palette.Teal, () => { if (Services.Session.InRoom) Services.Session.Leave(); else if (!Services.Session.IsBusy) Services.Session.JoinPublic(); });
-            Add(() => "GO HOME", Palette.Teal, () => { player.Teleport(home, homeYaw); Toggle(); });
+            Add(() => GridView.Local.InGrid ? "LEAVE GRID" : "GO HOME", Palette.Teal, () => { GridPresenter.Travel(false); Toggle(); });
+            Add(() => GridPresenter.OnTheWay && GridPresenter.Loading < 1f ? $"LOADING {GridPresenter.Loading * 100f:0}%" : "GRID (BETA)", Palette.Hazard, () => { if (!GridPresenter.Wanted) GridPresenter.Travel(true); Toggle(); }, true);
             Add(() => "CAMERA", Palette.Hazard, () => { if (Capture.CameraPad.Instance != null) Capture.CameraPad.Instance.Summon(); Toggle(); });
             Add(() => S.hearOthers ? "MUTE EVERYONE" : "HEAR EVERYONE", Palette.Steel, () => { S.hearOthers = !S.hearOthers; PlayerProfile.Touch(); });
-            Add(() => Closet.HasLegs ? "LEGS ON" : "LEGS OFF", Palette.Hazard, () => Closet.Toggle(CosmeticCatalog.Legs), true);
+            Add(() => Closet.HasLegs ? "LEGS ON" : "LEGS OFF", Palette.Steel, () => Closet.Toggle(CosmeticCatalog.Legs));
             Add(() => "MIC " + (S.micMode == MicMode.Off ? "OFF" : Services.Session.InRoom && Services.Voice.Status != "VOICE ON" ? "BLOCKED" : S.micMode == MicMode.Open ? "OPEN" : "HOLD A"), Palette.Steel, () => { S.micMode = (MicMode)(((int)S.micMode + 1) % 3); PlayerProfile.Touch(); });
             Add(() => "TURN " + (S.turnMode == TurnMode.Snap ? S.TurnDegrees + " SNAP" : S.turnMode == TurnMode.Smooth ? "SMOOTH" : "OFF"), Palette.Steel, () => { S.turnMode = (TurnMode)(((int)S.turnMode + 1) % 3); PlayerProfile.Touch(); });
             Add(() => "COMFORT " + S.vignette, Palette.Steel, () => { S.vignette = (S.vignette + 3) % 12 > 9 ? 0 : (S.vignette + 3) % 12; PlayerProfile.Touch(); });
             Add(() => S.personalSpace == 0 ? "SPACE OFF" : "SPACE " + S.personalSpace * 10 + " CM", Palette.Steel, () => { S.personalSpace = (S.personalSpace + 2) % 12 > 10 ? 0 : (S.personalSpace + 2) % 12; PlayerProfile.Touch(); });
             Add(() => "SOUND " + S.effectsVolume, Palette.Steel, () => { S.effectsVolume = (S.effectsVolume + 1) % 10; PlayerProfile.Touch(); }); Add(() => "MUSIC " + S.musicVolume, Palette.Steel, () => { S.musicVolume = (S.musicVolume + 1) % 10; PlayerProfile.Touch(); });
-            Add(() => "CLOSE", Palette.Steel, Toggle); Add(() => "QUIT GAME", Palette.Alarm, Application.Quit);
+            Add(() => "QUIT GAME", Palette.Alarm, Application.Quit);
             board.localScale = Vector3.zero;
         }
 

@@ -95,6 +95,77 @@ def _(p):
         l = root(p, nm + 'Lower', (s * .30, .03, 1.00)); l.tube([(0, 0, 0), (s * .01, -.03, -.36), (0, -.05, -.66)], [.032, .028, .022], 'paper', 9, tint=paper, **q); [l.tube([(x * .4, -.05, -.65), (x, -.07, -.80), (x * 1.2, -.10 - abs(x), -.95)], [.014, .011, .002], 'paper', 6, tint=ink if i % 2 else paper, **q) for i, x in enumerate((-.055, -.02, .02, .055))]
 @prop('ring')
 def _(p): k = root(p); ring(k, [(np.sin(a), 0, np.cos(a)) for a in np.linspace(0, 2 * np.pi, 49)], .050, 'plain', 10, tint='#ffffff', emit=3.); f = root(p, 'frame'); ring(f, [(np.sin(a) * 1.085, .0, np.cos(a) * 1.085) for a in np.linspace(0, 2 * np.pi, 41)], .036, 'steel', 7, tint='#4a525c')
+def hard(k, outline, half, r, mat, holes=(), x0=0., cuts=(), seg=2, crease=34, **q):
+    """A hard-edged solid: a drawing seen from the side as (y, z), given thickness and rounded edges, then boxes (centre, size, tilt) cut out of it."""
+    import bpy, bmesh; from .bl import reset; area = lambda z: sum(z[i][0] * z[(i + 1) % len(z)][1] - z[(i + 1) % len(z)][0] * z[i][1] for i in range(len(z)))
+    cu = bpy.data.curves.new('hard', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = max(half - r, 1e-5); cu.bevel_depth = r; cu.bevel_resolution = seg; cu.offset = -r
+    for i, z in enumerate((outline, *holes)):
+        z = list(z) if (area(z) < 0) == (i == 0) else list(z)[::-1]; sp = cu.splines.new('POLY'); sp.points.add(len(z) - 1); sp.use_cyclic_u = True
+        for a, b in zip(sp.points, z): a.co = (b[0], b[1], 0, 1)
+    o = bpy.data.objects.new('hard', cu); bpy.context.scene.collection.objects.link(o); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-6); bmesh.ops.recalc_face_normals(b, faces=b.faces); [setattr(v, 'co', (x0 + v.co.z, v.co.x, v.co.y)) for v in list(b.verts)]; b.to_mesh(me); b.free()
+    if cuts:
+        c = bmesh.new()
+        for at, size, tilt in cuts: g = bmesh.ops.create_cube(c, size=1.)['verts']; R = rot(rx=tilt); [setattr(v, 'co', tuple(np.array(at) + R @ (np.array(v.co) * size))) for v in g]
+        cm = bpy.data.meshes.new('cut'); c.to_mesh(cm); c.free(); o = bpy.data.objects.new('a', me); d = bpy.data.objects.new('b', cm); [bpy.context.scene.collection.objects.link(x) for x in (o, d)]; m = o.modifiers.new('b', 'BOOLEAN'); m.object = d; m.operation = 'DIFFERENCE'; m.solver = 'EXACT'
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); [bpy.data.objects.remove(x) for x in (o, d)]
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.triangulate(b, faces=b.faces); bmesh.ops.dissolve_degenerate(b, edges=b.edges, dist=1e-6); bmesh.ops.triangulate(b, faces=b.faces); b.verts.index_update(); V = np.array([v.co for v in b.verts]); F = np.array([[v.index for v in f.verts] for f in b.faces]); b.free()
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); u = unit(fn); at = [[] for _ in V]; [at[v].append(i) for i, f in enumerate(F) for v in f]; lim = np.cos(np.radians(crease)); Nn = np.array([[sum((fn[j] for j in at[v] if u[j] @ u[i] > lim), np.zeros(3)) for v in f] for i, f in enumerate(F)]); n = len(F) * 3
+    return k.raw(V[F].reshape(-1, 3), np.arange(n).reshape(-1, 3), mat, N=unit(Nn.reshape(-1, 3)), smooth=True, collide=False, **q)
+
+def dot(k, c, n, r, mat, sides=14, **q):
+    """A flat round face, for things too small to be worth a rim."""
+    n = unit(n); u = unit(np.cross(n, [0, 0, 1] if abs(n[2]) < .9 else [1, 0, 0])); w = np.cross(n, u); return k.poly([np.array(c) + (u * np.cos(a) + w * np.sin(a)) * r for a in np.linspace(0, 2 * np.pi, sides + 1)[:-1]], mat, collide=False, **q)
+
+@prop('pistol')
+def _(p):
+    """The blocky service pistol everybody knows from its outline, a quarter larger than life so it reads in a big paw.
+    Muzzle to the front, origin where the palm closes. The slide, trigger and magazine are separate so they can move."""
+    S = 1.25; O = (24., -52.); f = lambda a, z: (-(a - O[0]) * S / 1000, (z - O[1]) * S / 1000); P = lambda x, a, z: (x * S / 1000, *f(a, z)); m = S / 1000; q = dict(collide=False); POLY, METAL, DARK = '#24272c', '#30353c', '#0c0e10'
+    body = root(p)
+    frame = [f(*v) for v in ((186, -1), (186, -13), (183, -16), (124, -16), (121, -19), (120, -38), (117, -43), (112, -44.5), (74, -43), (66, -39), (60, -34), (52, -30), (12, -24), (3, -16), (1, -1))]
+    guard = [f(*v) for v in ((113, -20), (113.5, -36), (111, -38.5), (76, -37.5), (69, -33), (66, -26), (66, -18), (70, -16.5), (109, -16.5))]
+    hard(body, frame, 11.6 * m, 2.6 * m, 'plain', [guard], cuts=[(P(0, 160, -16.4), (30 * m, 5 * m, 4 * m), 0), (P(0, 146, -16.4), (30 * m, 5 * m, 4 * m), 0)], tint=POLY)
+    grip = [f(*v) for v in ((64, -12), (62.5, -31), (58, -38), (54.5, -48), (53.5, -56), (48.5, -62), (47, -72), (41.5, -78), (39, -89), (33, -106), (-23, -106), (-26, -99), (-24.5, -86), (-16.5, -67), (-8.5, -50), (-2.5, -37), (-1, -28), (-4, -19), (-10, -11), (-9, -6.5), (-3, -4), (50, -3.5))]
+    hard(body, grip, 14.6 * m, 7.0 * m, 'plain', seg=3, crease=50, tint=POLY)
+    for sg in (-1, 1):
+        for v in range(8):
+            for h in range(6): a = 40.5 - 6.6 * h - 2.7 * v + (3.3 if v % 2 else 0); z = -42 - 7.2 * v; body.box(P(sg * 14.5, a, z), (1.3 * m, 4.6 * m, 4.6 * m), 'rubber', tint='#15171a', R=rot(rx=19), bevel=.55 * m, skip='x' if sg > 0 else 'X', **q)
+        body.box(P(sg * 12.0, 47, -6.6), (2.0 * m, 26 * m, 3.4 * m), 'steel', tint='#2b3036', bevel=.7 * m, **q) if sg < 0 else None; body.box(P(sg * 12.0, 101, -6.0), (1.6 * m, 9 * m, 4 * m), 'steel', tint='#2b3036', bevel=.6 * m, **q)
+        dot(body, P(sg * 11.8, 86, -9.5), (sg, 0, 0), 2.1 * m, 'steel', 10, tint='#59616b')
+    disc(body, P(-14.6, 59, -33), (-1, 0, 0), 4.0 * m, 3.0 * m, 'plain', 14, tint='#15171a'); dot(body, P(-16.1, 59, -33), (-1, 0, 0), 4.0 * m, 'plain', 14, tint='#1a1d21')                                   # magazine catch
+    # A paper crown where a maker's mark would be.
+    c = P(-14.95, 24, -27); r = 7.0 * m
+    for t in (((-1, -.55), (1, -.55), (.5, .05)), ((-1, -.55), (.5, .05), (-.5, .05)), ((-.5, .05), (.5, .05), (0, .85)), ((-1, -.55), (-.5, .05), (-1.15, .6)), ((1, -.55), (1.15, .6), (.5, .05))): z = [(c[0], c[1] - a * r, c[2] + b * r) for a, b in t]; body.poly(z if np.cross(np.subtract(z[1], z[0]), np.subtract(z[2], z[0]))[0] < 0 else z[::-1], 'paper', tint=HAZ, **q)
+    s = root(p, 'slide'); block = [f(*v) for v in ((186, 0), (187, 3), (187, 19), (184, 24), (3, 24), (0, 21), (0, 0))]
+    port = [(P(6, 104, 17.5), (20 * m, 36 * m, 17 * m), 0)]; ribs = [(P(sg * 13.6, 10 + 5.2 * i, 11.5), (2.4 * m, 2.2 * m, 19 * m), 0) for i in range(8) for sg in (-1, 1)]
+    hard(s, block, 12.75 * m, 1.9 * m, 'plain', cuts=port + ribs, tint=METAL, crease=30)
+    s.box(P(1.5, 104, 14.5), (17.5 * m, 35 * m, 13 * m), 'steel', tint='#7d858f', bevel=1.2 * m, **q); s.box(P(9.4, 104, 7.8), (2.0 * m, 34 * m, 3.4 * m), 'steel', tint=DARK, **q); s.box(P(11.6, 83, 16), (2.2 * m, 6 * m, 5 * m), 'steel', tint='#59616b', bevel=.6 * m, **q)
+    s.box(P(0, 5.5, 26.2), (22 * m, 8 * m, 5.4 * m), 'plain', tint=DARK, bevel=1.0 * m, **q); s.box(P(0, 177, 26.0), (4.2 * m, 7 * m, 5.6 * m), 'plain', tint=DARK, bevel=.8 * m, **q); dot(s, P(0, 173.4, 26.4), (0, 1, 0), 1.9 * m, 'plain', 12, tint='#35f0d8', emit=3.); [dot(s, P(x, 1.4, 26.4), (0, 1, 0), 1.8 * m, 'plain', 12, tint='#ffb52e', emit=3.) for x in (-6.6, 6.6)]
+    s.box(P(0, -.3, 11.5), (19 * m, 1.6 * m, 18 * m), 'plain', tint='#06080a', bevel=.8 * m, **q)                              # the back plate, where the count glows
+    b = root(p, 'barrel'); b.tube([P(0, 150, 12.5), P(0, 188.6, 12.5)], [7.0 * m, 7.0 * m], 'steel', 20, tint='#a9b2bc', caps=False, **q); dot(b, P(0, 188.6, 12.5), (0, -1, 0), 7.0 * m, 'steel', 20, tint='#a9b2bc'); dot(b, P(0, 188.8, 12.5), (0, -1, 0), 4.6 * m, 'plain', 18, tint='#010202'); dot(b, P(0, 187.4, 3.6), (0, -1, 0), 3.0 * m, 'steel', 12, tint='#7d858f')
+    t = root(p, 'trigger', P(0, 88, -14)); hard(t, [(a - P(0, 88, -14)[1], z - P(0, 88, -14)[2]) for a, z in (f(*v) for v in ((92, -13), (84, -13), (83, -20), (84.5, -28), (89, -35.5), (92, -35), (89.5, -28), (89, -21)))], 3.6 * m, 1.2 * m, 'plain', crease=50, tint='#2b2f35')
+    g = root(p, 'mag'); hard(g, [f(*v) for v in ((41.5, -106.4), (40, -113), (37, -114.5), (-19, -114.5), (-21, -112), (-20, -106.4))], 14.2 * m, 2.2 * m, 'plain', tint='#1a1c20'); g.box(P(0, 17, -68), (17 * m, 34 * m, 72 * m), 'steel', R=rot(rx=19), tint='#565e68', bevel=1.5 * m, **q); g.tube([P(0, 44, -30.5), P(0, 27, -32.5)], [2.2 * m, 4.4 * m], 'gold', 10, tint='#c98a3a', **q)
+    p.anchors = [('muzzle', P(0, 189, 12.5), (0, -1, 0), (0, 0, 1)), ('port', P(11, 104, 20), (-.35, .25, .9), (0, -1, 0)), ('count', P(0, -1.6, 11.8), (0, 1, 0), (0, 0, 1)), ('sight', P(0, 5, 27.2), (0, -1, 0), (0, 0, 1))]
+@prop('shell')
+def _(p): k = root(p); m = .00125; k.tube([(0, 9.5 * m, 0), (0, 8.2 * m, 0), (0, 7.6 * m, 0), (0, -9.5 * m, 0)], [4.9 * m, 4.9 * m, 4.6 * m, 4.6 * m], 'gold', 12, tint='#d9a040', collide=False); dot(k, (0, 9.0 * m, 0), (0, 1, 0), 4.2 * m, 'plain', 12, tint='#1a1208'); dot(k, (0, -9.5 * m, 0), (0, -1, 0), 4.6 * m, 'gold', 12, tint='#c98f35')
+@prop('gridcube')
+def _(p):
+    """Turns over the middle of the Grid: a cube of light in a cube of light."""
+    k = root(p); C = [np.array([x, y, z]) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for r, t, c in ((.55, .026, '#ffc23a'), (.26, .018, '#17e0cf')): [k.box((a + b) / 2 * r, np.where(a == b, t, 2 * r + t), 'plain', tint=c, emit=3., collide=False) for i, a in enumerate(C) for b in C[i + 1:] if (a != b).sum() == 1]
+    [k.tube([v * .26, v * .55], .007, 'plain', 5, tint='#ff7a1f', emit=2.4, collide=False, caps=False) for v in C]
+@prop('target')
+def _(p):
+    """A cardboard ape to shoot at. It hinges at its feet: the origin is the floor, it looks to the front."""
+    k = root(p); q = dict(collide=False); k.box((0, .02, .03), (.42, .26, .06), 'plain', tint='#1b1f25', bevel=.015, **q); [k.box((x, .045, .075), (.03, .05, .05), 'steel', tint='#59616b', bevel=.006, **q) for x in (-.13, .13)]
+    b = root(p, 'board', (0, .045, .08)); t = .022
+    def shape(pts, tint, y, mat='cardboard', th=.022, **e): z = np.array(pts, float); b.poly([(x, y, h) for x, h in (z if sum(z[i][0] * z[(i + 1) % len(z)][1] - z[(i + 1) % len(z)][0] * z[i][1] for i in range(len(z))) > 0 else z[::-1])], mat, thick=th, tint=tint, **{**q, **e})
+    oval = lambda cx, cz, rx, rz, n=26: [(cx + rx * np.cos(a), cz + rz * np.sin(a)) for a in np.linspace(0, 2 * np.pi, n + 1)[:-1]]; F = '#dcb887'
+    shape([(-.17, 0), (.17, 0), (.225, .10), (.235, .24), (.19, .38), (.10, .46), (-.10, .46), (-.19, .38), (-.235, .24), (-.225, .10)], F, 0.); shape(oval(0, .60, .185, .175), F, -.003); [shape(oval(s * .195, .62, .062, .070, 14), F, .003) for s in (-1, 1)]
+    for r, c in ((.150, '#f4ead2'), (.112, '#ff4a3a'), (.074, '#f4ead2'), (.036, '#ff4a3a')): shape(oval(0, .235, r, r, 24), c, -.0236 - (.150 - r) * .01, 'paper', 0.)
+    shape(oval(0, .575, .125, .105), '#f4ead2', -.0236, 'paper', 0.); [shape(oval(s * .055, .635, .046, .054, 16), '#f4ead2', -.0238, 'paper', 0.) for s in (-1, 1)]; [shape(oval(s * .055, .625, .028, .034, 14), '#1d1712', -.0246, 'paper', 0.) for s in (-1, 1)]; [shape(oval(s * .020, .565, .008, .010, 8), '#1d1712', -.0246, 'paper', 0.) for s in (-1, 1)]; shape([(-.05, .520), (.05, .520), (.045, .508), (-.045, .508)], '#1d1712', -.0246, 'paper', 0.)
+    b.box((0, .020, .30), (.05, .018, .56), 'planks', tint='#a5723f', bevel=.004, **q); p.anchors = [('centre', (0, .02, .38), (0, -1, 0), (0, 0, 1))]
 @prop('launchpad')
 def _(p):
     k = root(p); lathe(k, [(.95, 0), (.95, .05), (.90, .075), (0, .075)], 'steel', 28, two=False, tint='#3a4250'); b = root(p, 'bed'); lathe(b, [(.80, .070), (.80, .095), (.77, .105), (0, .105)], 'rubber', 28, two=False, tint='#20262e')

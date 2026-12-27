@@ -56,7 +56,7 @@ namespace Larpilla.Cosmetics
         {
             UnlockRule.CrowsNest => "CLIMB TO THE TOP OF THE WALL",
             UnlockRule.GoldenBanana => "IT SITS UNDER THE BIG PIPE",
-            UnlockRule.InfectionSurvivor => "WIN A ROUND OF INFECTION",
+            UnlockRule.GridWinner => "WIN A GAME IN THE GRID",
             UnlockRule.Staff => "MADE FOR THE PEOPLE WHO MAKE THIS",
             _ => ""
         };

@@ -123,7 +123,7 @@ namespace Larpilla.Capture
         public void Snap()
         {
             var paper = Paper(1920, 1080); Shoot(paper); var was_ = RenderTexture.active; RenderTexture.active = paper; var t = new Texture2D(1920, 1080, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); RenderTexture.active = was_; byte[] jpg = t.EncodeToJPG(92); Destroy(t); paper.Release(); Destroy(paper);
-            flash = 1f; Sfx.Play("checkpoint", transform.position, 0.5f, 1.5f, 8f); try { Saved = Gallery.SavePhoto(jpg, Gallery.Name("photo")); Tell("PHOTO SAVED"); } catch (Exception e) { Debug.LogWarning("The photo could not be saved: " + e.Message); Tell("COULD NOT SAVE THE PHOTO"); }
+            flash = 1f; Sfx.Play("notify", transform.position, 0.5f, 1.5f, 8f); try { Saved = Gallery.SavePhoto(jpg, Gallery.Name("photo")); Tell("PHOTO SAVED"); } catch (Exception e) { Debug.LogWarning("The photo could not be saved: " + e.Message); Tell("COULD NOT SAVE THE PHOTO"); }
         }
 
         public void ToggleFilm()

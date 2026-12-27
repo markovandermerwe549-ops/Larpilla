@@ -8,7 +8,7 @@ namespace Larpilla.UI
 {
     /// <summary>
     /// Something a finger can push in. Local +Z faces the player. Pressing needs a real approach from the front, so
-    /// keys never fire from behind or because a hand happened to spawn inside them.
+    /// keys never fire from behind, or because a new page of them appeared under a finger that was still pressing the last.
     /// </summary>
     public sealed class PressButton : MonoBehaviour
     {
@@ -24,7 +24,7 @@ namespace Larpilla.UI
         public float Depth => depth;
 
         static readonly List<PressButton> All = new List<PressButton>();
-        readonly bool[] armed = new bool[2], inside = new bool[2];
+        readonly bool[] armed = new bool[2], inside = new bool[2], early = new bool[2];
         Vector3 capRest;
         float depth, readyAt;
         static int frame = -1;
@@ -32,7 +32,7 @@ namespace Larpilla.UI
         void Awake() { if (cap != null) capRest = cap.localPosition; }
         /// <summary>For buttons assembled in code, whose cap is placed after this component wakes.</summary>
         public void SetRest(Vector3 local) { capRest = local; if (cap != null) cap.localPosition = local; }
-        void OnEnable() { All.Add(this); armed[0] = armed[1] = inside[0] = inside[1] = false; }
+        void OnEnable() { All.Add(this); armed[0] = armed[1] = inside[0] = inside[1] = false; early[0] = early[1] = true; }
         void OnDisable() { All.Remove(this); IsDown = false; }
 
         /// <summary>For the developer panel's mouse and for tests.</summary>
@@ -66,12 +66,13 @@ namespace Larpilla.UI
         void Check(LocalPlayer p, Vector3 l, Vector3 r)
         {
             Vector3 at = transform.position;
-            if ((l - at).sqrMagnitude > 0.16f && (r - at).sqrMagnitude > 0.16f && depth <= 0f) { armed[0] = armed[1] = false; return; }
+            if ((l - at).sqrMagnitude > 0.16f && (r - at).sqrMagnitude > 0.16f && depth <= 0f) { armed[0] = armed[1] = early[0] = early[1] = false; return; }
             float deepest = 0f;
             for (int h = 0; h < 2; h++)
             {
                 Vector3 q = transform.InverseTransformPoint(h == 0 ? l : r);
                 bool over = Mathf.Abs(q.x) < size.x * 0.5f + 0.004f && Mathf.Abs(q.y) < size.y * 0.5f + 0.004f;
+                if (early[h]) { early[h] = over && q.z < size.z + 0.004f && q.z > -0.06f; if (early[h]) { armed[h] = inside[h] = false; continue; } } // it was here before the button was
                 if (over && q.z > 0f && q.z < 0.12f) armed[h] = true;
                 else if (!over || q.z < -0.06f) armed[h] = false;
                 float push = over && armed[h] ? Mathf.Clamp(size.z - q.z, 0f, size.z) : 0f;

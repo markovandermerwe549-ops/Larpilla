@@ -78,5 +78,13 @@ namespace Larpilla.Tests
         }
 
         [Test] public void InterestKeepsEveryoneUpdated() { for (float d = 1; d < 200; d += 7) { float r = InterestPolicy.RateFor(Vector3.zero, new Vector3(d, 0, 0)); int n = 0; for (int t = 0; t < 240; t++) if (InterestPolicy.IsDue(t, 3, r)) n++; Assert.AreEqual(r * 10f, n, 12f); } }
+
+        [Test] public void ShotsAreJudgedKindlyButNotBlindly()
+        {
+            var target = new RigSnapshot { Head = new Vector3(0, 1, 10), HeadRotation = Quaternion.identity }; Vector3 from = new Vector3(0, .8f, 0); bool Hit(Vector3 aim, bool head, float late = .05f) => ShotCheck.CouldHit(from, (aim - from).normalized, target, head, 70f, late);
+            Assert.IsTrue(Hit(target.Head, true)); Assert.IsTrue(Hit(target.Head + Vector3.down * .4f, false)); Assert.IsTrue(Hit(target.Head + Vector3.right * .35f, false), "a hand's breadth is forgiven"); Assert.IsFalse(Hit(target.Head + Vector3.right * .9f, false)); Assert.IsFalse(Hit(target.Head + Vector3.down * .7f, true), "the belly is not the head"); Assert.IsFalse(ShotCheck.CouldHit(from, Vector3.back, target, false, 70f, 0f)); Assert.IsFalse(ShotCheck.CouldHit(from, (target.Head - from).normalized, target, true, 5f, 0f), "out of range");
+            target.Velocity = new Vector3(6, 0, 0); Assert.IsTrue(Hit(target.Head + Vector3.left * 1.2f, false, .1f), "where a runner was a moment ago"); Assert.IsFalse(Hit(target.Head + Vector3.left * 4f, false, 5f), "but not where they were long ago");
+            var me = new RigSnapshot { Head = Vector3.up, Left = new Vector3(-.3f, .7f, .2f), Right = new Vector3(.3f, .7f, .2f) }; Assert.IsTrue(ShotCheck.Held(me, new Vector3(.3f, .8f, .5f), .05f)); Assert.IsFalse(ShotCheck.Held(me, new Vector3(3f, .8f, .5f), .05f));
+        }
     }
 }

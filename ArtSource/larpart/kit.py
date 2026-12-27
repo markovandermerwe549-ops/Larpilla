@@ -10,7 +10,7 @@ from . import textures as TX
 # texture layer -> (metres per tile, surface type)
 MATS = dict(plaster=(3.2, 'Plaster'), concrete_ceiling=(4.0, 'Concrete'), floor_tile=(2.4, 'Tile'), concrete=(3.0, 'Concrete'), steel=(1.6, 'Metal'), rust=(1.8, 'Metal'), planks=(1.5, 'Wood'), plywood=(2.2, 'Wood'), cardboard=(1.0, 'Cardboard'), hazard=(1.2, 'Metal'),
             fabric=(1.0, 'Fabric'), rubber=(1.0, 'Rubber'), wallpaper=(2.0, 'Plaster'), carpet=(1.6, 'Carpet'), ceiling_tile=(2.4, 'Plaster'), brick=(2.4, 'Stone'), bark=(2.4, 'Bark'), bark_pale=(2.0, 'Bark'), weathered=(1.7, 'Wood'), grass=(2.2, 'Grass'), dirt=(2.4, 'Dirt'), litter=(2.0, 'Leaves'),
-            moss=(1.6, 'Moss'), rock=(3.4, 'Stone'), boulder=(2.6, 'Stone'), snow=(4.0, 'Snow'), ice=(4.0, 'Ice'), cave=(3.2, 'Stone'), crystal=(1.4, 'Crystal'), rope=(.35, 'Rope'), asphalt=(3.0, 'Concrete'), neon_panel=(2.0, 'Tile'), signs=(1.0, 'Cardboard'))
+            moss=(1.6, 'Moss'), rock=(3.4, 'Stone'), boulder=(2.6, 'Stone'), snow=(4.0, 'Snow'), ice=(4.0, 'Ice'), cave=(3.2, 'Stone'), crystal=(1.4, 'Crystal'), rope=(.35, 'Rope'), asphalt=(3.0, 'Concrete'), neon_panel=(2.0, 'Tile'), grid=(2.0, 'Tile'), gridlight=(2.0, 'Tile'), signs=(1.0, 'Cardboard'))
 STAND_IN = dict(steel='concrete', rust='concrete', plaster='concrete', rubber='fabric', neon_panel='fabric', weathered='planks', bark='planks', rope='fabric', snow='plaster', rock='concrete', boulder='concrete', cave='concrete', dirt='concrete', litter='carpet', moss='grass')
 AVG = {}
 def average(layer):

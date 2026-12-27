@@ -25,7 +25,7 @@ namespace Larpilla.EditorTools
 
         static void Identity()
         {
-            var android = NamedBuildTarget.Android; var pc = NamedBuildTarget.Standalone; PlayerSettings.companyName = "LARPILLA"; PlayerSettings.productName = "LARPILLA"; if (PlayerSettings.bundleVersion == "0.1" || PlayerSettings.bundleVersion == "1.0") PlayerSettings.bundleVersion = "0.10.0"; if (PlayerSettings.Android.bundleVersionCode < 1) PlayerSettings.Android.bundleVersionCode = 1;
+            var android = NamedBuildTarget.Android; var pc = NamedBuildTarget.Standalone; PlayerSettings.companyName = "LARPILLA"; PlayerSettings.legacyClampBlendShapeWeights = false; /* talking opens a mouth to 200% */ PlayerSettings.productName = "LARPILLA"; if (PlayerSettings.bundleVersion == "0.1" || PlayerSettings.bundleVersion == "1.0") PlayerSettings.bundleVersion = "0.10.0"; if (PlayerSettings.Android.bundleVersionCode < 1) PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.SetApplicationIdentifier(android, Package); PlayerSettings.SetApplicationIdentifier(pc, Package); PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = true; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP); PlayerSettings.SetIl2CppCompilerConfiguration(android, Il2CppCompilerConfiguration.Release); PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Low); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)32; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan }); PlayerSettings.SetMobileMTRendering(android, true); PlayerSettings.Android.forceInternetPermission = true; PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft; PlayerSettings.gpuSkinning = true; PlayerSettings.bakeCollisionMeshes = true; PlayerSettings.enableFrameTimingStats = true;
@@ -40,7 +40,7 @@ namespace Larpilla.EditorTools
 
         static void LayersAndPhysics()
         {
-            Settings("ProjectSettings/TagManager.asset", s => { var l = s.FindProperty("layers"); foreach (var (i, n) in new[] { (Layers.Loose, "Loose"), (Layers.Body, "Body"), (Layers.Block, "Block"), (Layers.Stage, "Stage"), (Layers.Private, "Private") }) l.GetArrayElementAtIndex(i).stringValue = n; });
+            Settings("ProjectSettings/TagManager.asset", s => { var l = s.FindProperty("layers"); foreach (var (i, n) in new[] { (Layers.Loose, "Loose"), (Layers.Body, "Body"), (Layers.Block, "Block"), (Layers.Stage, "Stage"), (Layers.Private, "Private"), (Layers.Target, "Target") }) l.GetArrayElementAtIndex(i).stringValue = n; });
             UnityEngine.Physics.defaultContactOffset = 0.005f; UnityEngine.Physics.sleepThreshold = 0.01f; UnityEngine.Physics.bounceThreshold = 0.6f; UnityEngine.Physics.reuseCollisionCallbacks = true; Settings("ProjectSettings/TimeManager.asset", s => { var p = s.FindProperty("Fixed Timestep"); if (p != null && p.propertyType == SerializedPropertyType.Float) p.floatValue = 1f / 72f; });
         }
 

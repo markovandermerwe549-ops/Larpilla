@@ -82,7 +82,7 @@ namespace Larpilla.Cosmetics
                 foreach (var r in piece.renderers) if (r != null) r.gameObject.layer = avatar.gameObject.layer;
                 if (piece.hideFromWearer && avatar.isLocal) foreach (var r in piece.renderers) if (r != null) { var m = r.material; m.SetFloat(HideId, 1f); }
             }
-            if (changed) Relight();
+            if (changed) { Relight(); ShowHeld(); }
         }
 
         void Relight()
@@ -91,6 +91,11 @@ namespace Larpilla.Cosmetics
             var list = new List<Renderer>(); foreach (var p in worn) if (p != null && p.Legs == null) foreach (var r in p.renderers) if (r != null) list.Add(r); // legs are lit with the body
             lit.renderers = list.ToArray(); lit.enabled = list.Count > 0;
         }
+
+        bool busy;
+        /// <summary>A pistol is in the way of a foam sword, so held costumes wait until it is put away.</summary>
+        public bool HandsBusy { set { if (busy == value) return; busy = value; ShowHeld(); } }
+        void ShowHeld() { var h = worn[(int)CosmeticSlot.Held]; if (h != null) foreach (var r in h.renderers) if (r != null) r.forceRenderingOff = busy; }
 
         public void SetVisible(bool visible) { foreach (var p in worn) if (p != null) foreach (var r in p.renderers) if (r != null) r.enabled = visible; }
     }

@@ -23,7 +23,7 @@ namespace Larpilla.Networking
         struct Job { public Speaker From; public int Missing; public byte[] Data; public float[] Sound; public int Number; }
 
         readonly NetRoom room; readonly Speaker[] speakers = new Speaker[RoomHost.Seats]; readonly BlockingCollection<Job> work = new BlockingCollection<Job>(128); readonly ConcurrentQueue<(int number, byte[] data)> packed = new ConcurrentQueue<(int, byte[])>(); readonly ConcurrentQueue<(Speaker from, float[] sound)> heard = new ConcurrentQueue<(Speaker, float[])>(); readonly Thread thread;
-        AudioClip mic; int micRate, readAt, number; float[] raw = Array.Empty<float>(); float floor = 0.004f, talkUntil, level, retryAt, toneAt; bool asked;
+        AudioClip mic; int micRate, readAt, number; float[] raw = Array.Empty<float>(); float floor = 0.004f, peak = 0.03f, talkUntil, level, retryAt, toneAt; bool asked;
 
         public bool Available => true; public string Status { get; private set; } = "VOICE OFF"; public float LocalLevel => level;
         public float LevelOf(string accountId) { if (!room.IsOpen) return 0f; for (int i = 0; i < speakers.Length; i++) if (speakers[i] != null && room.Client.Cards[i]?.AccountId == accountId) return speakers[i].Level; return 0f; }
@@ -81,13 +81,19 @@ namespace Larpilla.Networking
                 float sum = 0f; for (int i = 0; i < chunk; i++) sum += raw[i] * raw[i]; float loud = Mathf.Sqrt(sum / chunk);
                 floor = loud < floor ? Mathf.Lerp(floor, loud, 0.2f) : Mathf.Lerp(floor, loud, 0.0012f); // what the room sounds like when nobody speaks
                 if (loud > Mathf.Max(0.007f, floor * 2.6f) + others * 0.10f) talkUntil = Time.unscaledTime + Hang; // friends coming out of the headset's own speakers must not echo back to them
-                bool talk = mode == MicMode.PushToTalk ? player.Frame.Talk : Time.unscaledTime < talkUntil; level = talk ? Mathf.Clamp01(loud * 7f) : 0f; if (!talk) continue;
+                bool talk = mode == MicMode.PushToTalk ? player.Frame.Talk : Time.unscaledTime < talkUntil; peak = Mathf.Max(loud, Mathf.Lerp(peak, 0.02f, 0.008f)); level = talk ? Openness(loud, floor, peak) : 0f; if (!talk) continue;
                 var sound = new float[Packet]; if (chunk == Packet) Array.Copy(raw, sound, Packet); else { float step = chunk / (float)Packet; for (int i = 0; i < Packet; i++) { int a = (int)(i * step), b = Mathf.Max(a + 1, (int)((i + 1) * step)); float s = 0f; for (int k = a; k < b && k < chunk; k++) s += raw[k]; sound[i] = s / (b - a); } }
                 work.TryAdd(new Job { Sound = sound, Number = number = (number + 1) & 0xFFFF });
             }
         }
 
         // ---- hearing -----------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// How far a mouth is open, 0 to 1. Measured against this person's own loudest, so whoever speaks softly or has a weak
+        /// microphone opens wide as well, and falls shut between one syllable and the next.
+        /// </summary>
+        public static float Openness(float loud, float quiet, float loudest) => Mathf.Pow(Mathf.InverseLerp(quiet * 1.5f, Mathf.Max(loudest * 0.75f, quiet * 3f), loud), 0.6f);
 
         /// <summary>A packet from the host: somebody said something.</summary>
         public void Said(int slot, int no, byte[] data)

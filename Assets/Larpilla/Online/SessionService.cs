@@ -4,7 +4,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using Larpilla.GameModes;
 using Larpilla.Networking;
 using Larpilla.Room;
 using Unity.Services.Authentication;
@@ -76,7 +75,7 @@ namespace Larpilla.Online
                 if (!heard) throw new BlockedException();
                 else if (!room.IsOpen) { dead[got.Id] = Time.unscaledTime + 90f; trouble = "NOBODY ANSWERED"; }
             }
-            catch (Exception e) { Debug.LogWarning("Could not join: " + e.Message); if (e.Message.Contains(AlreadyIn)) tidied = false; if (e is FullException) refusal = e.Message; if (e is BlockedException || webSockets && !heard) { trouble = webSockets ? "THIS NETWORK BLOCKS ONLINE PLAY" : "TRYING ANOTHER WAY"; webSockets = !webSockets; } else trouble = Explain(e); }
+            catch (Exception e) { Debug.LogWarning("Could not join: " + e.Message); if (e.Message.Contains(AlreadyIn)) tidied = false; if (e is FullException || e is BannedException) refusal = e.Message; if (e is BlockedException || webSockets && !heard) { trouble = webSockets ? "THIS NETWORK BLOCKS ONLINE PLAY" : "TRYING ANOTHER WAY"; webSockets = !webSockets; } else trouble = Explain(e); }
             finally { done.TrySetResult(true); if (mine == ticket) { busy = false; Changed?.Invoke(); } }
             if (mine != ticket) return; if (refusal != null) await Refused(refusal); else if (trouble != null) await Again(trouble);
         }
@@ -86,13 +85,14 @@ namespace Larpilla.Online
         void Ready(bool isPrivate)
         {
             room.transport.UseWebSockets = webSockets;
-            room.Prepare(new RoomRules { Private = isPrivate, Code = isPrivate ? code : "", RoomId = Guid.NewGuid().ToString("N"), AllowDesktop = isPrivate || Pool == "desk", RequirePass = !isPrivate && key.Modulus != null, ServerKey = key, Mode = ModeView.Mode }, AuthenticationService.Instance.PlayerId);
+            room.Prepare(new RoomRules { Private = isPrivate, Code = isPrivate ? code : "", RoomId = Guid.NewGuid().ToString("N"), AllowDesktop = isPrivate || Pool == "desk", RequirePass = !isPrivate && key.Modulus != null, ServerKey = key }, AuthenticationService.Instance.PlayerId);
         }
 
         static NetworkOptions Wires(bool web) => new NetworkOptions { RelayProtocol = web ? RelayProtocol.WSS : RelayProtocol.DTLS };
         /// <summary>Unity's relay does not hear us. Many schools and hotels only let web traffic out, so the next try dresses up as that.</summary>
         sealed class BlockedException : Exception { public BlockedException() : base("the relay did not answer") { } }
         sealed class FullException : Exception { public FullException() : base("THAT ROOM IS FULL") { } }
+        sealed class BannedException : Exception { public BannedException(string why) : base(why) { } }
         static List<FilterOption> Suitable(bool isPrivate, string print)
         {
             var f = new List<FilterOption> { new FilterOption(FilterField.StringIndex2, Build, FilterOperation.Equal), isPrivate ? new FilterOption(FilterField.StringIndex5, print, FilterOperation.Equal) : new FilterOption(FilterField.StringIndex1, Pool, FilterOperation.Equal) };
@@ -105,6 +105,7 @@ namespace Larpilla.Online
         {
             var rooms = (await Look(isPrivate, print)).Where(s => !Silent(s.Id)).ToList();
             foreach (var s in rooms.Where(s => s.AvailableSlots > 0).Take(2)) { try { return await Enter(s.Id, Recent(print, out string old) && old == s.Id); } catch (SessionException e) when (e.Error != SessionError.RateLimitExceeded) { Debug.Log("That room did not work out: " + e.Message); if (!heard) throw new BlockedException(); dead[s.Id] = Time.unscaledTime + 90f; last[print] = (s.Id, Time.unscaledTime); await Quiet(); Ready(isPrivate); } }
+            if (Passport.Banned(out string why)) throw new BannedException(why); // they may knock, in case they were forgiven, but not open rooms
             if (isPrivate && rooms.Any(s => s.AvailableSlots == 0)) throw new FullException(); // not a second room under the same code
             string region = Region > 0 && Region < regionIds.Count ? regionIds[Region] : null, pool = isPrivate ? "private" : Pool; SessionProperty Open(string value, PropertyIndex index) => new SessionProperty(value, VisibilityPropertyOptions.Public, index);
             var options = new SessionOptions { Name = isPrivate ? "private" : "public", MaxPlayers = RoomHost.Seats, IsPrivate = false, SessionProperties = new Dictionary<string, SessionProperty> { ["pool"] = Open(pool, PropertyIndex.String1), ["build"] = Open(Build, PropertyIndex.String2), ["room"] = Open(print, PropertyIndex.String5) } }.WithNetworkOptions(Wires(webSockets));

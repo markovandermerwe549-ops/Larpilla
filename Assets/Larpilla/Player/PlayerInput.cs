@@ -12,10 +12,13 @@ namespace Larpilla.Player
     {
         public LocomotionInput Pose;
         public Quaternion HeadRotation, LeftRotation, RightRotation;
+        /// <summary>Where each controller points, the way a pistol in that hand would.</summary>
+        public Quaternion LeftAim, RightAim;
+        public float LeftTrigger, RightTrigger;
         public FingerPose LeftFingers, RightFingers;
         /// <summary>Degrees to turn this frame.</summary>
         public float Turn;
-        public bool Menu, Recenter, Developer, Talk;
+        public bool Menu, Recenter, Developer, Talk, Reload;
         /// <summary>Trigger or grip closed enough to hold something.</summary>
         public bool LeftGrab, RightGrab;
     }
@@ -32,7 +35,7 @@ namespace Larpilla.Player
     public sealed class XrPlayerInput : IPlayerInput
     {
         readonly InputActionMap map = new InputActionMap("LarpillaXR");
-        readonly InputAction headPos, headRot, leftPos, leftRot, rightPos, rightRot, leftTrigger, rightTrigger, leftGrip, rightGrip, leftThumb, rightThumb, leftStick, rightStick, menu, talk, recenter;
+        readonly InputAction headPos, headRot, leftPos, leftRot, rightPos, rightRot, leftTrigger, rightTrigger, leftGrip, rightGrip, leftThumb, rightThumb, leftStick, rightStick, leftAim, rightAim, menu, talk, recenter, reload;
         bool snapReady = true, menuHeld, recenterHeld;
         float leftUntil, rightUntil;
         PlayerFrame last; Quaternion leftHeld = Quaternion.identity, rightHeld = Quaternion.identity;
@@ -48,11 +51,12 @@ namespace Larpilla.Player
             headPos = Value("HeadPosition", "Vector3", "<XRHMD>/centerEyePosition"); headRot = Value("HeadRotation", "Quaternion", "<XRHMD>/centerEyeRotation");
             leftPos = Value("LeftPosition", "Vector3", L + "devicePosition"); leftRot = Value("LeftRotation", "Quaternion", L + "deviceRotation");
             rightPos = Value("RightPosition", "Vector3", R + "devicePosition"); rightRot = Value("RightRotation", "Quaternion", R + "deviceRotation");
+            leftAim = Value("LeftAim", "Quaternion", L + "pointerRotation"); rightAim = Value("RightAim", "Quaternion", R + "pointerRotation");
             leftTrigger = Value("LeftTrigger", "Axis", L + "{Trigger}"); rightTrigger = Value("RightTrigger", "Axis", R + "{Trigger}");
             leftGrip = Value("LeftGrip", "Axis", L + "{Grip}"); rightGrip = Value("RightGrip", "Axis", R + "{Grip}");
             leftThumb = Button("LeftThumb", L + "primaryTouched", L + "secondaryTouched", L + "thumbstickTouched"); rightThumb = Button("RightThumb", R + "primaryTouched", R + "secondaryTouched", R + "thumbstickTouched");
             leftStick = Value("LeftStick", "Vector2", L + "{Primary2DAxis}"); rightStick = Value("RightStick", "Vector2", R + "{Primary2DAxis}");
-            menu = Button("Menu", L + "{MenuButton}", L + "{SecondaryButton}"); talk = Button("Talk", R + "{PrimaryButton}", L + "{PrimaryButton}"); recenter = Button("Recenter", R + "{Primary2DAxisClick}");
+            menu = Button("Menu", L + "{MenuButton}", L + "{SecondaryButton}"); talk = Button("Talk", R + "{PrimaryButton}", L + "{PrimaryButton}"); recenter = Button("Recenter", R + "{Primary2DAxisClick}"); reload = Button("Reload", R + "{SecondaryButton}");
             map.Enable();
         }
 
@@ -63,11 +67,13 @@ namespace Larpilla.Player
             Vector3 head = headPos.ReadValue<Vector3>();
             f.HeadRotation = Valid(headRot.ReadValue<Quaternion>(), last.HeadRotation);
             leftHeld = Valid(leftRot.ReadValue<Quaternion>(), leftHeld); rightHeld = Valid(rightRot.ReadValue<Quaternion>(), rightHeld); f.LeftRotation = HandFrame.FromGrip(leftHeld, true); f.RightRotation = HandFrame.FromGrip(rightHeld, false);
+            f.LeftAim = Valid(leftAim.ReadValue<Quaternion>(), HandFrame.AimFromGrip(leftHeld)); f.RightAim = Valid(rightAim.ReadValue<Quaternion>(), HandFrame.AimFromGrip(rightHeld));
             // A sleeping controller reports the origin. Keep it where it was instead of flinging the hand.
             Vector3 l = leftPos.ReadValue<Vector3>(), r = rightPos.ReadValue<Vector3>();
             f.Pose = new LocomotionInput { Head = head, LeftHand = l == Vector3.zero ? head + new Vector3(-0.22f, -0.4f, 0.25f) : l, RightHand = r == Vector3.zero ? head + new Vector3(0.22f, -0.4f, 0.25f) : r };
             f.LeftFingers = new FingerPose { Index = leftTrigger.ReadValue<float>(), Grip = leftGrip.ReadValue<float>(), Thumb = leftThumb.IsPressed() ? 1f : 0f };
             f.RightFingers = new FingerPose { Index = rightTrigger.ReadValue<float>(), Grip = rightGrip.ReadValue<float>(), Thumb = rightThumb.IsPressed() ? 1f : 0f };
+            f.LeftTrigger = f.LeftFingers.Index; f.RightTrigger = f.RightFingers.Index; f.Reload = reload.WasPressedThisFrame();
             f.LeftGrab = f.LeftFingers.Grip > 0.6f; f.RightGrab = f.RightFingers.Grip > 0.6f;
 
             float x = (s.leftHanded ? leftStick : rightStick).ReadValue<Vector2>().x;
@@ -126,7 +132,7 @@ namespace Larpilla.Player
             leftRoll = Mathf.MoveTowards(leftRoll, k.qKey.isPressed ? 80f : 0f, dt * 420f); rightRoll = Mathf.MoveTowards(rightRoll, k.eKey.isPressed ? -80f : 0f, dt * 420f);
 
             float Axis(bool minus, bool plus) => (plus ? 1f : 0f) - (minus ? 1f : 0f);
-            Vector3 dir = body.Yaw * aim;
+            Vector3 dir = body.Yaw * aim; bool armed = Arena.Shooter.Armed && !CursorFree, walking = k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed || k.spaceKey.isPressed, raised = armed && !walking, gunLeft = Arena.Shooter.ArmedLeft; // a pistol is held out in front unless the arms are needed for running
             bool hit = world.Sweep(body.HeadPosition, 0.02f, dir, 6f, out SweepHit aimHit);
             // What is under the dot can be clicked. Panels are not solid, so a hand on its own would reach straight through them.
             float room = hit ? Mathf.Min(aimHit.Distance + 0.08f, 1.15f) : 1.15f, far = 0f; int value = 0; PressButton button = CursorFree ? null : PressButton.Under(body.HeadPosition, dir, room, out far); PressSlider slider = CursorFree || button != null ? null : PressSlider.Under(body.HeadPosition, dir, room, out _, out value);
@@ -138,8 +144,8 @@ namespace Larpilla.Player
             {
                 Move = new Vector2(Axis(k.aKey.isPressed, k.dKey.isPressed), Axis(k.sKey.isPressed, k.wKey.isPressed)),
                 Jump = k.spaceKey.isPressed, Sprint = k.leftShiftKey.isPressed, Crouch = k.leftCtrlKey.isPressed,
-                LeftReach = !CursorFree && !busy && mouse.leftButton.isPressed, RightReach = !CursorFree && mouse.rightButton.isPressed, Poke = poke, PokeAt = button != null ? aim * (far + 0.010f) - finger * LocalPlayer.FingerTip : (Vector3?)null,
-                Look = aim, AimDistance = hit ? aimHit.Distance : 6f
+                LeftReach = !CursorFree && (raised && gunLeft || !armed && !busy && mouse.leftButton.isPressed), RightReach = !CursorFree && (raised && !gunLeft || mouse.rightButton.isPressed), Poke = poke, PokeAt = button != null ? aim * (far + 0.010f) - finger * LocalPlayer.FingerTip : (Vector3?)null,
+                Look = aim, AimDistance = raised ? 0.62f : hit ? aimHit.Distance : 6f
             };
             f.Pose = arms.Tick(intent, body, dt);
             Quaternion Hand(Vector3 local, float roll, bool reaching)
@@ -152,7 +158,8 @@ namespace Larpilla.Player
             float relax = intent.Move.sqrMagnitude > 0f ? 0.35f : 0.1f;
             f.LeftFingers = new FingerPose { Index = intent.LeftReach ? 0f : relax, Grip = intent.LeftReach ? 0.7f : relax, Thumb = relax }; f.RightFingers = new FingerPose { Index = intent.RightReach ? 0f : relax, Grip = intent.RightReach ? 0.7f : relax, Thumb = relax };
             f.LeftGrab = intent.LeftReach && k.gKey.isPressed; f.RightGrab = intent.RightReach && k.gKey.isPressed;
-            f.Menu = k.tabKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame; f.Recenter = k.rKey.wasPressedThisFrame; f.Developer = k.f1Key.wasPressedThisFrame; f.Talk = k.vKey.isPressed;
+            f.LeftAim = f.RightAim = f.HeadRotation; f.LeftTrigger = f.RightTrigger = armed && !busy && mouse.leftButton.isPressed ? 1f : 0f; f.Reload = k.rKey.wasPressedThisFrame; // a click on a button is not a shot
+            f.Menu = k.tabKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame; f.Recenter = !armed && k.rKey.wasPressedThisFrame; f.Developer = k.f1Key.wasPressedThisFrame; f.Talk = k.vKey.isPressed;
             return f;
         }
 

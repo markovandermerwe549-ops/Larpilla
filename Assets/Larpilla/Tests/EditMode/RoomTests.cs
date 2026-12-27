@@ -17,15 +17,16 @@ namespace Larpilla.Tests
     public class RoomTests
     {
         /// <summary>Delivers messages late, loses some unreliable ones, keeps reliable ones in order.</summary>
-        sealed class Net : IRoomLink
+        internal sealed class Net : IRoomLink
         {
             public sealed class Peer { public ulong Id; public RoomClient Client; public string Kicked; public float LastReliableDown, LastReliableUp; public Vector3 Head = new Vector3(0, 1, 0), Velocity; public float Clock; public bool Teleport, Silent; public Vector3? HandAt; }
             public readonly List<Peer> Peers = new List<Peer>(); readonly List<(float at, int order, Action deliver)> wires = new List<(float, int, Action)>(); readonly System.Random rng = new System.Random(5);
             public float Now, Lag = 0.05f, Jitter = 0.02f, Loss = 0.05f; int order; public RoomHost Host; long unix = 1_800_000_000; public long Unix => unix; public string Refusal => refusal ?? (Peers.Count > 0 ? Peers[Peers.Count - 1].Kicked : null); string refusal;
 
             public Net(RoomRules rules = null, WorldFacts world = null, int seed = 1) { rules ??= new RoomRules { RoomId = "r1", Private = true, Code = "TEST" }; rules.UnixNow = () => unix; Host = new RoomHost(this, rules, world ?? World(), new NameFilter(Array.Empty<byte>()), seed); }
-            public static WorldFacts World() => new WorldFacts { maps = new[] { new WorldFacts.Map { name = "Hall", min = new Vector3(-60, -5, -60), max = new Vector3(60, 30, 60), lava = 0.5f, checkpoints = new[] { new Vector3(0, 1, 0), new Vector3(8, 1, 0), new Vector3(16, 1, 0) }, fuses = new[] { new Vector3(-10, 1, 0), new Vector3(-20, 1, 0), new Vector3(-20, 1, 10) }, exits = new[] { new Vector3(-30, 1, 0) }, patrol = new[] { new Vector3(-18, 0, 8), new Vector3(-12, 0, -8) }, props = new[] { new WorldFacts.PropSpot { id = 7, kind = "ball", at = new Vector3(1, 1, 1) } }, nav = Open(-40, -20, 60, 40) } } };
-            public static NavGrid Open(float x, float z, int w, int h) => new NavGrid { origin = new Vector3(x, 0, z), cell = 1f, width = w, height = h, open = new string('1', w * h) };
+            public static WorldFacts World() => new WorldFacts { maps = new[] {
+                new WorldFacts.Map { name = "Den", min = new Vector3(-60, -5, -60), max = new Vector3(60, 30, 60), spawns = new[] { new Vector3(0, 1, 0), new Vector3(3, 1, 0) }, props = new[] { new WorldFacts.PropSpot { id = 7, kind = "BALL", at = new Vector3(1, 1, 1) } } },
+                new WorldFacts.Map { name = "Grid", min = new Vector3(-14, -1, -214), max = new Vector3(14, 15, -186), spawns = Enumerable.Range(0, 16).Select(i => new Vector3(-9 + 6 * (i % 4), 1, -209 + 6 * (i / 4))).ToArray() } } };
 
             void Wire(Peer p, bool down, bool reliable, Action a)
             {
@@ -39,11 +40,11 @@ namespace Larpilla.Tests
             public void SendUp(Peer p, byte[] b, bool reliable) => Wire(p, false, reliable, () => { if (p.Kicked == null) Host.Receive(p.Id, b, Now); });
 
             public JoinTicket Ticket(string account, string name) => new JoinTicket { AccountId = account, Name = name, FurR = 3, FurG = 4, FurB = 5, Outfit = new ushort[Wardrobe.Slots] };
-            public Peer Join(string name, Action<JoinTicket> edit = null, Func<string, byte[]> sign = null)
+            public Peer Join(string name, Action<JoinTicket> edit = null, Func<string, byte[]> sign = null, Func<string, (byte[] proof, byte[] crown)> prove = null)
             {
                 var t = Ticket("acc-" + name, name); edit?.Invoke(t);
                 var card = Host.Approve(t.Pack(), Peers.Count == 0, out refusal); if (card == null) return null;
-                var p = new Peer { Id = (ulong)(100 + Peers.Count) }; p.Client = new RoomClient((m, rel) => SendUp(p, m.ToArray(), rel)); p.Client.Challenged += c => p.Client.Answer(sign != null ? sign(c) : Array.Empty<byte>()); Peers.Add(p); Host.Greet(p.Id, card, Now); return p;
+                var p = new Peer { Id = (ulong)(100 + Peers.Count) }; p.Client = new RoomClient((m, rel) => SendUp(p, m.ToArray(), rel)); p.Client.Placed += (to, yaw) => { p.Head = to; p.Velocity = Vector3.zero; p.HandAt = null; p.Teleport = true; }; p.Client.Challenged += c => { var q = prove != null ? prove(c) : (Array.Empty<byte>(), Array.Empty<byte>()); p.Client.Answer(sign != null ? sign(c) : Array.Empty<byte>(), q.Item1, q.Item2); }; Peers.Add(p); Host.Greet(p.Id, card, Now); return p;
             }
             public void Run(float seconds, Action<float> each = null)
             {
@@ -59,7 +60,7 @@ namespace Larpilla.Tests
             public static RigSnapshot Pose(Peer p) => new RigSnapshot { Time = p.Clock + 1f, Head = p.Head, Velocity = p.Velocity, HeadRotation = Quaternion.identity, LeftRotation = Quaternion.identity, RightRotation = Quaternion.identity, Left = p.HandAt ?? p.Head + new Vector3(-.3f, -.4f, .2f), Right = p.HandAt ?? p.Head + new Vector3(.3f, -.4f, .2f), Teleported = p.Teleport };
         }
 
-        static Net Crowd(int n, GameModeId mode = GameModeId.Casual, bool isPrivate = true) { var net = new Net(new RoomRules { RoomId = "r1", Private = isPrivate, Code = "TEST", Mode = mode }); for (int i = 0; i < n; i++) { var p = net.Join("APE" + i); p.Head = new Vector3(i * 2f, 1, 0); } return net; }
+        static Net Crowd(int n, bool isPrivate = true) { var net = new Net(new RoomRules { RoomId = "r1", Private = isPrivate, Code = "TEST" }); for (int i = 0; i < n; i++) { var p = net.Join("APE" + i); p.Head = new Vector3(i * 2f, 1, 0); } return net; }
 
         [Test] public void SixteenPlayersSeeEachOtherMove()
         {
@@ -79,15 +80,6 @@ namespace Larpilla.Tests
 
         [Test] public void ReconnectingReplacesTheOldGhost() { var net = Crowd(3); net.Run(.3f); var again = net.Join("APE1"); net.Run(.3f); Assert.IsNotNull(again); Assert.IsNotNull(net.Peers[1].Kicked); Assert.AreEqual(3, net.Host.Count); }
 
-        [Test] public void TagsNeedARealTouch()
-        {
-            var net = Crowd(3, GameModeId.Tag); net.Run(7f); Assert.AreEqual(RoundPhase.Playing, net.Host.Mode.State.Phase); ulong it = net.Host.Mode.State.Any(PlayerRole.Tagger); var tagger = net.Peers[(int)it - 1]; var victim = net.Peers.First(p => p != tagger); ulong vid = net.Host.Find(victim.Id).Card.Id;
-            victim.Head = tagger.Head + new Vector3(0, 0, 0); victim.Head = new Vector3(tagger.Head.x + 5f, 1, 0); victim.Teleport = true; net.Host.Find(victim.Id).Check.ExpectTeleport(); net.Run(.5f);
-            tagger.Client.ReportTouch(vid); net.Run(.4f); Assert.AreEqual(PlayerRole.Tagger, net.Host.Mode.State.RoleOf(it), "five metres is not a tag");
-            victim.Velocity = new Vector3(-4f, 0, 0); net.Run(1.1f); victim.Velocity = Vector3.zero; net.Run(3f); tagger.HandAt = victim.Head + Vector3.down * .3f; if ((tagger.HandAt.Value - tagger.Head).magnitude > 1.2f) tagger.HandAt = tagger.Head + (tagger.HandAt.Value - tagger.Head).normalized * 1.2f; net.Run(.4f); tagger.Client.ReportTouch(vid); net.Run(.4f);
-            Assert.AreEqual(PlayerRole.Tagger, net.Host.Mode.State.RoleOf(vid)); Assert.AreEqual(PlayerRole.Tagger, net.Peers[0].Client.Players.First(e => e.Id == vid).Role, "everyone sees the new tagger");
-        }
-
         [Test] public void SpeedHackersAreRemovedAndCannotReturn()
         {
             var net = Crowd(3); net.Run(1f); var cheat = net.Peers[2]; cheat.Velocity = new Vector3(0, 0, 40f); net.Run(1.2f); cheat.Velocity = new Vector3(0, 0, -40f); net.Run(1.2f); cheat.Velocity = new Vector3(40f, 0, 0); net.Run(1.5f);
@@ -105,7 +97,7 @@ namespace Larpilla.Tests
         [Test] public void FloodsAndGarbageGetNowhere()
         {
             var net = Crowd(3); net.Run(.5f); var flood = net.Peers[1]; var junk = net.Peers[2]; var rng = new System.Random(3);
-            net.Run(3f, _ => { if (flood.Kicked == null) for (int i = 0; i < 5; i++) flood.Client.Vote(GameModeId.Tag); if (junk.Kicked == null) { var b = new byte[rng.Next(1, 90)]; rng.NextBytes(b); net.SendUp(junk, b, true); } });
+            net.Run(3f, _ => { if (flood.Kicked == null) for (int i = 0; i < 5; i++) flood.Client.Go(true); if (junk.Kicked == null) { var b = new byte[rng.Next(1, 90)]; rng.NextBytes(b); net.SendUp(junk, b, true); } });
             Assert.IsNotNull(flood.Kicked); Assert.IsNotNull(junk.Kicked); Assert.AreEqual(1, net.Host.Count); Assert.IsNull(net.Peers[0].Kicked);
         }
 
@@ -155,37 +147,73 @@ namespace Larpilla.Tests
             var honest = Try(net, "HONEST", c => Sign(Pass("HONEST", net, c)), t => t.Outfit[0] = 2); Assert.IsNull(honest.Kicked); var seen = net.Peers[0].Client.Cards.First(c => c != null && c.Name == "HONEST"); Assert.AreEqual(2, seen.Outfit[0], "a signed trophy is accepted"); Assert.AreEqual(PlayerRights.None, seen.Rights);
         }
 
-        [Test] public void SilentGuestsAreNotLetIn() { var net = Guarded(); var card = net.Host.Approve(net.Ticket("acc-MUTE", "MUTE").Pack(), false, out _); var p = new Net.Peer { Id = 500 }; p.Client = new RoomClient((m, rel) => net.SendUp(p, m.ToArray(), rel)); net.Peers.Add(p); net.Host.Greet(p.Id, card, net.Now); net.Run(1f); Assert.AreEqual(1, net.Host.Count); p.Client.Vote(GameModeId.Tag); net.Run(16f); Assert.AreEqual("SIGN IN TO PLAY ONLINE", p.Kicked); }
+        [Test] public void SilentGuestsAreNotLetIn() { var net = Guarded(); var card = net.Host.Approve(net.Ticket("acc-MUTE", "MUTE").Pack(), false, out _); var p = new Net.Peer { Id = 500 }; p.Client = new RoomClient((m, rel) => net.SendUp(p, m.ToArray(), rel)); net.Peers.Add(p); net.Host.Greet(p.Id, card, net.Now); net.Run(1f); Assert.AreEqual(1, net.Host.Count); p.Client.Go(true); net.Run(16f); Assert.AreEqual("SIGN IN TO PLAY ONLINE", p.Kicked); }
 
         [Test] public void ModeratorPowersAreCheckedByTheHost()
         {
             var net = Guarded(); var mod = Try(net, "MOD", c => Sign(Pass("MOD", net, c, PlayerRights.Moderator))); var plain = Try(net, "PLAIN", c => Sign(Pass("PLAIN", net, c))); var rude = Try(net, "RUDE", c => Sign(Pass("RUDE", net, c))); var staff = Try(net, "DEV", c => Sign(Pass("DEV", net, c, PlayerRights.Staff)));
             plain.Client.Remove(3); net.Run(.3f); Assert.IsNull(rude.Kicked); Assert.IsTrue(net.Host.Log.Any(l => l.Contains("tried to use moderator powers")));
             mod.Client.Remove(4); net.Run(.3f); Assert.IsNull(staff.Kicked, "moderators cannot remove staff"); mod.Client.Remove(3); net.Run(.3f); Assert.AreEqual("REMOVED BY A MODERATOR", rude.Kicked);
-            Vector3? pulled = null; plain.Client.Pulled += v => pulled = v; mod.Client.Pull(2, Vector3.up); net.Run(.3f); Assert.IsNull(pulled, "pulling is for staff"); staff.Client.Pull(2, new Vector3(1, 2, 3)); net.Run(.3f); Assert.AreEqual(new Vector3(1, 2, 3), pulled);
+            Vector3? pulled = null; plain.Client.Placed += (v, yaw) => pulled = v; mod.Client.Pull(2, Vector3.up); net.Run(.3f); Assert.IsNull(pulled, "pulling is for staff"); staff.Client.Pull(2, new Vector3(1, 2, 3)); net.Run(.3f); Assert.AreEqual(new Vector3(1, 2, 3), pulled);
         }
 
-        [Test] public void PublicRoomsVoteAndPrivateHostsDecide()
+        // ---- the Grid ----------------------------------------------------------------------------------------------
+
+        static Net Arena(int n) { var net = Crowd(n); net.Run(.5f); foreach (var p in net.Peers) p.Client.Go(true); net.Run(GridRules.SafeSeconds + .8f); foreach (var p in net.Peers) Assert.IsTrue(p.Client.Mine.InGrid); return net; }
+        static ulong Id(Net net, Net.Peer p) => net.Host.Find(p.Id).Card.Id;
+        static GridEntry Entry(Net net, Net.Peer p) { net.Host.Grid.TryGet(Id(net, p), out var e); return e; }
+        /// <summary>What an honest player sends: from the pistol in the right hand, at what they see.</summary>
+        static Shot At(Net net, Net.Peer by, Net.Peer whom, bool head = false) { Vector3 from = by.Head + new Vector3(.3f, -.3f, .4f); return new Shot { From = from, Direction = (whom.Head + Vector3.down * (head ? 0f : .3f) - from).normalized, Victim = Id(net, whom), Head = head }; }
+
+        [Test] public void TheButtonTakesYouThereAndBack()
         {
-            var net = Crowd(5, isPrivate: false); net.Run(6f); net.Peers[0].Client.Vote(GameModeId.Infection); net.Run(.3f); Assert.AreEqual(GameModeId.Casual, net.Host.Mode.Id); Assert.AreEqual((GameModeId.Infection, 1, 3), net.Peers[4].Client.Ballot);
-            net.Peers[1].Client.Vote(GameModeId.Infection); net.Peers[2].Client.Vote(GameModeId.Infection); net.Run(.4f); Assert.AreEqual(GameModeId.Infection, net.Host.Mode.Id); Assert.AreEqual(GameModeId.Infection, net.Peers[4].Client.Mode);
-            var mine = Crowd(3); mine.Run(.3f); mine.Peers[1].Client.Vote(GameModeId.Hunt); mine.Run(.3f); Assert.AreEqual(GameModeId.Casual, mine.Host.Mode.Id); mine.Peers[0].Client.Vote(GameModeId.Hunt); mine.Run(.3f); Assert.AreEqual(GameModeId.Hunt, mine.Host.Mode.Id);
+            var net = Crowd(3); net.Run(.5f); var p = net.Peers[1]; Vector3 before = p.Head; p.Client.Go(true); net.Run(.5f); Assert.AreEqual(0, Vector3.Distance(p.Head, before) < 50f ? 1 : 0); Assert.IsTrue(net.Host.Grid[1].InGrid); Assert.IsTrue(net.Peers[0].Client.Grid.First(e => e.Id == 2).InGrid, "everybody knows who is in there"); Assert.IsFalse(net.Peers[0].Client.Mine.InGrid);
+            net.Run(2f); p.Client.Go(false); net.Run(.5f); Assert.Less(p.Head.magnitude, 5f); Assert.IsFalse(p.Client.Mine.InGrid); Assert.AreEqual(0f, net.Host.Find(p.Id).Check.Strikes, .01f, "the host moved them, so it is no teleport hack");
         }
 
-        [Test] public void InfectionRunsToAWinnerOverABadConnection()
+        [Test] public void AHitIsAHitForEverybody()
         {
-            var net = Crowd(6, GameModeId.Infection); net.Lag = .12f; net.Jitter = .06f; net.Loss = .15f; int ended = 0; var dice = new System.Random(9); net.Peers[3].Client.Raised += e => { if (e.Kind == ModeEventKind.RoundEnded) ended++; };
-            net.Run(60f, _ =>
+            var net = Arena(3); net.Loss = 0f; var a = net.Peers[0]; var b = net.Peers[1]; var c = net.Peers[2]; var seen = new List<GridEvent>(); c.Client.Raised += seen.Add; int streaks = 0; c.Client.Fired += (by, s) => { if (by == Id(net, a)) streaks++; };
+            for (int i = 0; i < 3; i++) { a.Client.Shoot(At(net, a, b)); net.Run(.3f); } Assert.AreEqual(25, Entry(net, b).Health); Assert.AreEqual(25, b.Client.Mine.Health); Assert.AreEqual(3, streaks); a.Client.Shoot(At(net, a, b)); net.Run(.3f); Assert.IsTrue(b.Client.Mine.Down); Assert.AreEqual(1, c.Client.Grid.First(e => e.Id == Id(net, a)).Score); Assert.AreEqual(1, seen.Count(e => e.Kind == GridEventKind.Down));
+            Vector3 fell = b.Head; net.Run(GridRules.DownSeconds + .5f); Assert.IsFalse(b.Client.Mine.Down); Assert.AreEqual(100, b.Client.Mine.Health); Assert.Greater((b.Head - fell).magnitude + 1f, 1f); Assert.IsNull(b.Kicked); net.Run(3f); for (int i = 0; i < 2; i++) { a.Client.Shoot(At(net, a, b, true)); net.Run(.3f); } Assert.AreEqual(2, Entry(net, a).Score, "two in the head");
+        }
+
+        [Test] public void LiarsHitNothing()
+        {
+            var net = Arena(3); var liar = net.Peers[1]; var b = net.Peers[2]; void Full(string why) { net.Run(.25f); Assert.AreEqual(100, Entry(net, b).Health, why); }
+            var s = At(net, liar, b); s.Direction = -s.Direction; liar.Client.Shoot(s); Full("shot the other way"); s = At(net, liar, b); s.Direction = (s.Direction + new Vector3(0, .6f, 0)).normalized; liar.Client.Shoot(s); Full("shot well over their head");
+            s = At(net, liar, b); s.From = b.Head + Vector3.forward; liar.Client.Shoot(s); Full("claimed to hold the pistol across the arena"); s = At(net, liar, b); s.Direction *= 9f; liar.Client.Shoot(s); Full("a direction that is none");
+            net.Host.Clear = (from, to) => false; liar.Client.Shoot(At(net, liar, b)); Full("through a wall"); net.Host.Clear = (from, to) => true; b.Client.Go(false); net.Run(.5f); liar.Client.Shoot(At(net, liar, b)); net.Run(.3f); Assert.AreEqual(100, Entry(net, b).Health, "at somebody who went home"); Assert.IsNull(net.Peers[0].Kicked);
+        }
+
+        [Test] public void ARapidFireHackShootsNoFaster()
+        {
+            var net = Arena(3); net.Loss = 0f; var hack = net.Peers[1]; int seen = 0; net.Peers[2].Client.Fired += (by, s) => seen++; net.Run(1f, _ => { if (hack.Kicked == null) hack.Client.Shoot(At(net, hack, net.Peers[2])); }); net.Run(.3f); Assert.LessOrEqual(seen, 14, "seventy pulls a second are still nine shots");
+        }
+
+        [Test] public void MovingTargetsCanBeHitOverASlowConnection()
+        {   // the shooter sees the runner a fifth of a second late and aims at what they see
+            var net = Arena(2); net.Lag = .09f; net.Loss = .05f; var a = net.Peers[0]; var b = net.Peers[1]; int hits = 0; a.Client.Raised += e => { if (e.Kind == GridEventKind.Hurt) hits++; }; b.Head = a.Head + new Vector3(-3, 0, 6); b.Teleport = true; net.Host.Find(b.Id).Check.ExpectTeleport(); net.Run(.5f); int shots = 0;
+            b.Velocity = new Vector3(5, 0, 0); float next = 0f; net.Run(1.2f, now => { if (now < next) return; next = now + .3f; var m = a.Client.MotionOf(net.Host.Find(b.Id).Card.Slot); if (!m.Sample(now, 0f, out var seen)) return; Vector3 from = a.Head + new Vector3(.3f, -.3f, .4f); shots++; a.Client.Shoot(new Shot { From = from, Direction = (seen.Head + Vector3.down * .3f - from).normalized, Victim = Id(net, b) }); }); net.Run(.5f);
+            Assert.GreaterOrEqual(shots, 4); Assert.GreaterOrEqual(hits, 3, $"{shots} good shots, {hits} counted: {string.Join("; ", net.Host.Log)}");
+        }
+
+        [Test] public void AWholeGameOverABadConnection()
+        {
+            var net = Arena(5); net.Lag = .12f; net.Jitter = .06f; net.Loss = .12f; int won = 0, fresh = 0; net.Peers[4].Client.Raised += e => { if (e.Kind == GridEventKind.Won) won++; if (e.Kind == GridEventKind.NewGame) fresh++; }; var dice = new System.Random(4); var ready = new float[5]; var loaded = Enumerable.Repeat(GridRules.Magazine, 5).ToArray();
+            net.Run(150f, now =>
             {
-                if (net.Host.Mode.State.Phase != RoundPhase.Playing) return;
-                foreach (var p in net.Peers) { if (p.Client.Role != PlayerRole.Tagger) { p.Velocity = Vector3.zero; continue; } var prey = net.Peers.Where(q => q.Client.Role == PlayerRole.Runner).OrderBy(q => (q.Head - p.Head).magnitude).FirstOrDefault(); if (prey == null) { p.Velocity = Vector3.zero; continue; } Vector3 d = prey.Head - p.Head; p.Velocity = d.magnitude > .9f ? d.normalized * 5f : Vector3.zero; if (d.magnitude < 1.1f) { p.HandAt = null; if (dice.NextDouble() < .1) p.Client.ReportTouch((ulong)(prey.Client.Slot + 1)); } }
+                if (fresh > 0) return;
+                for (int i = 0; i < 5; i++)
+                {
+                    var p = net.Peers[i]; if (now < ready[i] || p.Client.Mine.Down) continue; ready[i] = now + .25f + (float)dice.NextDouble() * .3f; if (loaded[i] == 0) { p.Client.Reload(); loaded[i] = GridRules.Magazine; ready[i] = now + GridRules.ReloadSeconds; continue; }
+                    var prey = net.Peers.Where((q, k) => k != i && !p.Client.Grid.First(e => e.Id == Id(net, q)).Down).OrderBy(_ => dice.Next()).FirstOrDefault(); if (prey == null) continue; loaded[i]--; p.Client.Shoot(At(net, p, prey, dice.Next(5) == 0)); p.Velocity = new Vector3((float)dice.NextDouble() * 4 - 2, 0, (float)dice.NextDouble() * 4 - 2);
+                }
             });
-            Assert.GreaterOrEqual(ended, 1); Assert.IsTrue(net.Peers.All(p => p.Kicked == null), "nobody honest is removed: " + string.Join("; ", net.Host.Log));
+            Assert.AreEqual(1, won); Assert.AreEqual(1, fresh); Assert.IsTrue(net.Peers.All(p => p.Kicked == null), "nobody honest is removed: " + string.Join("; ", net.Host.Log)); Assert.IsTrue(net.Peers.All(p => p.Client.Mine.Score == 0));
         }
 
-        [Test] public void LavaCannotBeIgnored() { var net = Crowd(1, GameModeId.FloorIsLava); net.Join("MATE").Head = new Vector3(4, 5, 0); net.Peers[0].Head = new Vector3(0, .6f, 0); net.Run(5f + 14f + 5f); Assert.Less(net.Host.Mode.State.Players[0].Clock, 3f, "stood in lava and said nothing"); Assert.AreEqual(3f, net.Host.Mode.State.Players[1].Clock); }
-
-        [Test] public void CheckpointsNeedYouToBeThere() { var net = Crowd(1, GameModeId.Parkour); net.Run(.5f); var p = net.Peers[0]; p.Client.Report(WorldReport.Checkpoint, 0); p.Client.Report(WorldReport.Checkpoint, 1); p.Client.Report(WorldReport.Checkpoint, 2); net.Run(1f); Assert.AreEqual(0f, net.Host.Mode.State.Players[0].Clock); p.Client.Report(WorldReport.Checkpoint, 0); p.Velocity = new Vector3(6, 0, 0); net.Run(8f / 6f); p.Client.Report(WorldReport.Checkpoint, 1); net.Run(8f / 6f); p.Velocity = Vector3.zero; p.Client.Report(WorldReport.Checkpoint, 2); net.Run(.5f); Assert.Greater(net.Host.Mode.State.Players[0].Clock, 2f); }
+        [Test] public void OnlyStaffCanBuild() { var net = Crowd(2); net.Run(.3f); int made = 0; net.Peers[1].Client.PropSpawned += (s, k) => made++; net.Peers[0].Client.SpawnProp(1, net.Peers[0].Head); net.Run(.3f); Assert.AreEqual(0, made); Assert.AreEqual(2, net.Host.Count); }
 
         [Test] public void LooseThingsHaveOneOwner()
         {
@@ -194,17 +222,6 @@ namespace Larpilla.Tests
             net.Peers[1].Client.MoveProp(new PropState { Id = 7, Position = Vector3.up, Rotation = Quaternion.identity }, true); net.Run(.3f); Assert.AreEqual(0, net.Host.Props[7].Owner); net.Peers[0].Client.MoveProp(new PropState { Id = 7, Held = false, Position = new Vector3(1, 1.5f, 1), Velocity = new Vector3(0, 3, 6), Rotation = Quaternion.identity }, true); net.Run(.3f); Assert.IsFalse(seen[1].Held); Assert.AreEqual(6f, seen[1].Velocity.z, .01f);
             net.Peers[1].Client.ClaimProp(7, false); net.Run(.3f); Assert.AreEqual(1, seen[0].Owner); var late = net.Join("LATE"); PropState got = default; late.Client.PropChanged += (s, own) => got = s; net.Run(.3f); Assert.AreEqual(1, got.Owner, "late joiners are told"); net.Host.Drop(net.Peers[1].Id); net.Run(.3f); Assert.AreEqual(PropState.Nobody, seen[0].Owner);
         }
-
-        [Test] public void SandboxToysAreLimitedAndCleanedUp() { var net = Crowd(2, GameModeId.Sandbox); net.Run(.3f); int alive = 0; net.Peers[1].Client.PropSpawned += (s, k) => alive++; net.Peers[1].Client.PropRemoved += id => alive--; for (int i = 0; i < 9; i++) { net.Peers[0].Client.SpawnProp(1, net.Peers[0].Head + Vector3.up); net.Run(.2f); } Assert.AreEqual(SandboxMode.ObjectsPerPlayer, alive); net.Peers[0].Client.ClearProps(); net.Run(.3f); Assert.AreEqual(0, alive); net.Peers[0].Client.SpawnProp(2, net.Peers[0].Head); net.Run(.2f); Assert.AreEqual(1, alive); net.Peers[0].Client.Vote(GameModeId.Casual); net.Run(.3f); Assert.AreEqual(0, alive); }
-
-        [Test] public void TheUnderstudyHuntsAndFriendsHelp()
-        {
-            var net = Crowd(2, GameModeId.Horror); var a = net.Peers[0]; var b = net.Peers[1]; a.Head = new Vector3(-16, 1, 4); b.Head = new Vector3(-15, 1, 3.4f); net.Run(60f, _ => { }); var s = net.Host.Mode.State; bool caught = net.Host.Log.Count > 0 && (s.CountRole(PlayerRole.Downed) + s.CountRole(PlayerRole.Out) > 0 || s.Phase != RoundPhase.Playing); Assert.IsTrue(caught, "stood still in its patrol for a minute and was never found; mood " + net.Host.Creature.Mood + " at " + net.Host.Creature.Position); Assert.Greater(b.Client.Creature.at, 0f);
-        }
-
-        [Test] public void PathsGoAroundWalls() { var g = Net.Open(0, 0, 12, 12); var c = g.open.ToCharArray(); for (int y = 0; y < 10; y++) c[y * 12 + 6] = '0'; g.open = new string(c); var path = new List<Vector3>(); Assert.IsTrue(g.FindPath(new Vector3(2, 0, 2), new Vector3(10, 0, 2), path)); Assert.IsTrue(path.All(p => { var q = g.Cell(p); return g.IsOpen(q.x, q.y); })); Assert.Greater(path.Max(p => p.z), 10f); Assert.IsFalse(g.CanSee(new Vector3(2, 0, 2), new Vector3(10, 0, 2))); for (int y = 0; y < 12; y++) c[y * 12 + 6] = '0'; g.open = new string(c); Assert.IsFalse(g.FindPath(new Vector3(2, 0, 2), new Vector3(10, 0, 2), path)); }
-
-        [Test] public void GravityIsSharedOnlyInPrivateSandboxes() { var net = Crowd(2, GameModeId.Sandbox); int seen = -1; net.Peers[1].Client.VarChanged += (v, n) => seen = n; net.Run(.3f); net.Peers[0].Client.SetVar(RoomVar.GravityTenths, 7); net.Run(.3f); Assert.AreEqual(7, seen); net.Peers[0].Client.Vote(GameModeId.Casual); net.Run(.3f); net.Peers[0].Client.SetVar(RoomVar.GravityTenths, 3); net.Run(.3f); Assert.AreEqual(7, seen); var open = Crowd(2, GameModeId.Sandbox, false); int o = -1; open.Peers[1].Client.VarChanged += (v, n) => o = n; open.Run(.3f); open.Peers[0].Client.SetVar(RoomVar.GravityTenths, 9); open.Run(.3f); Assert.AreEqual(2, o); }
 
         [Test] public void BadNamesAreReplacedNotRefused() { var net = new Net(); net.Join("HOST"); net.Join("X", t => t.Name = "<b>\u0001!!"); net.Run(.2f); string n = net.Peers[0].Client.Cards[1].Name; Assert.IsTrue(n.All(char.IsLetterOrDigit), n); Assert.Greater(n.Length, 0); }
 

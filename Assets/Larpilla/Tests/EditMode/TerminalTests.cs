@@ -10,7 +10,8 @@ namespace Larpilla.Tests
         sealed class Fake : ITerminalHost
         {
             public string PlayerName { get; set; } = "MONKEY1"; public bool Online { get; set; } = true; public bool InRoom { get; set; } public bool RoomIsPrivate { get; set; } public bool IsBusy { get; set; } public string RoomCode { get; set; } = ""; public int PlayerCount => 3; public int MaxPlayers => 16; public string ConnectionStatus => "ONLINE"; public string Log = "";
-            public NameProblem TrySetName(string n) { var p = string.IsNullOrEmpty(n) ? NameProblem.Empty : n == "BADNAME" ? NameProblem.NotAllowed : NameProblem.None; if (p == NameProblem.None) PlayerName = n; return p; }
+            public NameProblem TrySetName(string n) { var p = string.IsNullOrEmpty(n) ? NameProblem.Empty : n == "BADNAME" ? NameProblem.NotAllowed : n == "POPVR" && !Owner ? NameProblem.Reserved : NameProblem.None; if (p == NameProblem.None) PlayerName = n; return p; }
+            public bool Owner; public void Claim(string code, System.Action<bool> done) { Owner = code == "ABCD2345EFGH6789"; done(Owner); }
             public void JoinPrivate(string c) { Log += "join " + c + ";"; InRoom = RoomIsPrivate = true; RoomCode = c; } public void JoinPublic() { Log += "public;"; InRoom = true; RoomIsPrivate = false; RoomCode = ""; }
         }
         static (Terminal t, Fake f) New() { var f = new Fake(); return (new Terminal(f), f); }
@@ -21,6 +22,13 @@ namespace Larpilla.Tests
             var (t, f) = New(); Assert.AreEqual("MONKEY1", t.NameLine); Type(t, "cooll"); t.Press(TerminalKey.Delete); Type(t, "_ape!"); Assert.AreEqual("COOL_APE", t.NameLine); t.Press(TerminalKey.Enter); Assert.AreEqual("COOL_APE", f.PlayerName); Assert.AreEqual("", t.Typed); StringAssert.Contains("COOL_APE", t.HelpLine);
             Type(t, "badname"); t.Press(TerminalKey.Enter); Assert.AreEqual("COOL_APE", f.PlayerName); Assert.AreEqual("BADNAME", t.Typed, "so it can be corrected"); Assert.AreEqual(NameFilter.Explain(NameProblem.NotAllowed), t.HelpLine);
         }
+        [Test] public void TheOwnersNameNeedsTheOwnerCode()
+        {
+            var (t, f) = New(); Type(t, "popvr"); t.Press(TerminalKey.Enter); Assert.AreEqual(TerminalField.Owner, t.Field); StringAssert.Contains("OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName); Type(t, "abc"); Assert.AreEqual("***", t.NameLine, "nobody reads it over your shoulder"); t.Press(TerminalKey.Enter); StringAssert.Contains("16", t.HelpLine);
+            for (int i = 0; i < 3; i++) t.Press(TerminalKey.Delete); Type(t, "WRONGWRONGWRONG1"); t.Press(TerminalKey.Enter); StringAssert.Contains("NOT THE OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName);
+            Type(t, "abcd-2345-efgh-6789-xx"); Assert.AreEqual(16, t.Typed.Length); t.Press(TerminalKey.Enter); Assert.AreEqual("POPVR", f.PlayerName); StringAssert.Contains("BOSS", t.HelpLine); Assert.AreEqual(TerminalField.Name, t.Field); Assert.AreEqual("POPVR", t.NameLine);
+        }
+        [Test] public void AnybodyElseJustPicksAnotherName() { var (t, f) = New(); t.AskOwner("POPVR"); t.Press(TerminalKey.Name); Assert.AreEqual(TerminalField.Name, t.Field); Type(t, "KIWI"); t.Press(TerminalKey.Enter); Assert.AreEqual("KIWI", f.PlayerName); t.AskOwner("POPVR"); t.Press(TerminalKey.Code); Type(t, "ROOM7"); Assert.AreEqual("ROOM7", t.CodeLine); }
         [Test] public void NamesNeverGrowTooLong() { var (t, _) = New(); Type(t, new string('A', 40)); Assert.AreEqual(NameFilter.MaxLength, t.Typed.Length); }
 
         [Test] public void ACodeOpensOrJoinsThatRoom()

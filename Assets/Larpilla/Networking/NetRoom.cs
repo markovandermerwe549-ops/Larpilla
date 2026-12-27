@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Larpilla.Arena;
 using Larpilla.GameModes;
+using Larpilla.Maps;
 using Larpilla.Moderation;
 using Larpilla.Physics;
 using Larpilla.Player;
@@ -17,7 +19,7 @@ namespace Larpilla.Networking
 {
     /// <summary>
     /// Joins the room logic to the game: starts and stops the connection, sends this player's movement, draws the
-    /// others, and hands the round over to the host while a room is open.
+    /// others, and hands the Grid over to the host while a room is open.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class NetRoom : MonoBehaviour
@@ -55,12 +57,12 @@ namespace Larpilla.Networking
             transport.ConnectTimeoutMS = 1000; transport.MaxConnectAttempts = 12; transport.DisconnectTimeoutMS = 10000; // half a minute of a frozen friend is too long
             network.NetworkConfig.ConnectionApproval = true; network.NetworkConfig.EnableSceneManagement = false; network.NetworkConfig.ForceSamePrefabs = false; network.NetworkConfig.PlayerPrefab = null;
             network.ConnectionApprovalCallback = Approve; network.OnServerStarted += OnStarted; network.OnClientStarted += OnStarted; network.OnClientConnectedCallback += OnConnected; network.OnClientDisconnectCallback += OnDisconnected; network.OnClientStopped += OnStopped; network.OnTransportFailure += OnFailure;
-            player.Teleported += () => teleported = true; PlayerProfile.Changed += OnProfile; Throwable.Taken += OnTaken; Throwable.Dropped += OnDropped; wired = true;
+            player.Teleported += () => teleported = true; PlayerProfile.Changed += OnProfile; Passport.Decided += OnDecided; Passport.Changed += OnPassport; Throwable.Taken += OnTaken; Throwable.Dropped += OnDropped; wired = true;
         }
         void OnDestroy()
         {
             if (Instance == this) { Instance = null; voice?.Dispose(); } if (!wired) return;
-            PlayerProfile.Changed -= OnProfile; Throwable.Taken -= OnTaken; Throwable.Dropped -= OnDropped;
+            PlayerProfile.Changed -= OnProfile; Passport.Decided -= OnDecided; Passport.Changed -= OnPassport; Throwable.Taken -= OnTaken; Throwable.Dropped -= OnDropped;
             if (network != null) { network.OnServerStarted -= OnStarted; network.OnClientStarted -= OnStarted; network.OnClientConnectedCallback -= OnConnected; network.OnClientDisconnectCallback -= OnDisconnected; network.OnClientStopped -= OnStopped; network.OnTransportFailure -= OnFailure; }
         }
 
@@ -69,8 +71,8 @@ namespace Larpilla.Networking
         /// <summary>Must be called before the connection starts, by whoever is about to start it.</summary>
         public void Prepare(RoomRules roomRules, string accountId)
         {
-            rules = roomRules; leaving = false; lastReason = ""; var p = PlayerProfile.Current;
-            network.NetworkConfig.ConnectionData = new JoinTicket { Desktop = !player.IsVR, AccountId = accountId ?? "", Name = p.name, FurR = (byte)p.furR, FurG = (byte)p.furG, FurB = (byte)p.furB, Outfit = Cosmetics.Closet.Mine.Export(), ClaimedUnlocks = p.unlocks }.Pack();
+            rules = roomRules; rules.OwnerKey = Passport.OwnerKey; rules.Book = Passport.Book; leaving = false; lastReason = ""; var p = PlayerProfile.Current;
+            network.NetworkConfig.ConnectionData = new JoinTicket { Desktop = !player.IsVR, AccountId = accountId ?? "", Name = p.name, FurR = (byte)p.furR, FurG = (byte)p.furG, FurB = (byte)p.furB, Outfit = Cosmetics.Closet.Mine.Export(), ClaimedUnlocks = p.unlocks, Key = Passport.PublicKey, Decree = Passport.Mine?.Raw ?? Array.Empty<byte>() }.Pack();
         }
 
         /// <summary>A room on the local network, for testing without any online service.</summary>
@@ -90,12 +92,31 @@ namespace Larpilla.Networking
         }
         void MakeClient()
         {
-            Client = new RoomClient(link.SendUp); link.Client = Client;
-            Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += AddOther; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); PeopleChanged?.Invoke(); }; Client.Spoke += voice.Said; Client.PlayerLeft += (c, why) => { voice.Forget(c.Slot); RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
-            Client.ModeChanged += ApplyMode; Client.Raised += ModeView.Raise; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Pulled += to => player.Teleport(to, player.Body.Yaw.eulerAngles.y); Client.VarChanged += (v, n) => { if (v == RoomVar.GravityTenths) GravityZone.Tenths = n; };
+            Client = new RoomClient(link.SendUp) { Seal = Passport.Seal }; link.Client = Client; Client.Decreed += raw => Passport.Book.Offer(raw);
+            Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += c => { AddOther(c); Remind(); }; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); else if (c.Slot == Client.Slot) AboutMe(c); PeopleChanged?.Invoke(); }; Client.Spoke += voice.Said; Client.PlayerLeft += (c, why) => { voice.Forget(c.Slot); RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
+            Client.GridChanged += ApplyGrid; Client.Raised += GridView.Raise; Client.Fired += GridView.Fire; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Placed += (to, yaw) => player.Teleport(to, yaw);
         }
-        async void OnChallenged(string challenge) { var asked = Client; byte[] pass = Array.Empty<byte>(); try { pass = await Prove(challenge) ?? pass; } catch (Exception e) { Debug.LogWarning("Could not get a pass: " + e.Message); } if (Client == asked && Client != null) Client.Answer(pass); }
-        void MakeHost() { if (link.Host == null) link.Host = new RoomHost(link, rules ?? new RoomRules(), WorldFacts.Shipped, Computer.TerminalView.Filter, Environment.TickCount); }
+        async void OnChallenged(string challenge) { var asked = Client; byte[] pass = Array.Empty<byte>(); var (proof, crown) = Passport.Prove(challenge); if (asked.WantsPass) try { pass = await Prove(challenge) ?? pass; } catch (Exception e) { Debug.LogWarning("Could not get a pass: " + e.Message); } if (Client == asked && Client != null) Client.Answer(pass, proof, crown); }
+        void MakeHost()
+        {
+            if (link.Host != null) return; link.Host = new RoomHost(link, rules ?? new RoomRules(), WorldFacts.Shipped, Computer.TerminalView.Filter, Environment.TickCount) { Clear = InSight };
+            link.Host.HostBanned += d => { lastReason = RoomHost.Banned(d, DateTimeOffset.UtcNow.ToUnixTimeSeconds()); network.Shutdown(); };
+        }
+
+        /// <summary>The code was typed while already in a room: the host may know at once.</summary>
+        void OnPassport() { if (!IsOpen || !Passport.IsOwner || Client.Me.Rank == Rank.Owner || Client.Challenge.Length == 0) return; var (proof, crown) = Passport.Prove(Client.Challenge); Client.Answer(Array.Empty<byte>(), proof, crown); }
+        /// <summary>Somebody gave this player a role, or took their voice away. They should know.</summary>
+        void AboutMe(PlayerCard c)
+        {
+            if (c.Label != role) { role = c.Label; if (role.Length > 0) { Tell("YOU ARE NOW " + role + "!", new Color32(c.TagR, c.TagG, c.TagB, 255)); Audio.Sfx.Play("treasure", player.eyes.transform.position, 0.7f, 1.1f, 6f); } }
+            if (c.Silenced != hushed) { hushed = c.Silenced; Tell(hushed ? "NOBODY CAN HEAR YOU NOW" : "YOU CAN TALK AGAIN", hushed ? Palette.Alarm : Palette.Teal); }
+        }
+        static void Tell(string text, Color color) { var t = FindAnyObjectByType<Toast>(); if (t != null) t.Show(text, color, 4.5f); }
+        void OnDecided(Decree d) { if (IsOpen) Client.SendDecrees(new[] { d }); }
+        /// <summary>The owner gave somebody a role while they were away: now they are here, and hear of it.</summary>
+        void Remind() { if (!IsOpen || !Passport.IsOwner) return; foreach (var c in Client.Cards) if (c != null && c.Slot != Client.Slot && Passport.Book.Find(c.Key) is Decree d && (d.Rank != c.Rank || d.Rank == Rank.Custom && (d.Label != c.Label || d.R != c.TagR || d.G != c.TagG || d.B != c.TagB))) Client.SendDecrees(new[] { d }); }
+        /// <summary>Whether a bullet could fly from one point to another. A host who is not in the arena has no walls to ask.</summary>
+        static bool InSight(Vector3 a, Vector3 b) => MapStreamer.Instance == null || !MapStreamer.Instance.IsReady(GridPresenter.Map) || !UnityEngine.Physics.Linecast(a, b, Layers.Solid, QueryTriggerInteraction.Ignore);
 
         void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
@@ -117,20 +138,20 @@ namespace Larpilla.Networking
             bool had = Client != null; string why = string.IsNullOrEmpty(lastReason) ? (leaving ? "" : "THE HOST LEFT") : lastReason;
             link?.Close(); link = null; Client = null; waiting.Clear(); foreach (int s in new List<int>(others.Keys)) RemoveOther(s); SandboxToys.Clear();
             foreach (var t in new List<Throwable>(Throwable.Everything)) if (t.Remote) t.Free();
-            ModePresenter.NetworkInCharge = false; ModeBoard.Ballot = null; GravityZone.Request = v => GravityZone.Tenths = v; GravityZone.Tenths = 2; SandboxToys.Request = null; SandboxToys.ClearRequest = null;
+            GridPresenter.NetworkInCharge = false; SandboxToys.Request = null; SandboxToys.ClearRequest = null;
+            if (had && !leaving && why.Length > 0 && why != "THE HOST LEFT" && why != "CONNECTION LOST") Tell(why, Palette.Alarm); // shown the door
             if (had) Closed?.Invoke(leaving, why); PeopleChanged?.Invoke();
         }
 
         void OnWelcomed()
         {
             foreach (var c in Client.Cards) if (c != null && c.Slot != Client.Slot) AddOther(c);
-            ModePresenter.NetworkInCharge = true; ModeView.LocalId = (ulong)(Client.Slot + 1); ModeView.TouchedPlayer = Client.ReportTouch; ModeView.TouchedLava = () => Client?.Report(WorldReport.Lava); ModeView.Caught = () => { };
-            ModeView.ReachedCheckpoint = i => Client?.Report(WorldReport.Checkpoint, i); ModeView.CompletedObjective = i => Client?.Report(WorldReport.Objective, i); ModeView.Choose = m => { Client?.Vote(m); return IsHost && Client != null && Client.Private; };
-            ModeView.NameOf = id => id >= 1 && id <= RoomHost.Seats && Client?.Cards[(int)id - 1] is PlayerCard c ? c.Name : "SOMEBODY"; GravityZone.Request = v => Client?.SetVar(RoomVar.GravityTenths, v); SandboxToys.Request = (kind, at) => Client?.SpawnProp(kind, at); SandboxToys.ClearRequest = () => Client?.ClearProps();
-            ApplyMode(); Opened?.Invoke(); PeopleChanged?.Invoke();
+            GridPresenter.NetworkInCharge = true; GridView.LocalId = (ulong)(Client.Slot + 1); GridView.Go = grid => Client?.Go(grid); GridView.UseHand = left => Client?.UseHand(left); GridView.Shoot = s => Client?.Shoot(s); GridView.Reload = () => Client?.Reload();
+            GridView.NameOf = id => id >= 1 && id <= RoomHost.Seats && Client?.Cards[(int)id - 1] is PlayerCard c ? c.Name : "SOMEBODY"; SandboxToys.Request = (kind, at) => Client?.SpawnProp(kind, at); SandboxToys.ClearRequest = () => Client?.ClearProps();
+            Client.SendDecrees(Passport.Book.ToSpread(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 40)); Remind(); OnPassport(); role = Client.Me.Label; hushed = false; ApplyGrid(); Opened?.Invoke(); PeopleChanged?.Invoke();
         }
 
-        void ApplyMode() { if (!IsOpen) return; ModeView.Apply(Client.Mode, Client.Phase, Client.Remaining, Client.Round, Client.Progress, Client.Goal, Client.Flags, Client.Players, Client.Held, Client.SpeedFactor); ModeBoard.Ballot = Client.Ballot; }
+        void ApplyGrid() { if (IsOpen) GridView.Apply(Client.Grid, Client.Winner, Client.NextGame); }
 
         void AddOther(PlayerCard c) { if (!Client.Joined || c.Slot == Client.Slot) return; RemoveOther(c.Slot); var o = Instantiate(remotePrefab, transform); o.name = c.Name; o.Bind(c, Client.MotionOf(c.Slot)); others[c.Slot] = o; PeopleChanged?.Invoke(); }
         void RemoveOther(int slot) { if (others.TryGetValue(slot, out var o)) { others.Remove(slot); if (o != null) Destroy(o.gameObject); } }
@@ -138,18 +159,18 @@ namespace Larpilla.Networking
         public void Redress() { foreach (var o in others.Values) o.Dress(o.Card); PeopleChanged?.Invoke(); }
 
         void OnProfile() { if (!IsOpen) return; var p = PlayerProfile.Current; var me = Client.Me; var worn = Cosmetics.Closet.Mine.Export(); bool same = me.Name == p.name && me.FurR == p.furR && me.FurG == p.furG && me.FurB == p.furB; for (int i = 0; same && i < worn.Length; i++) same = worn[i] == me.Outfit[i]; if (!same) looksDue = Time.time + 0.4f; }
-        float looksDue;
+        float looksDue; string role = ""; bool hushed;
 
         // ---- every frame -------------------------------------------------------------------------------------------
 
         void Update()
         {
-            float now = Time.unscaledTime, dt = Time.unscaledDeltaTime; voice.Tick(player); if (link == null) return;
+            float now = Time.unscaledTime, dt = Time.unscaledDeltaTime; Passport.Tick(now); voice.Tick(player); if (link == null) return;
             link.Pump(now); Host?.Tick(now, dt); if (!IsOpen) return;
-            Client.Tick(dt); ModeView.Remaining = Client.Remaining; if (Client.Mode == GameModeId.Horror) { var c = Client.Creature; Maps.Understudy.Feed = (c.mood, c.position, c.yaw); }
+            Client.Tick(dt); GridView.NextGame = Client.NextGame;
             pingClock -= dt; if (pingClock <= 0f) { pingClock = 1f; Client.SendPing(now); }
             if (looksDue > 0f && Time.time > looksDue) { looksDue = 0f; var p = PlayerProfile.Current; Client.SendLooks(p.name, p.furR, p.furG, p.furB, Cosmetics.Closet.Mine.Export()); }
-            Vector3 me = player.Body != null ? player.Body.HeadPosition : Vector3.zero; float space = PlayerProfile.Current.settings.personalSpace * 0.1f; foreach (var o in others.Values) o.Tick(now, dt, me, space);
+            Vector3 me = player.Body != null ? player.Body.HeadPosition : Vector3.zero; float space = GridView.Local.InGrid ? 0f : PlayerProfile.Current.settings.personalSpace * 0.1f; foreach (var o in others.Values) o.Tick(now, dt, me, space);
             if (player.Body != null) Touches(now);
         }
 
@@ -160,13 +181,14 @@ namespace Larpilla.Networking
             propClock += dt; if (propClock >= 1f / 15f) { propClock = 0f; foreach (var t in Throwable.Everything) if (!t.Remote && mine.Contains(t.id)) { bool still = !t.HeldHere && t.Body.IsSleeping(); Client.MoveProp(StateOf(t), still); if (still) mine.Remove(t.id); if (still) break; } }
         }
 
+        /// <summary>A high five is felt.</summary>
         void Touches(float now)
         {
             foreach (var o in others.Values)
             {
                 if (!o.HasPose || now < touchReady[o.Card.Slot] || (o.Pose.Head - player.Body.HeadPosition).sqrMagnitude > 9f) continue;
                 bool left = Reach(player.Body.Left.Position, o.Pose), right = Reach(player.Body.Right.Position, o.Pose); if (!left && !right) continue;
-                touchReady[o.Card.Slot] = now + 0.35f; Client.ReportTouch(o.Card.Id); player.Input.Rumble(left, 0.25f, 0.03f);
+                touchReady[o.Card.Slot] = now + 0.35f; player.Input.Rumble(left, 0.25f, 0.03f);
             }
         }
         static bool Reach(Vector3 hand, in RigSnapshot s) { Vector3 d = Vector3.down * 0.42f; float t = Mathf.Clamp01(Vector3.Dot(hand - s.Head, d) / d.sqrMagnitude); return (hand - s.Head - d * t).sqrMagnitude < 0.1f; }

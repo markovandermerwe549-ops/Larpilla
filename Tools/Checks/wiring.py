@@ -16,17 +16,17 @@ need(set(maps) == set(layouts), f'maps {maps} against layouts {sorted(layouts)}'
 for name, lay in layouts.items():
     for m in lay['marks']: need(m['kind'] in kinds, f'{name}: nothing builds a {m["kind"]}'); need(m['kind'] != 'gate' or m['map'] in maps, f'{name}: gate to {m["map"]}'); need(m['kind'] != 'ambience' or os.path.exists(f'Audio/Loops/{m["item"]}.ogg'), f'{name}: no loop {m["item"]}'); need(m['kind'] != 'zipline' or any(m['target'].values()), f'{name}: zip line has no far end')
     for f in (f'{name}.fbx', f'{name}_Collision.fbx', f'{name}_LightVolume.bytes', f'T_{name}_LightA.png', f'T_{name}_Reflect.png'): need(os.path.exists(f'Maps/{name}/{f}'), f'{name}: {f} is missing')
-    need(any(m['kind'] == 'spawn' for m in lay['marks']), f'{name}: nowhere to arrive'); need(lay['atlas'] in ('interior', 'nature', 'urban'), f'{name}: atlas {lay["atlas"]}'); need(name == 'Den' or any(m['kind'] == 'gate' for m in lay['marks']), f'{name}: no way out')
+    need(any(m['kind'] == 'spawn' for m in lay['marks']), f'{name}: nowhere to arrive'); need(lay['atlas'] in ('interior', 'nature', 'urban'), f'{name}: atlas {lay["atlas"]}'); need(name == 'Den' or any(m['kind'] in ('gate', 'gridboard') for m in lay['marks']), f'{name}: no way out')
 facts = {m['name']: m for m in json.loads(read('Resources/WorldFacts.json'))['maps']}; toys = re.findall(r'"([A-Z]+)"', re.search(r'Kinds = \{([^}]*)\}', read('Physics/SandboxToys.cs')).group(1)); made = re.findall(r'Toy\("([A-Z]+)"', build)
 need(set(facts) == set(maps), 'WorldFacts covers ' + str(sorted(facts))); need(set(toys) == set(made), f'toys {toys} against prefabs {made}')
 for n, f in facts.items():
     for p in f['props']: need(p['kind'] in toys, f'{n}: no toy {p["kind"]}')
-    lay = layouts.get(n, {'marks': []}); count = lambda k: sum(m['kind'] == k for m in lay['marks']); need(len(f['checkpoints']) == count('checkpoint') and len(f['fuses']) == count('fuse') and len(f['exits']) == count('exit'), f'{n}: facts and layout disagree. Run larpart.facts again')
+    lay = layouts.get(n, {'marks': []}); count = lambda k: sum(m['kind'] == k for m in lay['marks']); need(len(f['spawns']) == count('spawn'), f'{n}: facts and layout disagree. Run larpart.facts again')
 
 # models and parts
 parts = lambda key, folder='Prefabs/Models/': [p['name'] for p in json.loads(read(f'{folder}{key}.json'))['parts']]
 for key in set(re.findall(r'Forge\.Prop\("(\w+)"', build)): need(os.path.exists(f'Prefabs/Models/{key}.json') and os.path.exists(f'Prefabs/Models/{key}.fbx'), f'no prop {key}')
-for key, names in dict(computer=['body', 'glass'], campad=['lamp'], fusebox=['lever', 'lamp'], launchpad=['bed'], ring=['body'], gate_lamp=['lamp'], understudy=['body', 'head', 'leftUpper', 'leftLower', 'rightUpper', 'rightLower']).items(): need(set(names) <= set(parts(key)), f'{key} lacks {set(names) - set(parts(key))}')
+for key, names in dict(computer=['body', 'glass'], campad=['lamp'], launchpad=['bed']).items(): need(set(names) <= set(parts(key)), f'{key} lacks {set(names) - set(parts(key))}')
 bones = re.findall(r'\w+', re.sub(r'=\s*\d+|//.*', '', re.search(r'enum ApeBone[^{]*\{(.*?)\}', every, re.S).group(1))); keys = re.findall(r'new CosmeticDef\(\d+, "(\w+)"', every)
 for k in keys:
     need(os.path.exists(f'Cosmetics/Models/{k}.json'), f'no model for {k}')

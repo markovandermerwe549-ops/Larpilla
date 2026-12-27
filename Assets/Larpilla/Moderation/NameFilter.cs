@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Larpilla.Moderation
 {
-    public enum NameProblem : byte { None, Empty, TooLong, BadCharacters, NotAllowed }
+    public enum NameProblem : byte { None, Empty, TooLong, BadCharacters, NotAllowed, Reserved }
 
     /// <summary>
     /// Decides whether a display name is acceptable. The word list is hashed, so neither the source nor the build
@@ -42,8 +42,13 @@ namespace Larpilla.Moderation
             return b.ToString().TrimEnd('_', '-', '.');
         }
 
-        public NameProblem Check(string name)
+        /// <summary>The owner's name, and anything that could be taken for it. Only the owner may have it.</summary>
+        const string Owner = "POPVR";
+        static bool LooksLikeTheOwner(string name) { string a = Letters(name), b = Letters(Owner); return a.Contains(b) || a.Replace('U', 'V').Replace("VV", "V").Contains(b); }
+
+        public NameProblem Check(string name, bool owner = true)
         {
+            if (!owner && !string.IsNullOrEmpty(name) && LooksLikeTheOwner(name)) return NameProblem.Reserved;
             if (string.IsNullOrWhiteSpace(name)) return NameProblem.Empty;
             if (name.Length > MaxLength) return NameProblem.TooLong;
             foreach (char c in name) if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.')) return NameProblem.BadCharacters;
@@ -67,6 +72,7 @@ namespace Larpilla.Moderation
 
         public static string Explain(NameProblem p) => p switch
         {
+            NameProblem.Reserved => "THAT NAME BELONGS TO THE OWNER",
             NameProblem.Empty => "TYPE A NAME FIRST",
             NameProblem.TooLong => "KEEP IT TO 12 LETTERS",
             NameProblem.BadCharacters => "LETTERS AND NUMBERS ONLY",

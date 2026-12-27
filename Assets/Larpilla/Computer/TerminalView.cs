@@ -1,6 +1,7 @@
 using Larpilla.Audio;
 using Larpilla.Moderation;
 using Larpilla.Player;
+using Larpilla.Room;
 using Larpilla.UI;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace Larpilla.Computer
 
         const float Pitch = 0.050f, Left = -0.272f; static readonly Color Dim = new Color32(0x1F, 0x86, 0x74, 255), Glass = new Color32(0x06, 0x1A, 0x18, 255), Lit = new Color32(0x0E, 0x4A, 0x42, 255);
         static readonly Color[] Channel = { new Color32(0xF0, 0x3A, 0x32, 255), new Color32(0x3F, 0xC8, 0x4E, 255), new Color32(0x3B, 0x82, 0xF6, 255) };
-        Terminal terminal; LarpText nameText, codeText, status, help; MeshRenderer nameBox, codeBox, paint; KeyPad pad; PressButton nameKey, codeKey;
+        Terminal terminal; LarpText nameLabel, nameText, codeText, status, help; MeshRenderer nameBox, codeBox, paint; KeyPad pad; PressButton nameKey, codeKey;
         readonly PressSlider[] knobs = new PressSlider[3]; readonly LarpText[] numbers = new LarpText[3];
         int drawn = -1; bool blink; float next, saveAt; static NameFilter filter;
 
@@ -27,7 +28,7 @@ namespace Larpilla.Computer
         void Start()
         {
             terminal = new Terminal(this); BuildScreen(); BuildKeys(); BuildSliders();
-            Services.Session.Changed += Dirty; PlayerProfile.Changed += OnProfile; OnProfile();
+            Services.Session.Changed += Dirty; PlayerProfile.Changed += OnProfile; OnProfile(); if (Filter.Check(P.name, Passport.IsOwner) == NameProblem.Reserved) terminal.AskOwner(P.name);
         }
         void OnDestroy() { Services.Session.Changed -= Dirty; PlayerProfile.Changed -= OnProfile; }
         void Dirty() => drawn = -1;
@@ -37,7 +38,7 @@ namespace Larpilla.Computer
             LarpText Say(string text, float x, float y, float size, Color color, Align align = Align.Left, Face face = Face.Body) => LarpText.Create(screen, text, new Vector3(x, y, 0.004f), size, color, align, face);
             Say("LARPILLA", Left, 0.160f, 0.038f, Palette.Phosphor, Align.Left, Face.Title); Say("VERY EARLY BETA " + Application.version, -Left, 0.160f, 0.0195f, Palette.Hazard, Align.Right); UiKit.AddSlab(screen, new Vector3(0f, 0.130f, 0.001f), new Vector3(0.556f, 0.003f, 0.002f), Dim, 1f);
             nameBox = UiKit.AddSlab(screen, new Vector3(0f, 0.066f, 0.0008f), new Vector3(0.572f, 0.106f, 0.002f), Glass, 0.6f); codeBox = UiKit.AddSlab(screen, new Vector3(0f, -0.048f, 0.0008f), new Vector3(0.572f, 0.106f, 0.002f), Glass, 0.6f);
-            Say("NAME", Left, 0.098f, 0.0215f, Dim); nameText = Say("", Left, 0.050f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono); Say("ROOM CODE", Left, -0.016f, 0.0215f, Dim); codeText = Say("", Left, -0.064f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono);
+            nameLabel = Say("NAME", Left, 0.098f, 0.0215f, Dim); nameText = Say("", Left, 0.050f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono); Say("ROOM CODE", Left, -0.016f, 0.0215f, Dim); codeText = Say("", Left, -0.064f, 0.056f, Palette.Phosphor, Align.Left, Face.Mono);
             status = Say("", Left, -0.126f, 0.0235f, Palette.Bone); help = Say("", Left, -0.162f, 0.0205f, Palette.Hazard);
             // touching a line on the glass picks it, just like its key does
             Touch(new Vector3(0f, 0.066f, 0f), TerminalKey.Name); Touch(new Vector3(0f, -0.048f, 0f), TerminalKey.Code);
@@ -79,7 +80,7 @@ namespace Larpilla.Computer
         {
             if (saveAt > 0f && Time.time >= saveAt) { saveAt = 0f; PlayerProfile.Touch(); }
             if (drawn == terminal.Version && Time.time < next) return; Camera eye = Camera.main; if (eye != null && (eye.transform.position - screen.position).sqrMagnitude > 100f) return; // nobody can read it from there
-            if (Time.time >= next) { next = Time.time + 0.45f; blink = !blink; } drawn = terminal.Version; bool naming = terminal.Field == TerminalField.Name; string cursor = blink ? "_" : "";
+            if (Time.time >= next) { next = Time.time + 0.45f; blink = !blink; } drawn = terminal.Version; bool naming = terminal.Field != TerminalField.Code; nameLabel.Text = terminal.Field == TerminalField.Owner ? "OWNER CODE" : "NAME"; string cursor = blink ? "_" : "";
             nameText.Text = terminal.NameLine + (naming ? cursor : ""); codeText.Text = terminal.CodeLine + (naming ? "" : cursor); status.Text = terminal.StatusLine; help.Text = terminal.HelpLine; UiKit.Paint(nameBox, naming ? Lit : Glass, 0.6f); UiKit.Paint(codeBox, naming ? Glass : Lit, 0.6f);
             pad.Light(nameKey, naming ? Palette.Hazard : (Color?)null); pad.Light(codeKey, naming ? (Color?)null : Palette.Hazard);
         }
@@ -88,7 +89,8 @@ namespace Larpilla.Computer
 
         static PlayerProfile P => PlayerProfile.Current; static ISessionService S => Services.Session;
         public string PlayerName => P.name;
-        public NameProblem TrySetName(string name) { var bad = Filter.Check(name); if (bad == NameProblem.None) { P.name = name; PlayerProfile.Touch(); } return bad; }
+        public async void Claim(string code, System.Action<bool> done) { bool ok = await Passport.Claim(code); if (this == null) return; if (ok) Sfx.Play("treasure", transform.position, 0.8f, 1f, 8f); done(ok); }
+        public NameProblem TrySetName(string name) { var bad = Filter.Check(name, Passport.IsOwner); if (bad == NameProblem.None) { P.name = name; PlayerProfile.Touch(); } return bad; }
         public bool Online => S.Available; public bool InRoom => S.InRoom; public bool RoomIsPrivate => S.IsPrivate; public bool IsBusy => S.IsBusy; public string RoomCode => S.Code; public int PlayerCount => S.PlayerCount; public int MaxPlayers => S.MaxPlayers; public string ConnectionStatus => S.Status;
         public void JoinPrivate(string code) => S.JoinPrivate(code); public void JoinPublic() => S.JoinPublic();
     }

@@ -6,12 +6,12 @@ using UnityEngine.SceneManagement;
 
 namespace Larpilla.Maps
 {
-    /// <summary>Loads the map behind the titles and says honestly how far along it is. More maps would share the same world.</summary>
+    /// <summary>Loads the room behind the titles and the arena when somebody presses GRID, and says honestly how far along it is.</summary>
     public sealed class MapStreamer : MonoBehaviour
     {
         public const string Hub = "Den";
-        /// <summary>Every map in the game. There is one, and it is where you wake up.</summary>
-        public static readonly string[] All = { "Den" };
+        /// <summary>Every map in the game: where you wake up, and where you play.</summary>
+        public static readonly string[] All = { "Den", "Grid" };
         public static MapStreamer Instance { get; private set; }
 
         sealed class Entry { public AsyncOperation Load; public bool Ready, Keep; public float LeftAt; }
@@ -32,7 +32,7 @@ namespace Larpilla.Maps
         /// <summary>0..1, straight from the loader. Used by the boot screen, which never invents progress.</summary>
         public float Progress(string map) => !maps.TryGetValue(map, out var e) ? 0f : e.Ready ? 1f : e.Load != null ? Mathf.Clamp01(e.Load.progress / 0.9f) * 0.99f : 0f;
 
-        /// <summary>Asks for a map. keep holds it in memory until released, which gates do while someone is near.</summary>
+        /// <summary>Asks for a map. keep holds it in memory until released.</summary>
         public void Request(string map, bool keep = false)
         {
             if (Array.IndexOf(All, map) < 0) return;
@@ -57,7 +57,7 @@ namespace Larpilla.Maps
         {
             string here = MapAtmosphere.CurrentMap;
             if (here.Length > 0) Request(here);
-            Request(Hub); // everything connects through the Den
+            Request(Hub); // home is always one button away
             foreach (var kv in maps)
             {
                 Entry e = kv.Value;

@@ -81,6 +81,7 @@ namespace UnityEngine
         static readonly System.Text.Json.JsonSerializerOptions O = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
         public static string ToJson(object o) => System.Text.Json.JsonSerializer.Serialize(o, o.GetType(), O); public static T FromJson<T>(string s) => System.Text.Json.JsonSerializer.Deserialize<T>(s, O);
     }
+    public static class PlayerPrefs { static readonly System.Collections.Generic.Dictionary<string, string> kept = new System.Collections.Generic.Dictionary<string, string>(); public static string GetString(string k, string d) => kept.TryGetValue(k, out var v) ? v : d; public static void SetString(string k, string v) => kept[k] = v; public static void Save() { } }
     public class TextAsset { public string text; public byte[] bytes; }
     public static class Resources { public static T Load<T>(string path) where T : class => null; }
     public static class Debug { public static void Log(object o) => Console.WriteLine(o); public static void LogWarning(object o) => Console.WriteLine("WARN " + o); public static void LogError(object o) => Console.WriteLine("ERROR " + o); }

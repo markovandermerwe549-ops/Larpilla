@@ -27,7 +27,22 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 | Press buttons and keys | Put the dot on them and **click** (or **F**) |
 | Menu | **Tab** or **Esc** |
 
-PC and headset players meet in rooms with a code.
+**The PC version is still 0.10.3.** It has no Grid yet and cannot join players who have 0.11 on their headset.
+
+**New in 0.11.0: the Grid (beta)**
+
+![Through the eyes of a monkey in the Grid, firing](Docs/Previews/Grid.jpg)
+
+- Press the big **GRID** button in the room. You land in a neon arena with a pistol in your hand, against everybody in your
+  room. Towers, ramps, launch pads, and cardboard apes to practice on. First to 15 points wins.
+- Mouths open **wide** when somebody talks, however softly.
+- **Roles.** The owner of the game can make people mod, admin, co-owner or beta tester, or give them a role with a name and
+  color of its own. It stands above their head in every room. Mods and up can kick and silence.
+- **Bans** work, without any server: they are signed by the owner and passed on from game to game.
+- The old game modes are gone. There is the room, and there is the Grid.
+- For Quest only so far. Everybody needs this version to meet.
+
+![Monkeys with their roles above their heads](Docs/Previews/Roles.jpg)
 
 **New in 0.10.3: legs**
 
@@ -61,11 +76,11 @@ PC and headset players meet in rooms with a code.
 
 ## Pictures
 
-Taken inside the game, version 0.10.2, before there were legs. The players are test copies of the game connected in one room, posing.
+Taken inside the game, most of them in version 0.10.2, before there were legs. The players are test copies of the game connected in one room, posing.
 
 | | |
 |---|---|
-| ![Six monkeys on the rug](Docs/Previews/Group.jpg)<br>Everybody in one room | ![A round of Infection](Docs/Previews/Infection.jpg)<br>Infection: the one on the left has it |
+| ![Six monkeys on the rug](Docs/Previews/Group.jpg)<br>Everybody in one room | ![The arena from a tower](Docs/Previews/Arena.jpg)<br>The Grid, from one of the towers |
 | ![The crown at the top of the climbing wall](Docs/Previews/Crown.jpg)<br>The real crown, at the top of the wall | ![The cardboard throne](Docs/Previews/Throne.jpg)<br>The cardboard throne |
 | ![A wizard at the computer](Docs/Previews/Computer.jpg)<br>Name, room code and colour | ![Two monkeys on the catwalk](Docs/Previews/Catwalk.jpg)<br>Up on the catwalk |
 | ![Six costumes](Docs/Previews/Costumes.jpg)<br>Costumes | ![The room from above](Docs/Previews/Room.jpg)<br>The room |

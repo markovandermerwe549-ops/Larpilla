@@ -83,6 +83,7 @@ def home(k):
     # who is here, and the notice wall
     k.box((5.965, .55, 1.02), (.05, 2.1, 1.44), 'steel', tint='#4a5058', lm=.6); k.mark('scoreboard', (5.92, .55, 1.02), -90, w=1.98, h=1.32)
     k.box((5.965, -2.2, 1.12), (.05, 2.4, 1.16), 'plywood', tint='#c7a679', lm=.8); [P.sign(k, n, (5.93, y, z), (s, s), yaw=-90, tilt=t) for n, y, z, s, t in (('rules', -1.55, 1.12, .92, 1), ('larp', -2.55, 1.20, .76, -4), ('wanted', -3.12, .92, .44, 6))]
+    k.mark('ownerwall', (5.93, 2.36, .62), -90, w=1.36, h=1.14)   # bare wall for everybody but the owner
     # cardboard throne
     k.box((4.6, -4.1, .20), (1.5, 1.4, .40), 'plywood', tint='#ead2a8', bevel=.01); k.box((4.6, -4.35, .62), (.95, .85, .46), 'cardboard', bevel=.012); k.box((4.6, -4.72, 1.20), (1.05, .14, 1.35), 'cardboard', bevel=.012)
     for x in (-1, 1): k.box((4.6 + x * .52, -4.32, .92), (.13, .82, .10), 'cardboard', lm=.4); k.tube([(4.6 + x * .50, -4.72, 1.86), (4.6 + x * .50, -4.72, 2.26)], [.10, .012], 'cardboard', 6, tint=SUN, lm=.3)
@@ -102,7 +103,7 @@ def extras(k):
     k.box((x, 5.93, 2.05), (1.7, .06, 1.10), 'plywood', tint=CREAM, lm=.9); k.box((x, 5.89, 1.90), (.56, .012, .42), 'plaster', tint=RED, collide=False, lm=.2); k.box((x, 5.88, 1.90), (.46, .012, .32), 'plaster', tint=CREAM, collide=False, lm=.2); a = np.linspace(0, 2 * np.pi, 17); k.tube([(x + .29 * np.cos(t), cy + .29 * np.sin(t), 1.60) for t in a], .022, 'steel', 6, tint='#ff7a2e', caps=False, lm=.1); k.box((x, 5.82, 1.59), (.14, .16, .05), 'steel', tint='#ff7a2e', lm=.1); k.mark('hoop', (x, cy, 1.60), 180, r=.28)
     for t in a[:-1:2]: k.tube([(x + .29 * np.cos(t), cy + .29 * np.sin(t), 1.59), (x + .17 * np.cos(t + .4), cy + .17 * np.sin(t + .4), 1.20)], .008, 'fabric', 4, tint=CREAM, collide=False, lm=.05, caps=False)
     # west wall: what to play, and costumes on low stands
-    k.box((-5.965, 3.75, 1.02), (.05, 1.86, 1.40), 'plywood', tint='#b98d5c', lm=.5); k.mark('modeboard', (-5.93, 3.75, 1.02), 90, w=1.7, h=1.24)
+    k.box((-5.965, 3.75, 1.02), (.05, 1.86, 1.40), 'plywood', tint='#b98d5c', lm=.5); k.mark('gridboard', (-5.93, 3.75, 1.02), 90, w=1.7, h=1.24, index=0)
     for i, y in enumerate((2.35, 1.45, .55)): k.cyl((-5.45, y, 0), .22, .46, 'cardboard', 12, lm=.6); k.cyl((-5.45, y, .46), .27, .05, 'plywood', 14, tint='#f0dcb4', lm=.5); k.mark('stand', (-5.45, y, .51), 90, index=i)
     k.box((-5.965, 1.45, 1.72), (.05, 2.7, .34), 'plaster', tint='#23282f', bevel=.01, lm=.7); k.mark('label', (-5.93, 1.45, 1.72), 90, item='COSTUMES', h=.21, index=0); trampoline(k, 4.35, 1.05, .85, .26, SUN, 7.0)
     for y in (2.35, 1.45, .55): k.light('POINT', (-4.9, y, 1.9), 9, '#ffe2b8', radius=.15)

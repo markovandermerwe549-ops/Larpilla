@@ -15,9 +15,9 @@ namespace Larpilla.UI
         static readonly (string title, string text)[] Pages =
         {
             ("VERY EARLY BETA", "LARPILLA is not finished. Things will break, look odd, change or disappear, and progress may be lost.\n\nYou play it as it is, without any promise that it works."),
-            ("BE KIND", "No bullying, hate, threats or slurs. No sexual content. No cheating or modded clients.\n\nPlayers who break this can be removed or banned. You can mute, block or report anyone at the board in the home room."),
-            ("PLAY SAFELY", "You must be 13 or older to play LARPILLA.\n\nClear the space around you and keep the headset's boundary on. Take breaks. Stop if you feel sick."),
-            ("YOUR INFORMATION", "The game keeps your name, colour, outfit and settings on this headset.\n\nOnline play uses Unity's services: other players see your name and hear your microphone. Never share your real name, school or address."),
+            ("BE KIND", "No bullying, hate, threats or slurs. No sexual content. No cheating or modded clients.\n\nWhoever breaks this can be banned from every room by the owner. You can mute and block anyone at the board in the home room."),
+            ("PLAY SAFELY", "You must be 13 or older to play LARPILLA.\n\nThe Grid is a cartoon shooting game: monkeys burst into stuffing and come right back.\n\nClear the space around you and keep the boundary on. Take breaks. Stop if you feel sick."),
+            ("YOUR INFORMATION", "The game keeps your name, color and settings on this device, and makes it a random player number, so that a role or a ban counts in every room.\n\nOnline play uses Unity's services. Others see your name and hear your microphone. Never share your real name, school or address."),
             ("ONE LAST THING", "Photos and videos you take are saved on your headset. Ask before you film friends.\n\nPress I AGREE to accept these terms and play. If you do not agree, press QUIT.")
         };
 

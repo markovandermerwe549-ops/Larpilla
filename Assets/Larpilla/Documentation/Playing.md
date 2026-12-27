@@ -28,6 +28,38 @@ It does three things and nothing else. Press **NAME**, type, press **ENTER**. Pr
 numbers, press **ENTER**: you join that room, or open it if nobody has. **ENTER** with no code takes you to a public room. The
 three sliders set your colour, red, green and blue, from 000 to 255.
 
+## The Grid (beta)
+
+Press the big **GRID** button in the room, or **GRID (BETA)** in the menu. You land in a floating arena with a pistol in your
+hand; whoever is in your room can join you there.
+
+| | Headset | At a desk |
+|---|---|---|
+| Shoot | Trigger | Left mouse button |
+| Load | B, or empty the magazine | R |
+| Other hand | Grab the pistol with it | |
+| Go home | **GO HOME** on the wall, or the menu | The same |
+
+First to 15 points wins. A shot in the body takes 25, a head shot 50, and you have 100. Whoever goes down is back after three
+seconds. The cardboard apes are for practice: they get up again.
+
+## Roles, and the owner's wall
+
+The owner can give people a role: **MOD**, **ADMIN**, **CO-OWNER**, **BETA TESTER**, or one with a name and a color of its own.
+It stands above their head and on the player board, in every room.
+
+| | |
+|---|---|
+| MOD | **KICK** and **SILENCE** on the player board. Kicked players cannot come back to that room |
+| ADMIN | The same, and mods have to listen as well |
+| CO-OWNER | The same, and admins have to listen as well |
+| BETA TESTER, and roles the owner made up | For show |
+
+The owner types the name **POPVR123567** on the computer. It asks for the owner code, once on every device. Then a board
+appears on the wall between the players and the camera, which nobody else can see: everybody in the room with a **BAN** button,
+a page for each person to give roles, **ROLES** to make your own, and **LIST** to take roles and bans back.
+Nobody else can use that name, or one that looks like it.
+
 ## The camera
 
 Take it off its shelf with grip, or call it with **CAMERA** on your wrist. Let go and it hangs in the air.
@@ -72,8 +104,8 @@ and write down who they see.
 
 ## Developer panel
 
-It opens in the editor and in development builds while you are alone. In a room it needs the *staff* right, which only
-the backend can grant and the room's host checks again.
+It opens in the editor and in development builds while you are alone. In a room it is for the owner, whose key
+the room's host checks, and for *staff* named by the backend. The owner's wall has a button for it.
 
 Statistics, collision and hand overlays, free camera, map and mode switching, toys, live movement tuning, network state
 and host log, LAN and test rooms, cosmetic try-on and model inspector, fog and flicker, shading quality.

@@ -5,7 +5,7 @@ namespace Larpilla.Maps
 {
     /// <summary>
     /// The air of one map: haze, sun glow, sky and ambience. Several maps can be loaded at once; the one the player is
-    /// standing in wins, and walking through a tunnel cross-fades between neighbours.
+    /// standing in wins.
     /// </summary>
     public sealed class MapAtmosphere : MonoBehaviour
     {
@@ -59,7 +59,7 @@ namespace Larpilla.Maps
 
         static void Blend(MapAtmosphere to)
         {
-            bool snap = Current == null;
+            bool snap = Current == null || to != Current; // nobody walks between maps: it is a jump, so the air changes with it
             if (to == null) return;
             if (to != Current) { Current = to; if (to.sky != null) RenderSettings.skybox = to.sky; }
             float k = snap ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 1.8f);
