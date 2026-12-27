@@ -5,7 +5,7 @@ You move with your arms. Everything else follows from that.
 
 Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mouse for testing.
 
-![A selfie with friends](Docs/Previews/Friends.jpg)
+![LARPILLA: seven plush monkeys in costumes under a cardboard title](Docs/Previews/Cover.jpg)
 
 ## [💬 Join the Discord](https://discord.gg/dTktWaMjhk)
 
