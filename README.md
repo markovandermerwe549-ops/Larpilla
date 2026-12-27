@@ -5,7 +5,7 @@ You move with your arms. Everything else follows from that.
 
 Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mouse for testing.
 
-![The room](Docs/Previews/Room.jpg)
+![A selfie with friends](Docs/Previews/Friends.jpg)
 
 ## [⬇ Download Larpilla.apk](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla.apk)
 
@@ -32,9 +32,16 @@ If it will not install over an older version, remove the old one first.
 - A camera you can grab: selfie, follow, through your eyes, photos and video.
 - Terms and conditions on the first start and after every update.
 
+## Pictures
+
+Taken inside the game, version 0.10.2. The players are test copies of the game connected in one room, posing.
+
 | | |
 |---|---|
-| ![The monkey](Docs/Previews/Character.jpg) | ![A selfie](Docs/Previews/Camera.jpg) |
+| ![Six monkeys on the rug](Docs/Previews/Group.jpg)<br>Everybody in one room | ![A round of Infection](Docs/Previews/Infection.jpg)<br>Infection: the one on the left has it |
+| ![The crown at the top of the climbing wall](Docs/Previews/Crown.jpg)<br>The real crown, at the top of the wall | ![The cardboard throne](Docs/Previews/Throne.jpg)<br>The cardboard throne |
+| ![A wizard at the computer](Docs/Previews/Computer.jpg)<br>Name, room code and colour | ![Two monkeys on the catwalk](Docs/Previews/Catwalk.jpg)<br>Up on the catwalk |
+| ![Six costumes](Docs/Previews/Costumes.jpg)<br>Costumes | ![The room from above](Docs/Previews/Room.jpg)<br>The room |
 
 ## Working on the game
 
