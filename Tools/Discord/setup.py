@@ -43,7 +43,7 @@ FUR = [('BLUE FUR', 0x2F86E8, '🔵'), ('RED FUR', 0xE83A2F, '🔴'), ('GREEN FU
 PLAYS_ON = [('QUEST 2', '🥽'), ('QUEST 3', '🥽'), ('QUEST 3S', '🥽'), ('PC', '💻'), ('PC VR', '🖥️')]; LIKES = [('CLIMBER', '🧗'), ('TAGGER', '🏃'), ('LARPER', '🎭'), ('PHOTOGRAPHER', '📸'), ('CHILLER', '😎'), ('SPEEDRUNNER', '⚡')]
 LIVES = [('EUROPE', '🏰'), ('AFRICA', '🦁'), ('NORTH AMERICA', '🗽'), ('SOUTH AMERICA', '🦜'), ('ASIA', '🐼'), ('OCEANIA', '🐨')]; PINGS = [('UPDATE PING', '📢'), ('EVENT PING', '🎉'), ('PLAY PING', '🎮')]
 ROLES += [(n, c, False, '0', '') for n, c, _ in FUR] + [(n, 0, False, '0', '') for g in (PLAYS_ON, LIKES, LIVES, PINGS) for n, _ in g]
-STICKERS = [('hi', 'Hi!', 'A red monkey waving', '👋'), ('chill', 'Chilling', 'A blue monkey sitting with its feet up', '😎'), ('jump', 'Yay!', 'A green monkey jumping for joy', '🎉'), ('champion', 'Champion', 'A yellow monkey in a cardboard crown', '👑')]
+STICKERS = [('hi', 'Hi!', 'A red monkey waving', '👋'), ('chill', 'Chilling', 'A blue monkey taking it easy', '😎'), ('jump', 'Yay!', 'A green monkey jumping for joy', '🎉'), ('champion', 'Champion', 'A yellow monkey in a cardboard crown', '👑')]
 SOUNDS = [('boing', '🦘'), ('win', '🏆'), ('tagged', '🏃'), ('treasure', '🍌'), ('nope', '🙅'), ('larpilla', '🐵')]
 QUESTIONS = [('What color is your monkey?', True, True, FUR), ('What do you play on?', False, True, PLAYS_ON), ('What do you want to hear about?', False, True, PINGS), ('What do you like doing?', False, False, LIKES), ('Where do you play? It helps to find people who are awake', True, False, LIVES)]   # only one answer, asked at the door
 TEXT, VOICE, GROUP, NEWS = 0, 2, 4, 5
@@ -98,11 +98,11 @@ Asking for a role is the slowest way to get one.'''),
 **Windows PC:** unzip it, open the LARPILLA folder and start Larpilla.exe. No headset needed. If Windows warns you, click *More info*, then *Run anyway*.
 
 It is free. Everybody needs the same version to meet. Only use the links below: anything else is not from us.'''),
-        'updates': dict(files=['legs.jpg'], content=f'''# LARPILLA {version}: legs!
-Your monkey can wear legs now. They walk, dangle when you jump, push against walls and stretch out when you sit still.
-**On or off:** press **LEGS** on the mirror, or in the menu.
+        'updates': dict(files=['news.jpg'], content=f'''# LARPILLA {version}
+**Hands on Quest** sit the way you hold the controllers now, and lie flat on what you touch.
+**Names** read the right way round in photos and videos.
+**Legs** are optional. Do not want them? Press **LEGS** on the mirror, or in the menu.
 
-Also fixed: hands on Quest, and names that read backwards in photos.
 Get it in {c('download')}. Your friends need it too, or you cannot meet.'''),
         'faq': dict(content=f'''# Questions everybody asks
 **Is it free?** Yes.
