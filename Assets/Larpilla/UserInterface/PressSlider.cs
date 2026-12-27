@@ -47,7 +47,7 @@ namespace Larpilla.UI
 
         void Update()
         {
-            var p = LocalPlayer.Instance; if (p == null || p.Body == null) return;
+            var p = LocalPlayer.Instance; if (p == null || p.Body == null || p.Input is DesktopPlayerInput) return; // a mouse drags it instead
             if (hand >= 0 && !On(p, hand, 1.6f)) { hand = -1; Sfx.Play("click", transform.position, 0.35f, 1.3f, 5f); Released?.Invoke(); }
             for (int h = 0; h < 2 && hand < 0; h++) if (On(p, h, 1f)) { hand = h; ticked = Value / 16; deep = 1f; Sfx.Play("click", transform.position, 0.45f, 0.9f, 5f); }
             if (hand < 0) return;

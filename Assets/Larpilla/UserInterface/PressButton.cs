@@ -50,7 +50,7 @@ namespace Larpilla.UI
             return best;
         }
         /// <summary>A finger sent to exactly this button by somebody at a desk. It sounds like any other press and never counts twice.</summary>
-        public void Poke() { if (!interactable || IsDown || Time.unscaledTime < readyAt) return; if (sound.Length > 0) Sfx.Play(sound, transform.position, 0.7f, 1f, 6f); Press(); }
+        public void Poke() { if (!interactable || IsDown || Time.unscaledTime < readyAt) return; if (sound.Length > 0) Sfx.Play(sound, transform.position, 0.7f, 1f, 6f); depth = size.z; Press(); }
 
         void Update()
         {
@@ -58,7 +58,8 @@ namespace Larpilla.UI
             frame = Time.frameCount;
             var p = LocalPlayer.Instance;
             if (p == null || p.Body == null) return;
-            Vector3 l = p.Fingertip(true), r = p.Fingertip(false);
+            // At a desk only the click counts: a hand on its way to one key brushes a row of others.
+            bool desk = p.Input is DesktopPlayerInput; Vector3 l = desk ? Vector3.one * 1e4f : p.Fingertip(true), r = desk ? l : p.Fingertip(false);
             for (int i = All.Count - 1; i >= 0; i--) if (i < All.Count) All[i].Check(p, l, r);
         }
 

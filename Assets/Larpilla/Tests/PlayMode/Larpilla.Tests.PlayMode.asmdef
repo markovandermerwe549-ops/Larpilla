@@ -11,7 +11,7 @@
         "Larpilla.Room",
         "UnityEngine.TestRunner",
         "Larpilla.Networking",
-        "Unity.Netcode.Runtime"
+        "Unity.Netcode.Runtime", "Unity.InputSystem"
     ],
     "overrideReferences": true,
     "precompiledReferences": [
