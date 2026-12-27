@@ -27,6 +27,8 @@ PC and headset players meet in rooms with a code.
 
 **New in 0.10.3: legs**
 
+![Monkeys with legs, sitting on the rug](Docs/Previews/Legs.jpg)
+
 - Your monkey can wear legs now. They clip on, so the monkey underneath is exactly the same. They walk, dangle when you
   jump, press against the wall when you climb, and stretch out when you sit still. Everybody in the room sees them.
 - **LEGS** on the mirror takes them off and puts them back on. It is in the menu too.
@@ -55,7 +57,7 @@ PC and headset players meet in rooms with a code.
 
 ## Pictures
 
-Taken inside the game, version 0.10.2. The players are test copies of the game connected in one room, posing.
+Taken inside the game, version 0.10.2, before there were legs. The players are test copies of the game connected in one room, posing.
 
 | | |
 |---|---|
