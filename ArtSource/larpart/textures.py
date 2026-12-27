@@ -180,7 +180,18 @@ def crystal():
 def rope():
     y, x = np.mgrid[0:N, 0:N] / N; s = (x * 8 + y * 8) % 1; tw = np.sin(np.pi * s); f = spectral(N, 1.2, 331, 20, 500, (1, 1)); st = np.abs(np.sin((x * 8 - y * 40) * np.pi)); c = mix(flat('#4b3a24'), flat('#b2965f'), np.clip(tw * .8 + .2 * st + .3 * (f - .5), 0, 1)); return c, .2 + .6 * tw + .1 * st + .1 * (f - .5), .95 * np.ones((N, N)), 16
 
-INTERIOR = [plaster, concrete_ceiling, floor_tile, concrete, steel, rust, planks, plywood, cardboard, hazard, fabric, rubber, wallpaper, carpet, ceiling_tile, brick]
+def srgb_(v): v = np.clip(v, 0, 1); return np.where(v <= .0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - .055)
+def lattice(n, size=2.): y, x = np.mgrid[0:N, 0:N] / N; f = lambda t: np.abs((t * n + .5) % 1 - .5) / n * size; return np.minimum(f(x), f(y)), np.maximum(f(x), f(y))   # metres to the nearest line, and to the nearest crossing
+def grid():
+    """Dark glass with a bright line every metre and a faint one every quarter. Given a glow, only the lines light up."""
+    d, e = lattice(2); q, _ = lattice(8); a = spectral(N, 1.8, 401, 3, 200); line = 1 - smooth(d, .010, .017); halo = .22 * np.exp(-d / .030) + .045 * np.exp(-d / .13); fine = .065 * (1 - smooth(q, .003, .007)); node = .55 * (1 - smooth(e, .030, .036)) * (d < .036); v = np.clip(np.maximum(line, node) + halo + fine, 0, 1)
+    return srgb_(np.stack([v * k + (.020 + .012 * a) * t for k, t in ((1., .8), (1., 1.), (1., 1.35))], -1)), .5 + .25 * line, np.clip(.30 + .25 * a + .3 * line, 0, 1), 2
+def gridlight():
+    """Pale panels for things to climb: half-metre cells, a heavy line on the metre and a small cross in each cell."""
+    d, e = lattice(2); h, _ = lattice(4); a = spectral(N, 1.7, 411, 3, 220); s = spectral(N, 2.4, 412, 1, 20); y, x = np.mgrid[0:N, 0:N] / N; cx, cy = np.abs((x * 4) % 1 - .5) * .5, np.abs((y * 4) % 1 - .5) * .5; plus = ((cx < .022) & (cy < .0035)) | ((cy < .022) & (cx < .0035)); line = 1 - smooth(d, .011, .018); thin = 1 - smooth(h, .004, .008); halo = .16 * np.exp(-d / .035); v = np.clip(line + .42 * thin + .35 * plus + halo, 0, 1); b = .098 + .024 * (a - .5) + .034 * (s - .5)
+    return srgb_(np.stack([b * t * (1 - v) + v for t in (.86, .96, 1.16)], -1)), .55 - .18 * thin + .20 * line, np.clip(.46 + .20 * a, 0, 1), 3
+
+INTERIOR = [plaster, concrete_ceiling, floor_tile, concrete, steel, rust, planks, plywood, cardboard, hazard, fabric, rubber, grid, carpet, gridlight, brick]
 NATURE = [bark, bark_pale, weathered, planks, grass, dirt, litter, moss, rock, boulder, snow, ice, cave, crystal, rope, plywood]
 URBAN = [asphalt, neon_panel, brick, concrete, steel, plaster, rubber, hazard, plywood, cardboard, fabric, floor_tile, rust, planks, grass, concrete_ceiling]
 
@@ -200,12 +211,12 @@ def build(fn):
     # normal map: RG = normal.xy, B = roughness, A = height (used for blending and wetness)
     return (c * 255 + .5).astype(np.uint8), np.dstack([(n[..., 0] * .5 + .5) * 255, (n[..., 1] * .5 + .5) * 255, np.clip(r, 0, 1) * 255, h * 255]).astype(np.uint8)
 
-def main(out):
+def main(out, only=()):
     from concurrent.futures import ProcessPoolExecutor
-    os.makedirs(out, exist_ok=True); fns = {f.__name__: f for f in INTERIOR + NATURE + URBAN}
+    os.makedirs(out, exist_ok=True); fns = {f.__name__: f for f in INTERIOR + NATURE + URBAN if not only or f.__name__ in only}
     with ProcessPoolExecutor(4) as ex: res = dict(zip(fns, ex.map(build, fns.values())))
     os.makedirs(out + '/layers', exist_ok=True)
     for k, (c, n) in res.items(): cv2.imwrite(f'{out}/layers/{k}_c.png', c[..., ::-1]); cv2.imwrite(f'{out}/layers/{k}_n.png', n[..., [2, 1, 0, 3]])
     json.dump({'interior': [f.__name__ for f in INTERIOR], 'nature': [f.__name__ for f in NATURE], 'urban': [f.__name__ for f in URBAN]}, open(out + '/layers.json', 'w'), indent=1)
     return res
-if __name__ == '__main__': pack(paths.CACHE + '/tex', paths.ASSETS + '/Textures') if sys.argv[1:] == ['pack'] else main(paths.CACHE + '/tex')
+if __name__ == '__main__': pack(paths.CACHE + '/tex', paths.ASSETS + '/Textures') if sys.argv[1:] == ['pack'] else main(paths.CACHE + '/tex', sys.argv[1:])

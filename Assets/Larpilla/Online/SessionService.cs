@@ -4,7 +4,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using Larpilla.GameModes;
 using Larpilla.Networking;
 using Larpilla.Room;
 using Unity.Services.Authentication;
@@ -86,7 +85,7 @@ namespace Larpilla.Online
         void Ready(bool isPrivate)
         {
             room.transport.UseWebSockets = webSockets;
-            room.Prepare(new RoomRules { Private = isPrivate, Code = isPrivate ? code : "", RoomId = Guid.NewGuid().ToString("N"), AllowDesktop = isPrivate || Pool == "desk", RequirePass = !isPrivate && key.Modulus != null, ServerKey = key, Mode = ModeView.Mode }, AuthenticationService.Instance.PlayerId);
+            room.Prepare(new RoomRules { Private = isPrivate, Code = isPrivate ? code : "", RoomId = Guid.NewGuid().ToString("N"), AllowDesktop = isPrivate || Pool == "desk", RequirePass = !isPrivate && key.Modulus != null, ServerKey = key }, AuthenticationService.Instance.PlayerId);
         }
 
         static NetworkOptions Wires(bool web) => new NetworkOptions { RelayProtocol = web ? RelayProtocol.WSS : RelayProtocol.DTLS };

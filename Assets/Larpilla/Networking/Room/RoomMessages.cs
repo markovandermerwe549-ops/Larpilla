@@ -7,14 +7,11 @@ namespace Larpilla.Room
     public enum RoomMessage : byte
     {
         // player to host
-        Pose = 1, Report, Vote, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, SetVar, Answer, Voice,
+        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice,
         // host to player
-        Welcome = 32, Joined, Left, LooksChanged, Poses, Mode, ModeEvent, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Votes, Creature, Pull, Var, Challenge, Said
+        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said
     }
 
-    public enum WorldReport : byte { Touched, Lava, Checkpoint, Objective }
-    /// <summary>Small numbers the whole room shares.</summary>
-    public enum RoomVar : byte { GravityTenths, Count }
     public enum ModerateAction : byte { Remove, Pull }
 
     /// <summary>What everyone in the room knows about a player.</summary>
@@ -29,7 +26,7 @@ namespace Larpilla.Room
         /// <summary>Known to the host only: what they have earned, and what they asked to wear.</summary>
         public uint Unlocks = 1; public ushort[] Wanted = Array.Empty<ushort>();
 
-        /// <summary>Id used by game modes. Zero means nobody, so slots are shifted by one.</summary>
+        /// <summary>Id used by the rules. Zero means nobody, so slots are shifted by one.</summary>
         public ulong Id => (ulong)(Slot + 1);
 
         public void Write(NetWriter w)
@@ -49,7 +46,7 @@ namespace Larpilla.Room
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 6;
+        public const ushort ProtocolVersion = 7;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";

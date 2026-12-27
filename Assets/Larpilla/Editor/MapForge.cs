@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Larpilla.Arena;
 using Larpilla.Audio;
 using Larpilla.Cosmetics;
 using Larpilla.Maps;
@@ -54,7 +55,7 @@ namespace Larpilla.EditorTools
         static void World(Job j)
         {
             string name = j.Map.name, atlas = Forge.Root + "Textures/T_" + AtlasName(j.Map.atlas); var a = Forge.Load<Texture2D>(j.Folder + $"T_{name}_LightA.png"); var b = Forge.TryLoad<Texture2D>(j.Folder + $"T_{name}_LightB.png"); float flip = Forge.RowFlip();
-            var ground = Forge.Mat($"M_{name}_World", "Larpilla/World", m => { m.SetTexture("_Albedo", Forge.Load<Texture2DArray>(atlas + "_Albedo.jpg")); m.SetTexture("_Surface", Forge.Load<Texture2DArray>(atlas + "_Surface.jpg")); m.SetTexture("_LightA", a); m.SetTexture("_LightB", b != null ? b : Texture2D.blackTexture); m.SetFloat("_LightRange", 6f); m.SetFloat("_RowFlip", flip); m.SetFloat("_Sheen", name == "City" || name == "Caves" ? 1.5f : name == "Den" ? 0.6f : 1f); if (name == "Den") m.SetFloat("_Detail", 0.55f); });
+            var ground = Forge.Mat($"M_{name}_World", "Larpilla/World", m => { m.SetTexture("_Albedo", Forge.Load<Texture2DArray>(atlas + "_Albedo.jpg")); m.SetTexture("_Surface", Forge.Load<Texture2DArray>(atlas + "_Surface.jpg")); m.SetTexture("_LightA", a); m.SetTexture("_LightB", b != null ? b : Texture2D.blackTexture); m.SetFloat("_LightRange", 6f); m.SetFloat("_RowFlip", flip); m.SetFloat("_Joins", Forge.Meshes(j.Folder + name + ".fbx").Any(k => k.Key.StartsWith("World") && k.Value.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord4)) ? 1f : 0f); m.SetFloat("_Sheen", name == "Grid" ? 0.35f : name == "City" || name == "Caves" ? 1.5f : name == "Den" ? 0.6f : 1f); if (name == "Den") m.SetFloat("_Detail", 0.55f); });
             var leaves = Forge.Mat($"M_{name}_Foliage", "Larpilla/Foliage", m => { m.SetFloat("_Wind", name == "Mountains" ? 0.12f : 0.35f); m.SetColor("_Fire", PulseColour(j.Map.pulse)); });
             var parent = Forge.Child(j.Root, "World").transform; var all = new Bounds(); bool any = false;
             foreach (var kv in Forge.Meshes(j.Folder + name + ".fbx"))
@@ -94,7 +95,7 @@ namespace Larpilla.EditorTools
             var m = j.Map; var pulse = j.Root.gameObject.AddComponent<LightPulse>(); pulse.pattern = (LightPulse.Pattern)Enum.Parse(typeof(LightPulse.Pattern), AtlasName(m.pulse)); pulse.targets = j.Pulsing.ToArray();
             var volume = j.Root.gameObject.AddComponent<LightVolume>(); volume.data = Forge.Load<TextAsset>(j.Folder + m.name + "_LightVolume.bytes"); volume.pulse = pulse;
             var air = j.Air = j.Root.gameObject.AddComponent<MapAtmosphere>(); air.mapName = m.name; air.bounds = m.Bounds; air.fog = m.fog; air.fogSun = m.fogSun; air.skyTop = m.skyTop; air.skyLow = m.skyLow; air.fogDensity = m.fogDensity; air.skyStrength = m.skyStrength; air.sun = m.sun.normalized; air.outdoors = m.outdoors;
-            bool night = m.name == "City"; air.sky = Forge.Mat($"M_Sky_{m.name}", "Larpilla/Sky", k => { k.SetTexture("_Noise", Forge.Tex("T_Noise")); k.SetColor("_Top", m.skyTop.gamma); k.SetColor("_Low", m.skyLow.gamma); k.SetFloat("_Strength", m.skyStrength); k.SetFloat("_Stars", night ? 0.8f : 0f); k.SetFloat("_CloudAmount", !m.outdoors ? 0f : night ? 0.5f : 0.35f); k.SetColor("_Cloud", night ? new Color(0.32f, 0.17f, 0.42f) : m.name == "Mountains" ? Color.white : new Color(1f, 0.8f, 0.66f)); }); RenderSettings.skybox = air.sky;
+            bool night = m.name is "City" or "Grid"; air.sky = Forge.Mat($"M_Sky_{m.name}", "Larpilla/Sky", k => { k.SetTexture("_Noise", Forge.Tex("T_Noise")); k.SetColor("_Top", m.skyTop.gamma); k.SetColor("_Low", m.skyLow.gamma); k.SetFloat("_Strength", m.skyStrength); k.SetFloat("_Stars", night ? 0.8f : 0f); k.SetFloat("_CloudAmount", !m.outdoors ? 0f : night ? 0.5f : 0.35f); k.SetColor("_Cloud", night ? new Color(0.32f, 0.17f, 0.42f) : m.name == "Mountains" ? Color.white : new Color(1f, 0.8f, 0.66f)); }); RenderSettings.skybox = air.sky;
         }
 
         // ---- things ------------------------------------------------------------------------------------------------
@@ -104,14 +105,14 @@ namespace Larpilla.EditorTools
         /// <summary>What to build for each kind of mark. Null: the mark is only information for the rules or the tests.</summary>
         static readonly Dictionary<string, Action<Job, MapMark>> Kinds = new Dictionary<string, Action<Job, MapMark>>
         {
-            ["spawn"] = null, ["entry"] = null, ["hide"] = null, ["shop"] = null, ["patrol"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, ["checkpoint"] = null, // the last three are placed all at once, from the same facts the host uses
-            ["computer"] = (j, m) => Put(j, m, "Computer"), ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["fuse"] = (j, m) => Put(j, m, "FuseBox").GetComponent<FuseBox>().index = m.index, ["exit"] = (j, m) => Put(j, m, "ExitDoor"), ["gravitydial"] = (j, m) => Put(j, m, "GravityDial"),
-            ["scoreboard"] = (j, m) => Put(j, m, "Scoreboard").GetComponent<Scoreboard>().size = Size(m), ["modeboard"] = (j, m) => Put(j, m, "ModeBoard").GetComponent<ModeBoard>().size = Size(m), ["parkourboard"] = (j, m) => Put(j, m, "ParkourBoard").GetComponent<ParkourBoard>().size = Size(m), ["arcade"] = (j, m) => Put(j, m, "ReflexWall").GetComponent<ReflexWall>().size = Size(m), ["dispenser"] = (j, m) => Put(j, m, "ToyDispenser").GetComponent<ToyDispenser>().size = Size(m),
-            ["board"] = (j, m) => Put(j, m, "NoticeBoard"), ["stand"] = (j, m) => Put(j, m, "ShopStand").GetComponent<ShopStand>().index = m.index, ["campfire"] = (j, m) => Put(j, m, "Campfire"), ["hearth"] = (j, m) => Put(j, m, "Hearth"),
+            ["spawn"] = null, ["entry"] = null, ["shop"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, // the last two are placed all at once, from the same facts the host uses
+            ["computer"] = (j, m) => Put(j, m, "Computer"), ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["gridboard"] = (j, m) => { var b = Put(j, m, "GridBoard").GetComponent<GridBoard>(); b.size = Size(m); b.leave = m.index == 1; }, ["target"] = (j, m) => Put(j, m, "PracticeTarget"), ["gridcube"] = (j, m) => Put(j, m, "GridCube"), ["music"] = Music,
+            ["scoreboard"] = (j, m) => Put(j, m, "Scoreboard").GetComponent<Scoreboard>().size = Size(m), ["arcade"] = (j, m) => Put(j, m, "ReflexWall").GetComponent<ReflexWall>().size = Size(m),
+            ["stand"] = (j, m) => Put(j, m, "ShopStand").GetComponent<ShopStand>().index = m.index, ["campfire"] = (j, m) => Put(j, m, "Campfire"), ["hearth"] = (j, m) => Put(j, m, "Hearth"),
             ["ropeswing"] = (j, m) => { var g = Put(j, m, "RopeSwing"); float k = m.length > 0f ? m.length / 4f : 1f; g.transform.localScale = new Vector3(1f, k, 1f); g.GetComponent<Pendulum>().length = 4f * k; }, ["swing"] = (j, m) => Put(j, m, "Swing"),
             ["platform"] = (j, m) => { var p = Put(j, m, "MovingPlatform").GetComponent<MovingPlatform>(); p.distance = m.length; p.phase = m.index / 3f; p.period = 9f + m.index * 1.5f; },
             ["launchpad"] = (j, m) => Put(j, m, "LaunchPad").GetComponent<Launcher>().speed = m.height, ["trampoline"] = (j, m) => { var l = Empty(j, m, "Trampoline").AddComponent<Launcher>(); l.spring = true; l.radius = m.radius; l.speed = m.height; },
-            ["watervolume"] = (j, m) => { var w = Empty(j, m, "Water").AddComponent<WaterVolume>(); w.radius = m.radius; w.depth = m.depth; }, ["gravity"] = (j, m) => Empty(j, m, "Gravity Chamber").AddComponent<GravityZone>().size = new Vector3(m.width, m.height, m.length),
+            ["watervolume"] = (j, m) => { var w = Empty(j, m, "Water").AddComponent<WaterVolume>(); w.radius = m.radius; w.depth = m.depth; },
             ["zipline"] = (j, m) => { var z = Empty(j, m, "Zip Line").AddComponent<ZipLine>(); z.end = m.target; z.whirr = Forge.Speaker(Forge.Child(z.transform, "Whirr"), Forge.Loop("zip"), 0f, 0.6f, 1f, 12f); },
             ["gate"] = Gate, ["mirror"] = Mirror, ["hoop"] = Hoop, ["cabinet"] = Cabinet, ["secret"] = Treasure, ["crown"] = Treasure, ["ambience"] = Ambience, ["echo"] = (j, m) => Echo(j, m.position, m.radius, m.radius * 2f, AudioReverbPreset.StoneCorridor),
             ["waterfall"] = Waterfall, ["sunshaft"] = Shaft, ["fireflies"] = Fireflies, ["drips"] = Drips, ["leaves"] = (j, m) => Weather(j, 1, 6f, 7f, 0.11f, 10f, new Color(0.85f, 0.55f, 0.22f), new Vector3(-0.5f, -1.1f, -0.4f), new Vector3(0.6f, -0.6f, 0.6f), 0.7f, null), ["snowfall"] = (j, m) => Weather(j, 2, 80f, 6f, 0.035f, 7f, Color.white, new Vector3(-0.9f, -1.6f, -0.6f), new Vector3(0.3f, -1.0f, 0.4f), 0.35f, null), ["rain"] = Rain
@@ -176,6 +177,8 @@ namespace Larpilla.EditorTools
             bool bed = Alone.Contains(m.item); var g = Empty(j, m, "Sound of " + m.item); var s = bed ? Forge.Speaker(g, Forge.Loop(m.item), 0.55f, 0f) : Forge.Speaker(g, Forge.Loop(m.item), 0.8f, 1f, 3f, m.item == "wind" ? 42f : 28f); j.Ambience.Add(s);
             if (bed && !j.Map.outdoors) Echo(j, j.Map.Bounds.center, j.Map.Bounds.extents.magnitude * 0.7f, j.Map.Bounds.extents.magnitude, m.item == "cave" ? AudioReverbPreset.Cave : m.item == "hangar" ? AudioReverbPreset.Hangar : AudioReverbPreset.CarpetedHallway);
         }
+        /// <summary>Music that belongs to one map: as loud everywhere in it, silent outside, and turned down with the music slider.</summary>
+        static void Music(Job j, MapMark m) { var g = Empty(j, m, "Music"); var s = Forge.Speaker(g, Forge.Loop(m.item), 0.5f, 1f, 24f, 60f, true); s.spread = 180f; var v = g.AddComponent<VolumeFollower>(); v.music = true; v.loudness = 0.5f; }
         static void Echo(Job j, Vector3 at, float near, float far, AudioReverbPreset kind) { var z = Forge.Child(j.Things, "Echo", at).AddComponent<AudioReverbZone>(); z.reverbPreset = kind; z.minDistance = near; z.maxDistance = far; }
 
         static void Waterfall(Job j, MapMark m)
@@ -228,20 +231,6 @@ namespace Larpilla.EditorTools
         static void Together(Job j)
         {
             foreach (var p in j.Facts.props) { var g = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Resources + "Toys/" + p.kind + ".prefab"), j.Things); g.transform.position = p.at; g.GetComponent<Throwable>().id = (ushort)p.id; }
-            var gates = j.Of("checkpoint").ToArray();
-            if (gates.Length > 0)
-            {
-                var course = Forge.Child(j.Things, "Course").AddComponent<ParkourCourse>(); course.radius = gates[0].radius; var spots = new List<Transform>(); var rings = new List<Renderer>();
-                for (int i = 0; i < gates.Length; i++)
-                {   // every ring faces along the way you run through it
-                    Vector3 way = gates[Mathf.Min(i + 1, gates.Length - 1)].position - gates[Mathf.Max(i - 1, 0)].position; way.y = 0f; var g = Forge.Use("Checkpoint", course.transform, gates[i].position, Quaternion.LookRotation(way.normalized)); g.name = i == 0 ? "Start" : "Gate " + i; spots.Add(g.transform); rings.Add(g.GetComponentsInChildren<Renderer>().First(r => r.name == "body"));
-                }
-                course.gates = spots.ToArray(); course.rings = rings.ToArray();
-            }
-            if (j.Of("patrol").Any()) Forge.Use("Understudy", j.Things, j.Of("patrol").First().position, Quaternion.identity);
-            var lava = Forge.Child(j.Root, "Lava").AddComponent<LavaFloor>(); lava.level = j.Facts.lava; lava.hidden = j.Map.Bounds.min.y - 4f; Vector3 c = j.Map.Bounds.center, size = j.Map.Bounds.size;
-            var flat = Forge.Keep("Sheet", () => { var v = new List<Vector3>(); var t = new List<int>(); const int N = 8; for (int y = 0; y <= N; y++) for (int x = 0; x <= N; x++) v.Add(new Vector3(x / (float)N - 0.5f, 0f, y / (float)N - 0.5f)); for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { int a = y * (N + 1) + x, b = a + N + 1; t.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 }); } var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m; });
-            var top = Forge.Child(lava.transform, "Surface", new Vector3(c.x, lava.hidden, c.z)); top.transform.localScale = new Vector3(size.x, 1f, size.z); lava.surface = Forge.Skin(top, flat, Forge.Mat("M_Lava", "Larpilla/Lava", m => m.SetTexture("_Noise", Forge.Tex("T_Noise")))); lava.surface.enabled = false; lava.bubbling = Forge.Speaker(lava.gameObject, Forge.Loop("lava"), 0f, 0f);
         }
     }
 }

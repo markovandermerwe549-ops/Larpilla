@@ -476,8 +476,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.UI.WristMenu
   player: {fileID: 5027938918575934800}
-  home: {x: 0, y: 1, z: 0}
-  homeYaw: 0
 --- !u!1 &3989658015312512168
 GameObject:
   m_ObjectHideFlags: 0
@@ -650,6 +648,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.UI.Vignette
   player: {fileID: 5027938918575934800}
   material: {fileID: 2100000, guid: 62e2be137d47a7a30ba1919e65f6e97d, type: 2}
+  Out: 0
 --- !u!1 &4839094573848639357
 GameObject:
   m_ObjectHideFlags: 0
@@ -707,7 +706,8 @@ GameObject:
   - component: {fileID: 3892848654518423011}
   - component: {fileID: 5027938918575934800}
   - component: {fileID: 3313544104527396871}
-  - component: {fileID: 5934037129639859778}
+  - component: {fileID: 8508077913463442249}
+  - component: {fileID: 4233382027655549213}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -735,6 +735,7 @@ Transform:
   - {fileID: 4698452199453335795}
   - {fileID: 1927753646726237993}
   - {fileID: 8405820034446990680}
+  - {fileID: 7490795560937355099}
   - {fileID: 4964281626037744072}
   - {fileID: 775475503548051439}
   - {fileID: 4709452296727856511}
@@ -763,7 +764,6 @@ MonoBehaviour:
   leftBody: {fileID: 3867101642748394593}
   rightBody: {fileID: 5800535076109890431}
   torsoBody: {fileID: 3740833647586419927}
-  SpeedFactor: 1
   Held: 0
   Face: 0
   VoiceLevel: 0
@@ -783,7 +783,7 @@ MonoBehaviour:
   loose:
     serializedVersion: 2
     m_Bits: 1280
---- !u!114 &5934037129639859778
+--- !u!114 &8508077913463442249
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -792,11 +792,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 5219017193766982621}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e1aba0da4e3da5ef4ac6820e8715ce38, type: 3}
+  m_Script: {fileID: 11500000, guid: a69c2580a911a685396b94acf2ab8adc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Player.ModePresenter
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Arena.GridPresenter
   player: {fileID: 5027938918575934800}
   toast: {fileID: 976883078313851982}
+  ring: {fileID: 789825561281964583}
+--- !u!114 &4233382027655549213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5219017193766982621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 158c1d7e8c153ab71a9755f9bb2cb6ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Arena.Shooter
+  player: {fileID: 5027938918575934800}
+  prefab: {fileID: 6481785899292846259, guid: a081916b85ffd0e8d8723ea2018dce0c, type: 3}
+  outfit: {fileID: 1675021472623307306}
 --- !u!1 &5240151488920328211
 GameObject:
   m_ObjectHideFlags: 0
@@ -957,12 +973,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 5d249f32-6f5b-43b3-98e6-171f7e7cee9c
+      m_Id: 92813fac-9acf-41c0-9f51-15449b0db402
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: ee5453e4-ca6c-4384-a241-463dfab257cd
+        m_Id: ad126b92-b633-4e91-ba21-7a8952e60567
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -978,12 +994,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 6ed7d490-6b78-4773-8d9a-3690ac1592f2
+      m_Id: 9552cae8-50a4-40f2-aa69-1a535e54d366
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: b9f9cab3-69ba-4da4-b452-4334e19bf327
+        m_Id: 38cb2538-d862-401a-9582-d3581fd39186
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -999,12 +1015,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: c1ad0bbb-5160-4463-82c1-aca8e4f66e77
+      m_Id: cd96ba7e-5e0e-42ee-9853-f4a5155df0e8
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 197fe28c-39de-44f7-a73e-73a560961ee2
+        m_Id: e1d63076-220f-485c-83fc-73e09484f4d1
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -1018,7 +1034,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 23e93580-b268-434e-b06e-37c661cbd749
+    m_Id: 162b9a8a-50b3-40c4-84da-7f306045fa0e
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1028,7 +1044,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: b3d15ed0-0362-496a-9165-d14a8fc8e413
+    m_Id: 94ab51d1-2fe6-4ce9-a2da-fdb950c45844
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1261,6 +1277,68 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1001 &999363283281687857
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3892848654518423011}
+    m_Modifications:
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827084080179616343, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+      propertyPath: m_Name
+      value: ShotEffects
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+--- !u!4 &7490795560937355099 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7650161403250917994, guid: 2c77c09b77bc879a78cbb16f38d08711, type: 3}
+  m_PrefabInstance: {fileID: 999363283281687857}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1689351930970865741
 PrefabInstance:
   m_ObjectHideFlags: 0

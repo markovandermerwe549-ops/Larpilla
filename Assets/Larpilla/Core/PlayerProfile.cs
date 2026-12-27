@@ -22,8 +22,7 @@ namespace Larpilla
         public uint unlocks = 1;
         public string friendCode = "";
         public string[] friends = Array.Empty<string>();
-        public int region, tags, survived, laps;
-        public float bestLap, metresClimbed;
+        public int region, tags, wins;
 
         public static event Action Changed;
         static PlayerProfile current;

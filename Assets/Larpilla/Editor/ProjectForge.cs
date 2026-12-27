@@ -40,7 +40,7 @@ namespace Larpilla.EditorTools
 
         static void LayersAndPhysics()
         {
-            Settings("ProjectSettings/TagManager.asset", s => { var l = s.FindProperty("layers"); foreach (var (i, n) in new[] { (Layers.Loose, "Loose"), (Layers.Body, "Body"), (Layers.Block, "Block"), (Layers.Stage, "Stage"), (Layers.Private, "Private") }) l.GetArrayElementAtIndex(i).stringValue = n; });
+            Settings("ProjectSettings/TagManager.asset", s => { var l = s.FindProperty("layers"); foreach (var (i, n) in new[] { (Layers.Loose, "Loose"), (Layers.Body, "Body"), (Layers.Block, "Block"), (Layers.Stage, "Stage"), (Layers.Private, "Private"), (Layers.Target, "Target") }) l.GetArrayElementAtIndex(i).stringValue = n; });
             UnityEngine.Physics.defaultContactOffset = 0.005f; UnityEngine.Physics.sleepThreshold = 0.01f; UnityEngine.Physics.bounceThreshold = 0.6f; UnityEngine.Physics.reuseCollisionCallbacks = true; Settings("ProjectSettings/TimeManager.asset", s => { var p = s.FindProperty("Fixed Timestep"); if (p != null && p.propertyType == SerializedPropertyType.Float) p.floatValue = 1f / 72f; });
         }
 

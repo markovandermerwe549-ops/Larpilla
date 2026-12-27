@@ -31,9 +31,7 @@ namespace Larpilla.Player
         public PhysicsWorld World { get; private set; }
         public bool IsVR => Input != null && Input.IsVR;
 
-        /// <summary>Launch limit multiplier from the game mode: chasers are a touch quicker.</summary>
-        public float SpeedFactor = 1f;
-        /// <summary>Frozen, downed, waiting to seek, or in a menu.</summary>
+        /// <summary>Knocked down, reading the terms, or flying the free camera.</summary>
         public bool Held;
         public Expression Face;
         public float VoiceLevel;
@@ -42,6 +40,13 @@ namespace Larpilla.Player
         public Quaternion RightHandRotation => Body.Yaw * Frame.RightRotation;
         /// <summary>Where the index finger points from, for pressing things.</summary>
         public Vector3 Fingertip(bool left) => (left ? Body.Left.Position : Body.Right.Position) + (left ? LeftHandRotation : RightHandRotation) * new Vector3(0f, -0.012f, 0.085f);
+
+        /// <summary>Which way a pistol in this hand points.</summary>
+        public Quaternion Aim(bool left) { var q = left ? Frame.LeftAim : Frame.RightAim; return Body.Yaw * (q.x == 0f && q.y == 0f && q.z == 0f && q.w == 0f ? left ? Frame.LeftRotation : Frame.RightRotation : q); }
+        struct Holding { public bool on; public Quaternion turn; public Vector3 shift; public FingerPose fingers; }
+        readonly Holding[] holding = new Holding[2];
+        /// <summary>A hand that has to close round something shows that instead of what the controller does. Say so every frame.</summary>
+        public void Hold(bool left, Quaternion turn, Vector3 shift, FingerPose fingers) => holding[left ? 0 : 1] = new Holding { on = true, turn = turn, shift = shift, fingers = fingers };
 
         public event Action MenuPressed, DeveloperPressed;
         /// <summary>A hand met a surface: which hand, the contact, the speed.</summary>
@@ -131,12 +136,24 @@ namespace Larpilla.Player
         void LateUpdate()
         {
             if (!ready) return;
-            avatar.Show(new RigSnapshot
+            var show = new RigSnapshot
             {
                 Time = Time.time, Head = Body.HeadPosition, HeadRotation = Body.Yaw * Frame.HeadRotation, Velocity = Body.Velocity,
                 Left = Body.Left.Position, Right = Body.Right.Position, LeftRotation = LeftHandRotation, RightRotation = RightHandRotation,
                 LeftFingers = Frame.LeftFingers, RightFingers = Frame.RightFingers, LeftTouching = Body.Left.Touching, RightTouching = Body.Right.Touching, Voice = VoiceLevel, Face = Face
-            }, Time.deltaTime);
+            };
+            Plant(0, Body.Left, ref show.LeftRotation, ref show.Left); Plant(1, Body.Right, ref show.RightRotation, ref show.Right);
+            if (holding[0].on) { show.LeftRotation = holding[0].turn; show.Left += holding[0].shift; show.LeftFingers = holding[0].fingers; holding[0].on = false; }
+            if (holding[1].on) { show.RightRotation = holding[1].turn; show.Right += holding[1].shift; show.RightFingers = holding[1].fingers; holding[1].on = false; }
+            avatar.Show(show, Time.deltaTime);
+        }
+
+        readonly float[] flat = new float[2]; readonly Vector3[] against = { Vector3.up, Vector3.up };
+        /// <summary>A palm that touches something lies flat on it, however the wrist is turned.</summary>
+        void Plant(int h, in HandContact c, ref Quaternion hand, ref Vector3 at)
+        {
+            float dt = Time.deltaTime; if (c.Touching) against[h] = flat[h] <= 0f ? c.Normal : Vector3.Slerp(against[h], c.Normal, 1f - Mathf.Exp(-dt * 20f)); flat[h] = Mathf.MoveTowards(flat[h], c.Touching ? 1f : 0f, dt * (c.Touching ? 14f : 7f)); if (flat[h] <= 0f) return;
+            float k = Mathf.SmoothStep(0f, 1f, flat[h]); hand = Quaternion.Slerp(hand, HandFrame.Flat(hand, against[h], Body.Yaw * Frame.HeadRotation * Vector3.forward), k); at -= against[h] * (0.012f * k);
         }
 
         void FixedUpdate()
@@ -157,7 +174,7 @@ namespace Larpilla.Player
         {
             var basis = settings != null ? settings.tuning : null;
             if (basis == null) return;
-            live.maxLaunchSpeed = basis.maxLaunchSpeed * SpeedFactor;
+            live.maxLaunchSpeed = basis.maxLaunchSpeed;
             float arms = PlayerProfile.Current.settings.ArmScale;
             if (arms != armScaleSeen) { armScaleSeen = arms; live.armScale = arms; live.maxReach = basis.maxReach * arms; live.ClampToFairRange(); }
         }

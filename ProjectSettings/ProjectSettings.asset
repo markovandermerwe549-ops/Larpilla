@@ -173,7 +173,6 @@ PlayerSettings:
     Android: com.larpilla.vr
     Standalone: com.larpilla.vr
   buildNumber:
-    Standalone: 0
     VisionOS: 0
     iPhone: 0
     tvOS: 0

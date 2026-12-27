@@ -21,13 +21,12 @@ namespace Larpilla.Room
         /// <summary>Public key of the backend. Without one nobody can prove anything, so nobody has rights or trophies.</summary>
         public RSAParameters ServerKey;
         public Func<long> UnixNow = () => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        public GameModeId Mode;
     }
 
     /// <summary>
     /// The room's referee. One machine runs it; everyone, including that machine's own player, talks to it through
-    /// messages. It decides who gets in, relays movement it believes, runs the round, and never takes a client's word
-    /// for a tag, an outfit or a privilege.
+    /// messages. It decides who gets in, relays movement it believes, runs the Grid, and never takes a client's word
+    /// for a hit, an outfit or a privilege.
     /// </summary>
     public sealed class RoomHost
     {
@@ -39,7 +38,7 @@ namespace Larpilla.Room
             public ulong Client; public PlayerCard Card; public bool HasPose;
             public readonly MovementValidator Check = new MovementValidator();
             internal readonly byte[] raw = new byte[RigSnapshot.Size];
-            internal float sentTime = -1f, tokens = 30f, refill, lava, heldFor, abuse, speech = 30f, spokeAt; internal int fresh, vote = -1, spawned; internal Vector3 heldAt; internal bool held;
+            internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f; internal int fresh, spawned;
             internal readonly int[] shown = new int[Seats];
         }
 
@@ -51,12 +50,11 @@ namespace Larpilla.Room
         readonly Dictionary<ushort, PropState> props = new Dictionary<ushort, PropState>();
         readonly Dictionary<ushort, (byte kind, string owner)> spawned = new Dictionary<ushort, (byte, string)>();
         readonly NetWriter w = new NetWriter(1400);
-        readonly List<(ulong, Vector3, float)> prey = new List<(ulong, Vector3, float)>(Seats);
-        readonly byte[] vars = { 2 };
-        GameMode mode; CreatureBrain creature; int sentVersion = -1, tick, nextProp = FirstSpawnedProp; float now, poseClock, modeClock, syncClock, creatureClock, lastSwitch = -99f; bool woke;
+        int sentVersion = -1, tick, nextProp = FirstSpawnedProp; float now, poseClock, gridClock, syncClock;
 
-        public GameMode Mode => mode;
-        public CreatureBrain Creature => creature;
+        public GridRules Grid { get; } = new GridRules();
+        /// <summary>Whether nothing solid stands between two points of the arena. The host's own machine answers, if it has the arena loaded.</summary>
+        public Func<Vector3, Vector3, bool> Clear = (a, b) => true;
         public RoomRules Rules => rules;
         public int Count { get { int n = 0; foreach (var s in seats) if (s != null) n++; return n; } }
         public IReadOnlyList<Seat> Everyone => seats;
@@ -69,7 +67,6 @@ namespace Larpilla.Room
         public RoomHost(IRoomLink link, RoomRules rules, WorldFacts world, NameFilter names, int seed)
         {
             this.link = link; this.rules = rules; this.world = world; this.names = names; rng = new System.Random(seed);
-            SetMode(rules.Mode);
         }
 
         public void Note(string line) { Log.Enqueue($"{now,7:0.0}  {line}"); while (Log.Count > 200) Log.Dequeue(); }
@@ -134,7 +131,7 @@ namespace Larpilla.Room
             w.Begin(RoomMessage.Welcome).Byte(slot).Bool(rules.Private).Text(rules.Code).Text(rules.RoomId).Byte(Count);
             foreach (var s in seats) s?.Card.Write(w);
             w.UShort(props.Count); foreach (var p in props) { w.Byte(spawned.TryGetValue(p.Key, out var k) ? k.kind : 255); p.Value.Write(w); }
-            To(seat, true); mode.Join(card.Id); SendMode(seat); for (int i = 0; i < vars.Length; i++) { w.Begin(RoomMessage.Var).Byte(i).Byte(vars[i]); To(seat, true); } Note($"{card.Name} joined{(card.Rights != 0 ? " as " + card.Rights : "")}");
+            To(seat, true); Grid.Join(card.Id); SendGrid(seat); Note($"{card.Name} joined{(card.Rights != 0 ? " as " + card.Rights : "")}");
             return seat;
         }
 
@@ -142,9 +139,9 @@ namespace Larpilla.Room
         public void Drop(ulong client, string reason = "LEFT")
         {
             guests.RemoveAll(g => g.Client == client); var seat = Find(client); if (seat == null) return;
-            int slot = seat.Card.Slot; seats[slot] = null; mode.Leave(seat.Card.Id); Note($"{seat.Card.Name} left: {reason}");
+            int slot = seat.Card.Slot; seats[slot] = null; Grid.Leave(seat.Card.Id); Note($"{seat.Card.Name} left: {reason}");
             foreach (ushort id in new List<ushort>(props.Keys)) if (props[id].Owner == slot) { var p = props[id]; p.Owner = PropState.Nobody; p.Held = false; props[id] = p; SendOwner(p); }
-            w.Begin(RoomMessage.Left).Byte(slot).Text(reason); ToAll(true); CountVotes();
+            w.Begin(RoomMessage.Left).Byte(slot).Text(reason); ToAll(true);
         }
 
         void Remove(Seat seat, string reason, bool remember)
@@ -179,13 +176,15 @@ namespace Larpilla.Room
             var r = new NetReader(message); var kind = (RoomMessage)r.Byte();
             if (kind == RoomMessage.Pose) { TakePose(seat, r.Bytes(RigSnapshot.Size)); return; }
             if (kind == RoomMessage.Voice) { int no = r.UShort(); var said = r.Blob(MaxSpeech); if (!r.Failed && said.Length > 0) TakeVoice(seat, no, said); return; }
-            seat.tokens = Mathf.Min(40f, seat.tokens + (now - seat.refill) * (kind == RoomMessage.PropMove ? 60f : 15f)); seat.refill = now;
+            seat.tokens = Mathf.Min(40f, seat.tokens + (now - seat.refill) * (kind == RoomMessage.PropMove ? 60f : kind == RoomMessage.Shoot ? 25f : 15f)); seat.refill = now;
             if (seat.tokens < 1f) { Punish(seat, 0.5f, "sending too much"); return; }
             seat.tokens -= kind == RoomMessage.PropMove ? 0.5f : 1f;
             switch (kind)
             {
-                case RoomMessage.Report: TakeReport(seat, (WorldReport)r.Byte(), r.Byte()); break;
-                case RoomMessage.Vote: TakeVote(seat, (GameModeId)r.Byte()); break;
+                case RoomMessage.Go: bool grid = r.Bool(); if (r.Failed || now - seat.wentAt < 1f) break; seat.wentAt = now; Grid.Go(seat.Card.Id, grid && world.Find(Arena) != null); break;
+                case RoomMessage.Hand: bool left = r.Bool(); if (!r.Failed) Grid.UseHand(seat.Card.Id, left); break;
+                case RoomMessage.Shoot: Vector3 from = r.Vector(), way = r.Vector(); byte whom = r.Byte(); bool head = r.Bool(); if (!r.Failed) TakeShot(seat, from, way, whom, head); break;
+                case RoomMessage.Reload: Grid.Reload(seat.Card.Id); break;
                 case RoomMessage.Looks:
                     string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
                     if (r.Failed) break;
@@ -196,7 +195,6 @@ namespace Larpilla.Room
                 case RoomMessage.PropSpawn: byte what = r.Byte(); Vector3 at = r.Vector(); if (!r.Failed) TakeSpawn(seat, what, at); break;
                 case RoomMessage.PropClear: ClearSpawned(seat.Card.Host || (seat.Card.Rights & PlayerRights.Staff) != 0 ? null : seat.Card.AccountId, seat.Card.Slot); break;
                 case RoomMessage.Moderate: TakeModeration(seat, (ModerateAction)r.Byte(), r.Byte(), r.Vector()); break;
-                case RoomMessage.SetVar: byte which = r.Byte(), value = r.Byte(); if (which < vars.Length && value <= 15 && ((rules.Private && mode is SandboxMode) || (seat.Card.Rights & PlayerRights.Staff) != 0)) { vars[which] = value; w.Begin(RoomMessage.Var).Byte(which).Byte(value); ToAll(true); } break;
                 case RoomMessage.Answer: r.Blob(PlayerPass.MaxBytes); break; // late, and no longer needed
                 case RoomMessage.Ping: float sent = r.Float(); w.Begin(RoomMessage.Pong).Float(sent); To(seat, false); break;
                 default: Punish(seat, 2f, "unknown message " + (byte)kind); return;
@@ -216,98 +214,58 @@ namespace Larpilla.Room
                 return;
             }
             if (s.Time <= seat.sentTime && seat.sentTime - s.Time < 2f) return;
-            // Frozen and downed players may fall or be carried by the world, but not run around.
-            if (seat.held) { Vector3 d = s.Head - seat.heldAt; d.y = 0f; if (d.magnitude > 2.6f && now - seat.heldFor > 1f) { seat.heldFor = now; Punish(seat, 1.5f, "moving while held"); } }
             seat.sentTime = s.Time; bytes.CopyTo(seat.raw); seat.HasPose = true; seat.fresh++;
         }
 
-        void TakeReport(Seat seat, WorldReport what, byte arg)
+        // ---- the Grid ----------------------------------------------------------------------------------------------
+
+        public const string Home = "Den", Arena = "Grid";
+
+        /// <summary>Somebody pulled a trigger. Everybody else sees the bullet; whether it hurt is decided here.</summary>
+        void TakeShot(Seat seat, Vector3 from, Vector3 way, byte whom, bool head)
         {
-            if (!seat.HasPose) return;
-            var me = seat.Check.Trusted;
-            switch (what)
+            if (!seat.HasPose || !(way.sqrMagnitude > 0.8f && way.sqrMagnitude < 1.2f) || !(from.sqrMagnitude < 480f * 480f)) { Punish(seat, 1f, "a shot from nowhere"); return; }
+            way = way.normalized; float late = link.RoundTrip(seat.Client) * 0.5f;
+            if (!ShotCheck.Held(seat.Check.Trusted, from, late)) { Punish(seat, 0.5f, "shot from somewhere else"); return; }
+            if (!Grid.Shoot(seat.Card.Id)) return;
+            var target = whom < Seats ? seats[whom] : null; bool hit = target != null && target != seat && target.HasPose;
+            if (hit) { var t = target.Check.Trusted; hit = ShotCheck.CouldHit(from, way, t, head, GridRules.Range, late + link.RoundTrip(target.Client) * 0.5f) && (Clear(from, t.Head) || Clear(from, t.Head + Vector3.down * 0.3f)); if (!hit) Note($"{seat.Card.Name}: missed {target.Card.Name} after all"); }
+            hit = hit && Grid.Hit(seat.Card.Id, target.Card.Id, head);
+            w.Begin(RoomMessage.Shot).Byte(seat.Card.Slot).Vector(from).Vector(way).Byte(hit ? whom : 255).Bool(head);
+            foreach (var s in seats) if (s != null && s != seat && Grid.TryGet(s.Card.Id, out var e) && e.InGrid) To(s, false);
+        }
+
+        /// <summary>Puts somebody where they belong: far from everybody else in the arena, or back in the room.</summary>
+        void Place(ulong id)
+        {
+            var seat = ById(id); if (seat == null || !Grid.TryGet(id, out var e)) return; var map = world.Find(e.InGrid ? Arena : Home); if (map == null || map.spawns.Length == 0) return;
+            int best = 0; float far = -1f;
+            for (int i = 0; i < map.spawns.Length; i++)
             {
-                case WorldReport.Touched:
-                    var other = arg < Seats ? seats[arg] : null;
-                    if (other == null || !other.HasPose || other == seat) return;
-                    if (MovementValidator.CanTouch(me, other.Check.Trusted, 0.1f + (link.RoundTrip(seat.Client) + link.RoundTrip(other.Client)) * 0.5f)) mode.Touched(seat.Card.Id, other.Card.Id);
-                    else if ((me.Head - other.Check.Trusted.Head).magnitude > 6f) Punish(seat, 0.5f, "claimed a touch from across the map");
-                    break;
-                case WorldReport.Lava: mode.TouchedLava(seat.Card.Id); break;
-                case WorldReport.Checkpoint: if (world.NearCheckpoint(arg, me.Head)) mode.ReachedCheckpoint(seat.Card.Id, arg); break;
-                case WorldReport.Objective: int i = arg == 255 ? -1 : arg; if (world.NearObjective(i, me.Head)) mode.CompletedObjective(seat.Card.Id, i); break;
-                default: Punish(seat, 1f, "unknown report"); break;
+                float near = 30f; foreach (var s in seats) if (s != null && s != seat && s.HasPose) near = Mathf.Min(near, (s.Check.Trusted.Head - map.spawns[i]).magnitude);
+                near += (float)rng.NextDouble() * (e.InGrid ? 6f : 30f); if (near > far) { far = near; best = i; }
             }
+            Vector3 at = map.spawns[best]; seat.Check.ExpectTeleport(); w.Begin(RoomMessage.Place).Vector(at).Float(e.InGrid ? Facing(at, map.Centre) : 180f); To(seat, true);
         }
+        /// <summary>Which way to look to see the middle of the map.</summary>
+        public static float Facing(Vector3 from, Vector3 to) => Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg;
 
-        // ---- modes -------------------------------------------------------------------------------------------------
-
-        void TakeVote(Seat seat, GameModeId want)
+        void SendGrid(Seat only = null)
         {
-            if (!world.Holds(want)) { Punish(seat, 1f, "voted for something we cannot play here"); return; }
-            if (want == mode.Id) { seat.vote = -1; CountVotes(); return; }
-            bool decides = (rules.Private && seat.Card.Host) || (seat.Card.Rights & PlayerRights.Staff) != 0 || Count == 1;
-            if (decides) { SetMode(want); return; }
-            seat.vote = (int)want; CountVotes();
-        }
-
-        void CountVotes()
-        {
-            if (Count == 0) return;
-            int need = Count / 2 + 1, best = -1, most = 0;
-            for (int m = 0; m <= (int)GameModeId.FreezeTag; m++) { int n = 0; foreach (var s in seats) if (s != null && s.vote == m) n++; if (n > most) { most = n; best = m; } }
-            if (most >= need && now - lastSwitch > 5f) { SetMode((GameModeId)best); return; }
-            w.Begin(RoomMessage.Votes).Byte(best < 0 ? 255 : best).Byte(most).Byte(need); ToAll(true);
-        }
-
-        public void SetMode(GameModeId id)
-        {
-            if (mode != null && mode.Id == GameModeId.Sandbox && id != GameModeId.Sandbox) ClearSpawned(null, -1);
-            mode = GameMode.Create(id, rng.Next()); sentVersion = -1; lastSwitch = now; creature = null; woke = false;
-            foreach (var s in seats) if (s != null) { s.vote = -1; s.held = false; mode.Join(s.Card.Id); }
-            if (id == GameModeId.Horror) { var m = world.With(x => x.patrol.Length > 0 && x.nav != null && x.nav.Ready); if (m != null) { creature = new CreatureBrain(m.nav, m.patrol, rng.Next()); creature.Caught += p => mode.CaughtByCreature(p); } }
-            if (id == GameModeId.Parkour) { var m = world.With(x => x.checkpoints.Length > 1); if (m != null) ((ParkourMode)mode).SetCourse(m.checkpoints.Length - 1); }
-            Note("mode is now " + id);
-        }
-
-        void SendMode(Seat only = null)
-        {
-            var s = mode.State; w.Begin(RoomMessage.Mode).Byte((byte)mode.Id).Byte((byte)s.Phase).Float(s.Remaining).UShort(s.Round).UShort(s.Progress).UShort(s.Goal).UInt(s.Flags).Byte(s.Count);
-            foreach (var p in s.Players) w.Byte((int)p.Id).Byte((byte)p.Role).Byte((int)p.Target).UShort(Mathf.Clamp(p.Score, 0, 65535)).Float(p.Clock);
+            w.Begin(RoomMessage.Grid).Byte((int)Grid.Winner).Float(Grid.NextGame).Byte(Grid.Count);
+            for (int i = 0; i < Grid.Count; i++) { var e = Grid[i]; w.Byte((int)e.Id).Byte((e.InGrid ? 1 : 0) | (e.Down ? 2 : 0) | (e.Safe ? 4 : 0) | (e.OnFire ? 8 : 0) | (e.LeftHanded ? 16 : 0)).Byte(e.Health).Byte(e.Score); }
             if (only != null) To(only, true); else ToAll(true);
         }
 
         /// <summary>Advances the room. Call every frame.</summary>
         public void Tick(float time, float dt)
         {
-            now = time; mode.Tick(dt); for (int i = guests.Count - 1; i >= 0; i--) if (now > guests[i].Until) TakeAnswer(guests[i], Array.Empty<byte>());
-            while (mode.State.Events.Count > 0) { var e = mode.State.Events.Dequeue(); w.Begin(RoomMessage.ModeEvent).Byte((byte)e.Kind).Byte((int)e.Actor).Byte((int)e.Subject).Float(e.Value); ToAll(true); }
-            modeClock += dt; syncClock += dt;
-            if ((mode.State.Version != sentVersion && modeClock > 0.1f) || syncClock > 5f) { sentVersion = mode.State.Version; modeClock = syncClock = 0f; SendMode(); }
-            foreach (var s in seats)
-            {
-                if (s == null) continue;
-                s.abuse = Mathf.Max(0f, s.abuse - dt * 0.05f);
-                bool held = mode.IsHeld(mode.State.RoleOf(s.Card.Id)) && mode.State.Phase == RoundPhase.Playing;
-                if (held && !s.held && s.HasPose) { s.heldAt = s.Check.Trusted.Head; s.heldFor = now; }
-                s.held = held && s.HasPose;
-                if (mode is FloorIsLavaMode lava && lava.Stage == FloorIsLavaMode.Wave.Burning && s.HasPose)
-                {   // players report their own burns; this is for those who forget to
-                    var p = s.Check.Trusted; s.lava = world.InLava(p.Head, p.Left, p.Right) ? s.lava + dt : 0f; if (s.lava > 0.4f) { s.lava = 0f; mode.TouchedLava(s.Card.Id); }
-                }
-            }
-            TickCreature(dt);
+            now = time; Grid.Tick(dt); for (int i = guests.Count - 1; i >= 0; i--) if (now > guests[i].Until) TakeAnswer(guests[i], Array.Empty<byte>());
+            while (Grid.Events.Count > 0) { var e = Grid.Events.Dequeue(); w.Begin(RoomMessage.GridEvent).Byte((byte)e.Kind).Byte((int)e.Actor).Byte((int)e.Subject).Byte(e.Value); ToAll(true); if (e.Kind == GridEventKind.Won) Note($"{ById(e.Actor)?.Card.Name} won"); }
+            while (Grid.Moves.Count > 0) Place(Grid.Moves.Dequeue());
+            gridClock += dt; syncClock += dt; if ((Grid.Version != sentVersion && gridClock > 0.08f) || syncClock > 5f) { sentVersion = Grid.Version; gridClock = syncClock = 0f; SendGrid(); }
+            foreach (var s in seats) if (s != null) s.abuse = Mathf.Max(0f, s.abuse - dt * 0.05f);
             poseClock += dt; if (poseClock >= 1f / InterestPolicy.FullRate) { poseClock = Mathf.Min(poseClock - 1f / InterestPolicy.FullRate, 0.05f); tick++; SendPoses(); }
-        }
-
-        void TickCreature(float dt)
-        {
-            if (creature == null) return;
-            bool playing = mode.State.Phase == RoundPhase.Playing;
-            if (playing != woke) { woke = playing; if (playing) creature.Wake(); else creature.Sleep(); }
-            prey.Clear(); foreach (var s in seats) if (s != null && s.HasPose && mode.State.RoleOf(s.Card.Id) == PlayerRole.Runner) { var p = s.Check.Trusted; prey.Add((s.Card.Id, p.Head, p.Velocity.magnitude)); }
-            creature.Anger = mode.State.Goal > 0 ? mode.State.Progress / (float)mode.State.Goal : 0f; creature.Tick(dt, prey);
-            creatureClock += dt; if (creatureClock > 0.1f) { creatureClock = 0f; w.Begin(RoomMessage.Creature).Byte((byte)creature.Mood).Vector(creature.Position).Float(creature.Yaw); ToAll(false); }
         }
 
         void SendPoses()
@@ -350,10 +308,9 @@ namespace Larpilla.Room
 
         void TakeSpawn(Seat seat, byte kind, Vector3 at)
         {
-            bool staff = (seat.Card.Rights & PlayerRights.Staff) != 0;
-            if (!(mode is SandboxMode sandbox) && !staff) return;
+            if ((seat.Card.Rights & PlayerRights.Staff) == 0) return; // building blocks for testing, nothing players can ask for
             if (!seat.HasPose || (at - seat.Check.Trusted.Head).magnitude > 4f || kind > 15) { Punish(seat, 0.5f, "bad spawn"); return; }
-            if (mode is SandboxMode sb ? !sb.TrySpawn(seat.Card.Id) : seat.spawned >= 12) return;
+            if (seat.spawned >= 12) return;
             seat.spawned++; ushort id = (ushort)nextProp; nextProp = nextProp >= 65000 ? FirstSpawnedProp : nextProp + 1;
             var p = new PropState { Id = id, Owner = seat.Card.Slot, Position = at, Rotation = Quaternion.identity }; props[id] = p; spawned[id] = (kind, seat.Card.AccountId);
             w.Begin(RoomMessage.PropSpawned).Byte(kind); p.Write(w); ToAll(true);
@@ -364,7 +321,7 @@ namespace Larpilla.Room
         {
             var gone = new List<ushort>(); foreach (var s in spawned) if (account == null || s.Value.owner == account) gone.Add(s.Key);
             if (gone.Count == 0) return;
-            foreach (ushort id in gone) { if (mode is SandboxMode sb) foreach (var s in seats) if (s != null && s.Card.AccountId == spawned[id].owner) { sb.Despawned(s.Card.Id); break; } props.Remove(id); spawned.Remove(id); }
+            foreach (ushort id in gone) { props.Remove(id); spawned.Remove(id); }
             foreach (var s in seats) if (s != null && (account == null || s.Card.AccountId == account)) s.spawned = 0;
             w.Begin(RoomMessage.PropsCleared).UShort(gone.Count); foreach (ushort id in gone) w.UShort(id); ToAll(true);
         }
@@ -377,7 +334,7 @@ namespace Larpilla.Room
             bool may = action == ModerateAction.Pull ? (rights & PlayerRights.Staff) != 0 : seat.Card.Host || rights != 0;
             if (!may) { Punish(seat, 3f, "tried to use moderator powers"); return; }
             if (target == null || target == seat) return;
-            if (action == ModerateAction.Pull) { target.Check.ExpectTeleport(); w.Begin(RoomMessage.Pull).Vector(at); To(target, true); Note($"{seat.Card.Name} pulled {target.Card.Name}"); return; }
+            if (action == ModerateAction.Pull) { target.Check.ExpectTeleport(); w.Begin(RoomMessage.Place).Vector(at).Float(0f); To(target, true); Note($"{seat.Card.Name} pulled {target.Card.Name}"); return; }
             if (target.Card.Rights != 0 && (rights & PlayerRights.Staff) == 0) return;
             Note($"{seat.Card.Name} removed {target.Card.Name}"); Remove(target, "REMOVED BY " + (rights != 0 ? "A MODERATOR" : "THE HOST"), true);
         }

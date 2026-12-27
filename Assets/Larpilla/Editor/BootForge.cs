@@ -26,7 +26,7 @@ namespace Larpilla.EditorTools
             var game = new GameObject("Game"); game.AddComponent<MapStreamer>(); game.AddComponent<GraphicsQuality>();
             // The titles play high above every map, on a floor only big enough to stand on.
             Vector3 stage = new Vector3(0f, 400f, 0f); var floor = Forge.Box(Forge.Child(null, "Title Floor", stage), new Vector3(0f, -0.1f, 0f), new Vector3(8f, 0.2f, 8f)); Forge.Tagged(floor, SurfaceType.Concrete);
-            var player = ((GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Prefabs + "Player.prefab"))).GetComponent<LocalPlayer>(); player.transform.position = stage; var menu = player.GetComponentInChildren<WristMenu>(); menu.home = home.position; menu.homeYaw = home.yaw;
+            var player = ((GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Prefabs + "Player.prefab"))).GetComponent<LocalPlayer>(); player.transform.position = stage;
 
             var net = new GameObject("Network"); var transport = net.AddComponent<UnityTransport>(); var manager = net.AddComponent<NetworkManager>(); manager.NetworkConfig = new NetworkConfig { NetworkTransport = transport, ConnectionApproval = true, EnableSceneManagement = false, ForceSamePrefabs = false, TickRate = 30 }; manager.RunInBackground = true; manager.LogLevel = Unity.Netcode.LogLevel.Normal;
             var room = net.AddComponent<NetRoom>(); room.network = manager; room.transport = transport; room.player = player; room.remotePrefab = Forge.Load<GameObject>(Forge.Prefabs + "RemotePlayer.prefab").GetComponent<RemotePlayer>();

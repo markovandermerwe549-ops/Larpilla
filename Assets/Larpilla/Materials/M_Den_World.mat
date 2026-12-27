@@ -42,6 +42,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Detail: 0.55
+    - _Joins: 0
     - _LightRange: 6
     - _Pulse: 1
     - _RowFlip: 0

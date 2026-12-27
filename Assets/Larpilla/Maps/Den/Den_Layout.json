@@ -73,7 +73,7 @@
    }
   },
   {
-   "kind": "modeboard",
+   "kind": "gridboard",
    "position": {
     "x": 5.93,
     "y": 1.02,

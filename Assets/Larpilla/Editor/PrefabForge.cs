@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Larpilla.Arena;
 using Larpilla.Audio;
 using Larpilla.Characters;
 using Larpilla.Computer;
@@ -27,7 +28,7 @@ namespace Larpilla.EditorTools
     {
         public static void All()
         {
-            Shared(); Settings(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
+            Shared(); Settings(); Grid(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
         }
 
         // ---- materials found by name while the game runs -----------------------------------------------------------
@@ -62,7 +63,7 @@ namespace Larpilla.EditorTools
         static void Remote()
         {
             var g = new GameObject("Remote Player"); var r = g.AddComponent<RemotePlayer>(); r.avatar = Ape(g.transform, false); r.cosmetics = r.avatar.GetComponent<CosmeticMount>(); r.avatar.gameObject.AddComponent<SurfaceAudio>().avatar = r.avatar;
-            r.nameTag = Forge.Child(g.transform, "Name").AddComponent<NameTag>(); r.nameTag.avatar = r.avatar; Forge.Save(g, Forge.Prefabs + "RemotePlayer.prefab");
+            r.nameTag = Forge.Child(g.transform, "Name").AddComponent<NameTag>(); r.nameTag.avatar = r.avatar; r.pistol = Forge.Load<GameObject>(Forge.Prefabs + "Pistol.prefab").GetComponent<Pistol>(); Forge.Save(g, Forge.Prefabs + "RemotePlayer.prefab");
         }
 
         static InputActionProperty Read(string name, string path, string type) => new InputActionProperty(new InputAction(name, InputActionType.Value, path, expectedControlType: type));
@@ -81,11 +82,45 @@ namespace Larpilla.EditorTools
             p.avatar = Ape(g.transform, true); var sound = p.avatar.gameObject.AddComponent<SurfaceAudio>(); sound.player = p; sound.avatar = p.avatar;
             sound.slide = Forge.Speaker(Forge.Child(p.trackingSpace, "Slide Sound"), Forge.Loop("slide"), 0f, 0f); sound.wind = Forge.Speaker(Forge.Child(p.trackingSpace, "Rush Sound"), Forge.Loop("rush"), 0f, 0f);
             var grab = g.AddComponent<Grabber>(); grab.player = p; grab.loose = 1 << Layers.Loose | 1 << Layers.Block;
-            var toast = Forge.Child(g.transform, "Toast", layer: Layers.Private).AddComponent<Toast>(); toast.eyes = eyes.transform; var rules = g.AddComponent<ModePresenter>(); rules.player = p; rules.toast = toast;
+            var toast = Forge.Child(g.transform, "Toast", layer: Layers.Private).AddComponent<Toast>(); toast.eyes = eyes.transform; var rules = g.AddComponent<GridPresenter>(); rules.player = p; rules.toast = toast; rules.ring = ring;
+            Forge.Use("ShotEffects", g.transform, Vector3.zero, Quaternion.identity); var shooter = g.AddComponent<Shooter>(); shooter.player = p; shooter.outfit = p.avatar.GetComponent<CosmeticMount>(); shooter.prefab = Forge.Load<GameObject>(Forge.Prefabs + "Pistol.prefab").GetComponent<Pistol>();
             var menu = Forge.Child(g.transform, "Wrist Menu", layer: Layers.Private).AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
             Forge.Child(g.transform, "Terms", layer: Layers.Private).AddComponent<TermsPanel>().player = p;
             var panel = Forge.Child(g.transform, "Developer Panel", layer: Layers.Private).AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
             Forge.Save(g, Forge.Prefabs + "Player.prefab");
+        }
+
+        // ---- the Grid ----------------------------------------------------------------------------------------------
+
+        static void Grid()
+        {
+            Make("Pistol", g =>
+            {
+                var body = Forge.Prop("pistol", g.transform, "Body").transform; var p = g.AddComponent<Pistol>(); p.slide = body.Find("slide"); p.trigger = body.Find("trigger"); p.magazine = body.Find("mag");
+                p.muzzle = At(g.transform, "Muzzle", Forge.Anchor("pistol", "muzzle")); p.port = At(g.transform, "Port", Forge.Anchor("pistol", "port"));
+                var star = Forge.Keep("Muzzle Flash", () =>
+                {   // a round flare seen from ahead, and two tongues along the barrel seen from the side
+                    var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>();
+                    void Card(Vector3 at, Vector3 x, Vector3 y) { int k = v.Count; v.AddRange(new[] { at - x - y, at + x - y, at + x + y, at - x + y }); u.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }); t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
+                    Card(Vector3.forward * 0.03f, Vector3.right * 0.085f, Vector3.up * 0.085f); Card(Vector3.forward * 0.10f, Vector3.right * 0.042f, Vector3.forward * 0.13f); Card(Vector3.forward * 0.10f, Vector3.up * 0.042f, Vector3.forward * 0.13f);
+                    var m = new Mesh(); m.SetVertices(v); m.SetUVs(0, u); m.SetColors(v.Select(_ => Color.white).ToList()); m.SetTriangles(t, 0); m.RecalculateBounds(); return m;
+                });
+                p.flash = Forge.Child(p.muzzle, "Flash").transform; Forge.Skin(p.flash.gameObject, star, Forge.Glow("M_Flash", "T_Glow", new Color(5f, 3.2f, 1.1f), 0.02f, 90f)); p.flash.gameObject.SetActive(false);
+            });
+            Make("ShotEffects", g =>
+            {
+                var fx = g.AddComponent<ShotFx>(); fx.streak = Forge.Glow("M_Streak", "T_Glow", new Color(4f, 2.7f, 1.1f), 0.05f, 160f); Material Light(string name, Color c) => Forge.Mat(name, "Larpilla/Glow", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetColor("_Color", c); m.SetFloat("_FadeNear", 0.02f); m.SetFloat("_FadeFar", 160f); });
+                fx.mark = Light("M_ShotMark", new Color(0.35f, 2.4f, 2.2f)); fx.dot = Light("M_SightDot", new Color(3f, 0.25f, 0.18f)); fx.shellMesh = Forge.Meshes(Forge.Models + "shell.fbx")["body"]; fx.shellSkin = Forge.Props;
+                ParticleSystem Puff(string name, Material m, int most, float life, float size, float speed, float weight) { var p = Forge.Particles(Forge.Child(g.transform, name), m, 0, 0f, life, size, speed, most, Color.white); var main = p.main; main.playOnAwake = false; main.gravityModifier = weight; return p; }
+                fx.sparks = Puff("Sparks", Forge.Glow("M_ShotSpark", "T_Glow", new Color(3f, 2.2f, 1.2f), 0.05f, 90f), 160, 0.32f, 0.030f, 3.4f, 1.1f); Forge.Emit(fx.sparks, ParticleSystemShapeType.Cone, Vector3.one, 0.01f); var cone = fx.sparks.shape; cone.angle = 48f;
+                fx.fluff = Puff("Stuffing", Forge.Sprite("M_Stuffing", Color.white), 260, 0.95f, 0.095f, 0f, 0.30f); var drag = fx.fluff.limitVelocityOverLifetime; drag.enabled = true; drag.dampen = 0.09f; drag.limit = 0.25f;
+            });
+            Make("PracticeTarget", g =>
+            {
+                var t = g.AddComponent<PracticeTarget>(); var p = Forge.Prop("target", g.transform, "Cardboard"); t.board = p.transform.Find("board"); var hit = Forge.Child(t.board, "Hit", new Vector3(0f, 0.32f, 0f), layer: Layers.Target);
+                Forge.Box(hit, new Vector3(0f, -0.08f, 0f), new Vector3(0.46f, 0.48f, 0.04f)); Forge.Box(hit, new Vector3(0f, 0.28f, 0f), new Vector3(0.44f, 0.34f, 0.04f)); Forge.Tagged(hit.transform, SurfaceType.Cardboard, true); var stand = Forge.Child(g.transform, "Solid"); Forge.Box(stand, new Vector3(0f, 0.03f, 0f), new Vector3(0.42f, 0.06f, 0.26f)); Forge.Tagged(stand.transform, SurfaceType.Plastic);
+            });
+            Make("GridCube", g => { Forge.Prop("gridcube", g.transform, "Cube", still: true); g.AddComponent<Turning>(); });
         }
 
         // ---- cosmetics ---------------------------------------------------------------------------------------------
@@ -155,18 +190,13 @@ namespace Larpilla.EditorTools
             {
                 Transform On(string part) => At(g.transform, part, Forge.Anchor("campad", part)); Forge.Prop("campad", g.transform, "Body"); var c = g.AddComponent<Capture.CameraPad>(); c.screen = On("screen"); c.controls = On("controls"); c.back = On("back"); c.front = On("front"); c.lamps = g.GetComponentsInChildren<Renderer>().Where(r => r.name == "lamp").ToArray();
             });
-            Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("ModeBoard", g => g.AddComponent<ModeBoard>()); Make("ParkourBoard", g => g.AddComponent<ParkourBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("GravityDial", g => g.AddComponent<GravityDial>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>()); Make("ToyDispenser", g => g.AddComponent<ToyDispenser>());
-            Make("NoticeBoard", g => { Forge.Prop("notice", g.transform, "Posts", still: true); var b = Forge.Child(g.transform, "Rules", new Vector3(0f, 0f, 0.05f)).AddComponent<ModeBoard>(); b.size = new Vector2(1.34f, 0.96f); var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, -0.05f, -0.01f), new Vector3(1.5f, 1.3f, 0.08f)); Forge.Tagged(solid.transform, SurfaceType.Wood); });
+            Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("GridBoard", g => g.AddComponent<GridBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>());
             Make("ShopStand", g => { var s = g.AddComponent<ShopStand>(); s.pivot = Forge.Child(g.transform, "Display", new Vector3(0f, 0.32f, 0f)).transform; });
             Make("Radio", g => { Forge.Prop("radio", g.transform, "Box", still: true); Forge.Speaker(g, Forge.Loop("den_radio"), 0.6f, 1f, 1.2f, 14f, true); var v = g.AddComponent<VolumeFollower>(); v.music = true; v.loudness = 0.6f; });
-            Make("Understudy", g => { Forge.Prop("understudy", g.transform, "Paper"); var u = g.AddComponent<Understudy>(); Transform P(string n) => g.GetComponentsInChildren<Transform>(true).First(t => t.name == n); u.body = P("body"); u.head = P("head"); u.leftUpper = P("leftUpper"); u.leftLower = P("leftLower"); u.rightUpper = P("rightUpper"); u.rightLower = P("rightLower"); u.leftLower.SetParent(u.leftUpper, true); u.rightLower.SetParent(u.rightUpper, true); foreach (var t in new[] { u.head, u.leftUpper, u.rightUpper }) t.SetParent(u.body, true); u.breathing = Forge.Loop("understudy_breath"); u.chasing = Forge.Loop("understudy_chase"); u.voice = Forge.Speaker(Forge.Child(g.transform, "Voice", new Vector3(0f, 1.9f, 0f)), u.breathing, 0f, 1f, 1.5f, 20f); u.steps = Forge.Speaker(Forge.Child(g.transform, "Steps"), Forge.Loop("understudy_steps"), 0f, 1f, 1f, 16f); });
-            Make("FuseBox", g => { Forge.Prop("fusebox", g.transform, "Cabinet", still: true); var f = g.AddComponent<FuseBox>(); f.lever = g.GetComponentsInChildren<Transform>().First(t => t.name == "lever"); f.lamp = g.GetComponentsInChildren<Renderer>().First(r => r.name == "lamp"); f.hum = Forge.Speaker(g, Forge.Loop("computer"), 0.4f, 1f, 0.8f, 7f); var solid = Forge.Child(g.transform, "Solid"); Forge.Box(solid, new Vector3(0f, 0f, -0.05f), new Vector3(0.56f, 0.78f, 0.12f)); Forge.Tagged(solid.transform, SurfaceType.Metal); });
-            Make("ExitDoor", g => { Forge.Prop("exit_door", g.transform, "Door", still: true).transform.localPosition = new Vector3(0f, -1.2f, -0.12f); g.AddComponent<ExitDoor>(); });
             Make("Swing", g => { Forge.Prop("swing", g.transform, "Seat"); g.AddComponent<Pendulum>().length = 5.2f; Forge.Box(g, new Vector3(0f, -5.2f, 0f), new Vector3(0.62f, 0.06f, 0.30f)); foreach (float x in new[] { -0.27f, 0.27f }) { var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(x, -2.6f, 0f); c.height = 5.2f; c.radius = 0.028f; } Forge.Tagged(g.transform, SurfaceType.Rope, true); });
             Make("RopeSwing", g => { Forge.Prop("rope", g.transform, "Rope"); g.AddComponent<Pendulum>().length = 4f; var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(0f, -2.1f, 0f); c.height = 4.2f; c.radius = 0.042f; foreach (float k in new[] { 0.55f, 0.70f, 0.85f, 1f }) Ball(g, new Vector3(0f, -4f * k, 0f), 0.075f); Forge.Tagged(g.transform, SurfaceType.Rope, true); });
             Make("MovingPlatform", g => { Forge.Prop("platform", g.transform, "Deck"); g.AddComponent<MovingPlatform>(); Forge.Box(g, new Vector3(0f, 0.02f, 0f), new Vector3(2.6f, 0.26f, 2.6f)); Forge.Tagged(g.transform, SurfaceType.Rubber, true); });
             Make("LaunchPad", g => { Forge.Prop("launchpad", g.transform, "Pad", still: true); var l = g.AddComponent<Launcher>(); l.radius = 0.85f; l.bed = g.GetComponentsInChildren<Transform>().First(t => t.name == "bed"); var c = Forge.Child(g.transform, "Solid"); Forge.Box(c, new Vector3(0f, 0.04f, 0f), new Vector3(1.5f, 0.08f, 1.5f)); Forge.Tagged(c.transform, SurfaceType.Rubber); });
-            Make("Checkpoint", g => Forge.Prop("ring", g.transform, "Ring", still: true));
             Make("Gate", g =>
             {
                 var gate = g.AddComponent<MapGate>(); var s = Forge.Child(g.transform, "Shutter"); Forge.Prop("shutter", s.transform, "Slats"); Forge.Box(s, new Vector3(0f, 1.5f, 0f), new Vector3(3.2f, 3f, 0.12f)); Forge.Tagged(s.transform, SurfaceType.Metal, true); gate.shutter = s.transform; gate.motor = Forge.Speaker(g, Forge.Loop("motor"), 0.6f, 1f, 1f, 14f); g.AddComponent<VolumeFollower>().loudness = 0.6f;

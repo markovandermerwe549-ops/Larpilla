@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Larpilla.Characters;
 using Larpilla.Cosmetics;
+using Larpilla.Arena;
 using Larpilla.GameModes;
 using Larpilla.Maps;
 using Larpilla.Physics;
@@ -66,8 +67,7 @@ namespace Larpilla.DeveloperTools
                 case 0:
                     Add(() => "SOLIDS" + On(showSolids), () => showSolids = !showSolids); Add(() => "HANDS" + On(showHands), () => showHands = !showHands); Add(() => "FREE CAMERA" + On(freeCam), () => { freeCam = !freeCam; fly = Vector3.zero; player.Held = freeCam; }); Add(() => "RECENTER", () => player.Teleport(player.Body.HeadPosition, player.eyes.transform.eulerAngles.y)); break;
                 case 1:
-                    foreach (string map in MapStreamer.All) { string m = map; Add(() => m.ToUpperInvariant(), () => StartCoroutine(Go(m)), Palette.Teal); }
-                    Add(() => "MODE: " + ModeView.Title(ModeView.Mode), () => ModeView.Choose((GameModeId)(((int)ModeView.Mode + 1) % 10)), Palette.Hazard);
+                    foreach (string map in MapStreamer.All) { string m = map; Add(() => m == GridPresenter.Map ? "GO TO GRID" : "GO HOME", () => GridPresenter.Travel(m == GridPresenter.Map), Palette.Teal); }
                     foreach (string toy in SandboxToys.Kinds) { int k = Array.IndexOf(SandboxToys.Kinds, toy); Add(() => "+ " + SandboxToys.Kinds[k], () => SandboxToys.Ask(k, player.Body.HeadPosition + player.eyes.transform.forward * 1.2f)); }
                     Add(() => "CLEAR TOYS", SandboxToys.AskClear); break;
                 case 2:
@@ -91,12 +91,6 @@ namespace Larpilla.DeveloperTools
         void Fog(float s) { fogScale = Mathf.Clamp(s, 0.05f, 8f); if (MapAtmosphere.Current != null) MapAtmosphere.Current.fogScale = fogScale; }
         CosmeticMount Mount => player.GetComponentInChildren<CosmeticMount>();
         void Pick(int by) { item = (item + by + CosmeticCatalog.All.Length) % CosmeticCatalog.All.Length; }
-        System.Collections.IEnumerator Go(string map)
-        {
-            MapStreamer.Instance.Request(map, true); while (!MapStreamer.Instance.IsReady(map)) yield return null; yield return null;
-            var m = WorldFacts.Shipped.Find(map); if (m != null && m.spawns.Length > 0) player.Teleport(m.spawns[0] + Vector3.up * 0.3f, player.Body.Yaw.eulerAngles.y); yield return new WaitForSeconds(2f); MapStreamer.Instance.Release(map);
-        }
-
         /// <summary>Puts a copy on a turntable beside the panel, with its numbers.</summary>
         void Inspect(GameObject what)
         {
@@ -125,7 +119,7 @@ namespace Larpilla.DeveloperTools
             switch (tab)
             {
                 case 0: return fps + $"DRAWS {(draws.Valid ? draws.LastValue : 0)}   TRIS {(tris.Valid ? tris.LastValue / 1000 : 0)}K   MEM {(memory.Valid ? memory.LastValue >> 20 : 0)} MB\nPLAYERS {room.PlayerCount}   PING {room.Ping} MS   MAP {MapAtmosphere.CurrentMap}\nSPEED {b.Velocity.magnitude:0.00} M/S  ({b.Velocity.x:0.0} {b.Velocity.y:0.0} {b.Velocity.z:0.0})\nHEAD {b.HeadPosition.x:0.0} {b.HeadPosition.y:0.0} {b.HeadPosition.z:0.0}\nLEFT  {(b.Left.Touching ? b.Left.Surface + " " + b.Left.SlideSpeed.ToString("0.0") : "-")}\nRIGHT {(b.Right.Touching ? b.Right.Surface + " " + b.Right.SlideSpeed.ToString("0.0") : "-")}";
-                case 1: return fps + "LOADED " + string.Join(" ", MapStreamer.All.Where(m => MapStreamer.Instance.IsReady(m))) + $"\nMODE {ModeView.Mode} {ModeView.Phase} {ModeView.Remaining:0}";
+                case 1: return fps + "LOADED " + string.Join(" ", MapStreamer.All.Where(m => MapStreamer.Instance.IsReady(m))) + $"\nIN THE GRID {GridView.Inside}   HEALTH {GridView.Local.Health}   POINTS {GridView.Local.Score}   {(GridView.Local.Safe ? "SAFE" : GridView.Local.Down ? "DOWN" : "")}";
                 case 2: var t = player.settings.tuning; return $"GRAVITY {t.gravity:0.0}   LAUNCH X{t.launchMultiplier:0.00}\nTOP SPEED {t.maxLaunchSpeed:0.0} M/S   SMOOTHING {t.velocityWindow * 1000f:0} MS\nARM SCALE {b.Tuning.armScale:0.00}   REACH {b.Tuning.maxReach:0.00} M\n" + (MayBend ? "" : "LOCKED: SOMEONE ELSE IS IN THE ROOM");
                 case 3: return Services.Diagnostics.Summary + "\n" + string.Join("\n", Services.Diagnostics.HostLog.Reverse().Take(9).Reverse().Select(l => l.Length > 62 ? l.Substring(0, 62) : l));
                 case 4: var c = CosmeticCatalog.All[item]; return $"ITEM {item + 1}/{CosmeticCatalog.All.Length}  {c.Name}\nID {c.Id}  {c.Key}\nSLOT {c.Slot}   UNLOCK {c.Unlock}\n" + Numbers();

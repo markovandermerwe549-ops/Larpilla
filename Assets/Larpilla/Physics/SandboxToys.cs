@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Larpilla.Physics
 {
-    /// <summary>Things players may bring into the sandbox. In a room the host hands out ids; alone they appear at once.</summary>
+    /// <summary>Building blocks for testing, from the developer panel. In a room the host hands out ids; alone they appear at once.</summary>
     public static class SandboxToys
     {
         public static readonly string[] Kinds = { "BALL", "CRATE", "CUSHION", "RAMP", "BARREL", "DUCK" };
@@ -14,7 +14,7 @@ namespace Larpilla.Physics
         public static Action<int, Vector3> Request;
         public static Action ClearRequest;
 
-        public static void Ask(int kind, Vector3 at) { if (Request != null) Request(kind, at); else if (Out.Count < GameModes.SandboxMode.ObjectsPerRoom) Spawn(kind, local++, at, Quaternion.identity); }
+        public static void Ask(int kind, Vector3 at) { if (Request != null) Request(kind, at); else if (Out.Count < 24) Spawn(kind, local++, at, Quaternion.identity); }
         public static void AskClear() { if (ClearRequest != null) ClearRequest(); else Clear(); }
 
         public static void Spawn(int kind, ushort id, Vector3 at, Quaternion turn)

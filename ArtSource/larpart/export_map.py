@@ -3,8 +3,8 @@ import sys, os, json, time, numpy as np
 from . import bake as B, bl
 from .blend import blends
 # Where each map sits in the shared world, Blender metres. Tunnel mouths line up exactly with the Den's.
-WORLD = {'Den': (0, 0, 0), 'Forest': (2.3, 81, 0), 'Caves': (-13.4, -.9, -7.4), 'City': (27, 26.8, 0), 'Mountains': (25, 15.2, 0), 'Backrooms': (-3.65, -12, 0), 'Playground': (-21, 20.2, 0)}
-CHUNK = {'Den': 11, 'Forest': 17}
+WORLD = {'Den': (0, 0, 0), 'Forest': (2.3, 81, 0), 'Caves': (-13.4, -.9, -7.4), 'City': (27, 26.8, 0), 'Mountains': (25, 15.2, 0), 'Backrooms': (-3.65, -12, 0), 'Playground': (-21, 20.2, 0), 'Grid': (0, 200, 0)}
+CHUNK = {'Den': 11, 'Forest': 17, 'Grid': 13}
 
 def volume(k, threads):
     """Ambient cubes on a grid: six 2 mm triangles per probe, one facing each way, baked like foliage."""

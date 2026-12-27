@@ -3,12 +3,15 @@ using UnityEngine;
 
 namespace Larpilla.UI
 {
-    /// <summary>Darkens the edge of view while moving fast or turning. A dark ring just ahead of the eyes, no post-processing.</summary>
+    /// <summary>Darkens the edge of view while moving fast or turning, and reddens it when something hurts. A dark ring just ahead of the eyes, no post-processing.</summary>
     public sealed class Vignette : MonoBehaviour
     {
         public LocalPlayer player;
         public Material material;
-        static readonly int AmountId = Shader.PropertyToID("_Amount");
+        static readonly int AmountId = Shader.PropertyToID("_Amount"), ColorId = Shader.PropertyToID("_Color"); static readonly Color Red = new Color(0.55f, 0.01f, 0.03f, 1f);
+        /// <summary>Knocked out: the red stays until this is off.</summary>
+        public bool Out; float pain;
+        public void Hurt(float strength) => pain = Mathf.Clamp01(Mathf.Max(pain, 0.35f) + strength * 0.5f);
         MeshRenderer ring; MaterialPropertyBlock block; float amount; Vector3 lastForward = Vector3.forward;
 
         void Start()
@@ -21,13 +24,13 @@ namespace Larpilla.UI
 
         void LateUpdate()
         {
-            if (player == null || player.Body == null || !player.IsVR) { if (ring != null) ring.enabled = false; return; }
-            float level = PlayerProfile.Current.settings.vignette / 9f, dt = Mathf.Max(Time.deltaTime, 0.001f);
+            if (ring == null) return; pain = Mathf.Max(Out ? 0.85f : 0f, Mathf.MoveTowards(pain, 0f, Time.deltaTime * 1.5f)); if (player == null || player.Body == null || (!player.IsVR && pain <= 0f)) { ring.enabled = false; return; }
+            float level = player.IsVR ? PlayerProfile.Current.settings.vignette / 9f : 0f, dt = Mathf.Max(Time.deltaTime, 0.001f);
             Vector3 f = player.Body.Yaw * Vector3.forward; float turning = Vector3.Angle(f, lastForward) / dt; lastForward = f;
             float want = level * Mathf.Clamp01((player.Body.Velocity.magnitude - 2.5f) / 7f + Mathf.Clamp01(turning / 240f));
             amount = Mathf.Lerp(amount, want, 1f - Mathf.Exp(-dt * (want > amount ? 9f : 4f)));
-            ring.enabled = amount > 0.02f; if (!ring.enabled) return;
-            float close = Mathf.Lerp(3.2f, 1f, amount); transform.localScale = new Vector3(close, close, 1f); block.SetFloat(AmountId, Mathf.Clamp01(amount * 1.4f)); ring.SetPropertyBlock(block);
+            float show = Mathf.Max(amount, pain); ring.enabled = show > 0.02f; if (!ring.enabled) return; block.SetColor(ColorId, Color.Lerp(Color.black, Red, pain > 0f ? pain / show : 0f));
+            float close = Mathf.Lerp(3.2f, 1f, show); transform.localScale = new Vector3(close, close, 1f); block.SetFloat(AmountId, Mathf.Clamp01(show * 1.4f)); ring.SetPropertyBlock(block);
         }
     }
 }

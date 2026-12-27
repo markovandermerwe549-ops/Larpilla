@@ -49,6 +49,7 @@ MonoBehaviour:
   avatar: {fileID: 5331444241561697462}
   cosmetics: {fileID: 5901369648698987883}
   nameTag: {fileID: 6696222502987407211}
+  pistol: {fileID: 6481785899292846259, guid: a081916b85ffd0e8d8723ea2018dce0c, type: 3}
 --- !u!1 &1594989488384286227
 GameObject:
   m_ObjectHideFlags: 0

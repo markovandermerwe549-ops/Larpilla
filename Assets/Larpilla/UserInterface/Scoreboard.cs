@@ -51,14 +51,14 @@ namespace Larpilla.UI
         {
             var room = Services.Session; var players = Services.Roster.Players; bool alone = players.Count == 0;
             header.Text = !room.InRoom ? "NOT IN A ROOM" : room.IsPrivate ? "ROOM " + room.Code : "PUBLIC ROOM"; more.Root.SetActive(players.Count > Rows);
-            footer.Text = room.InRoom ? $"{room.PlayerCount}/{room.MaxPlayers} PLAYERS   PING {room.Ping} MS   {ModeView.Title(ModeView.Mode)}" : room.Status;
+            footer.Text = room.InRoom ? $"{room.PlayerCount}/{room.MaxPlayers} PLAYERS   PING {room.Ping} MS" : room.Status; if (GridView.Winner != 0) footer.Text = $"{GridView.NameOf(GridView.Winner)} WINS!   NEXT GAME IN {Mathf.CeilToInt(GridView.NextGame)}";
             int pages = Mathf.Max(1, (players.Count + Rows - 1) / Rows); page %= pages; bool boss = room.IsHost || Services.Account.IsModerator || Services.Account.IsStaff;
             for (int i = 0; i < Rows; i++)
             {
                 var r = rows[i]; int k = page * Rows + i; r.used = k < players.Count || (alone && i == 0); r.root.gameObject.SetActive(r.used); if (!r.used) continue;
-                var p = alone ? new RosterEntry { Name = PlayerProfile.Current.name, Fur = PlayerProfile.Current.Fur, IsLocal = true, Id = ModeView.LocalId } : players[k]; if (r.who.AccountId != p.AccountId) r.asking = false; r.who = p;
+                var p = alone ? new RosterEntry { Name = PlayerProfile.Current.name, Fur = PlayerProfile.Current.Fur, IsLocal = true, Id = GridView.LocalId } : players[k]; if (r.who.AccountId != p.AccountId) r.asking = false; r.who = p;
                 UiKit.Paint(r.swatch, p.Fur, p.Talking ? 1.4f : 0.6f); r.name.Text = p.Name; r.name.Color = p.IsStaff ? Palette.Hazard : p.IsLocal ? Palette.Teal : Palette.Bone;
-                r.info.Text = RoleOf(p.Id) + (p.IsHost ? "  HOST" : ""); bool other = !p.IsLocal;
+                r.info.Text = (p.IsHost ? "HOST  " : "") + Points(p.Id); bool other = !p.IsLocal;
                 r.mute.Root.SetActive(other && !r.asking); r.block.Root.SetActive(other && !r.asking); r.report.Root.SetActive(other); r.remove.Root.SetActive(other && boss && !r.asking); r.info.gameObject.SetActive(!r.asking);
                 foreach (var b in r.reasons) b.Root.SetActive(false);
                 if (!other) continue;
@@ -67,15 +67,6 @@ namespace Larpilla.UI
             }
         }
 
-        static string RoleOf(ulong id)
-        {
-            foreach (var e in ModeView.Players) if (e.Id == id) return ModeView.Mode switch
-            {
-                GameModeId.Casual => "", GameModeId.Sandbox => "", GameModeId.Parkour => e.Clock > 0f ? ModePresenter.Clock(e.Clock) : "NO TIME YET",
-                GameModeId.Tag => (e.Role == PlayerRole.Tagger ? "IT  " : "") + ModePresenter.Clock(e.Clock),
-                _ => e.Role.ToString().ToUpperInvariant() + "  " + e.Score
-            };
-            return "";
-        }
+        static string Points(ulong id) => GridView.TryGet(id, out var e) && e.InGrid ? e.Down ? e.Score + "  OUT" : e.Score + (e.Score == 1 ? " POINT" : " POINTS") : "";
     }
 }

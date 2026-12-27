@@ -6,7 +6,7 @@ namespace Larpilla.Cosmetics
     public enum CosmeticSlot : byte { Head, Eyes, Mask, Ears, Neck, Torso, Back, Shoulder, Hands, Wrist, Held, Aura }
 
     /// <summary>How an item is earned. The Prop Dept gives most things away; trophies have to be deserved.</summary>
-    public enum UnlockRule : byte { Free, CrowsNest, GoldenBanana, ParkourUnderMinute, InfectionSurvivor, HorrorEscape, Staff }
+    public enum UnlockRule : byte { Free, CrowsNest, GoldenBanana, GridWinner = 4, Staff = 6 } // the numbers are bits in saved games
 
     [Serializable]
     public sealed class CosmeticDef
@@ -71,7 +71,7 @@ namespace Larpilla.Cosmetics
             new CosmeticDef(110, "held_sword", "FOAM SWORD", CosmeticSlot.Held),
             new CosmeticDef(111, "held_shield", "BIN-LID SHIELD", CosmeticSlot.Held),
             new CosmeticDef(112, "held_lantern", "FIREFLY LANTERN", CosmeticSlot.Held),
-            new CosmeticDef(113, "held_staff", "BROOM STAFF", CosmeticSlot.Held, UnlockRule.InfectionSurvivor),
+            new CosmeticDef(113, "held_staff", "BROOM STAFF", CosmeticSlot.Held, UnlockRule.GridWinner),
 
             new CosmeticDef(120, "aura_fireflies", "FIREFLIES", CosmeticSlot.Aura),
             new CosmeticDef(121, "aura_sparkle", "GLITTER", CosmeticSlot.Aura),
