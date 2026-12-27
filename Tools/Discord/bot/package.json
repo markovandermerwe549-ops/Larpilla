@@ -1,0 +1,9 @@
+{
+  "name": "larpilla-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Keeps the LARPILLA bot online and answers /download, /howto and /challenge",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=22" }
+}

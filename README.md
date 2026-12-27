@@ -7,6 +7,10 @@ Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mou
 
 ![A selfie with friends](Docs/Previews/Friends.jpg)
 
+## [💬 Join the Discord](https://discord.gg/dTktWaMjhk)
+
+Find people to play with, post room codes, report bugs, vote on ideas.
+
 ## [⬇ Download Larpilla.apk](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla.apk)
 
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
