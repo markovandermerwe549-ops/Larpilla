@@ -6,7 +6,10 @@
 
 | | |
 |---|---|
-| Movement, rules, rooms, protocol, computer, name filter, wardrobe | 249 automated tests outside Unity, and the same ones inside it |
+| Movement, rules, rooms, protocol, computer, name filter, wardrobe, money, fishing | 254 automated tests outside Unity, and the same ones inside it |
+| Fishing | A scripted player with two hands did all of it in the running game, once right-handed and once left-handed: took the rod off the back, cast 11 metres, waited, struck, wound the fish in, pressed KEEP, carried it to the scale, sold it, and bought a rod, a reel and bait. Three separate copies of the game fished side by side in one room for a minute and a half and saw each other's rods, lines and fish. 24,000 fish were caught by the rules alone, to see how rare rare is |
+| Money | Every payment has a name and is paid once. Tests try to be paid twice, sell a fish twice, buy without money, turn back the clock, and damage the save file |
+| The lake | The real movement code explored the real collision mesh: 36,000 of 40,000 places to stand can be reached, nobody got stuck or fell out of the world |
 | The room | The real movement code explored the real collision meshes: no way out, no falling through, no stuck spot. Crown, golden banana, computer and stands can all be reached |
 | Terms, computer, camera, mirror | Used in the running game by a scripted player with two hands: every page of the terms turned and agreed to, a name and a room code typed key by key, all three sliders dragged, the camera picked up, carried, photographed and filmed with, and the mirror compared with and without the ape |
 | The Grid | Played in the running game twice, once by a scripted player with two hands and once with a mouse: press GRID, get the pistol, knock over cardboard apes, empty the magazine, load, go home. Four copies shot at each other in one room |
@@ -20,6 +23,8 @@
 
 ## What has not
 
+- **Nobody has fished with real hands yet.** Whether casting and winding feel right needs a headset.
+- **LarpBux live on your own headset**, in a sealed file with two backups. There is no server that watches over them, so somebody who takes the game apart can cheat with them. They buy nothing that makes anybody stronger in the Grid.
 - **Nothing here has been measured on a headset.** Version 0.9.0 was started on one by a player, who found that they had no body. Frame rate, comfort, controllers and recording on a Quest are untested. All pictures come from Unity on a flat virtual screen.
 - **Filming on a headset** uses its own video chip through `LarpRecorder.java`. The Java compiles and the PC version makes good files, but no Quest has recorded with it yet.
 - **Two headsets have not met yet.** Accounts, rooms and codes were tested against Unity's real servers (above), but the machine used for testing cannot reach Unity's relay, which carries the movement between homes. There the copies talked to each other directly.
@@ -41,6 +46,7 @@
 | Post-processing, depth or colour copies | none | none | none |
 | Ape, near / middle / far | 13,500 / 5,700 / 2,000 triangles, and 1,700 for the eyes | same | same |
 | The room | about 8,000 triangles in one material | same | same |
+| The lake | 150,000 triangles for the whole world and 111,000 for leaves and grass, in pieces: only what you look at is drawn | same | same |
 
 If frames arrive late the resolution steps down by itself. The mirror draws less often from across the room, and the camera
 only while somebody can see its screen or it is filming.
@@ -52,7 +58,9 @@ only while somebody can see its screen or it is filming.
 | Player model | Plush ape without legs of its own: 38 bones, two fingers and a thumb on each hand, 6 face shapes, blinking, talking mouth, IK, a lower body that trails and settles, three detail levels |
 | Legs | Clip-on, on or off with a switch on the mirror. 10 bones, two detail levels (3,000 and 1,000 triangles). Steps, wall footing, dangling, sitting |
 | Movement | Pushing, climbing, wall jumps and runs, sliding, surface grip, limits, ropes |
-| Maps | The room where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne. And the Grid |
+| Maps | The room where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne. The Grid. And the lake, with day, night and rain |
+| Fishing | 123 species in 9 waters, 12 rods, 6 reels, 9 floats, 5 boxes, 6 kinds of bait, a fish book, a market with a scale, a wall of trophies, 30 coins a day |
+| LarpBux and levels | Bank with a ledger, 500 levels, 3 daily and 3 weekly quests, 560 achievements |
 | Computer | Name, room code, and three colour sliders from 000 to 255. Nothing else |
 | Terms | On the first start and after every update, before anything online |
 | Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |

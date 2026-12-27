@@ -12,7 +12,9 @@
         "Larpilla.Room",
         "Unity.Netcode.Runtime",
         "Unity.Collections",
-        "Unity.Networking.Transport"
+        "Unity.Networking.Transport",
+        "Larpilla.Economy",
+        "Larpilla.FishingRules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

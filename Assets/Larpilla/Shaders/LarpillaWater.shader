@@ -9,6 +9,8 @@ Shader "Larpilla/Water"
         _Flow ("Flow (xy speed, z scale, w ripple)", Vector) = (0, 0.12, 0.35, 0.35)
         _Foam ("Foam Amount", Range(0, 1)) = 0.25
         _Alpha ("Opacity", Range(0, 1)) = 0.82
+        _Room ("Mirrors The Reflection Probe (indoors) Instead Of Only The Sky", Range(0, 1)) = 1
+        _Open ("How Much Of The Sky Is Above It", Range(0, 1)) = 1
         [Toggle(LARP_FALL)] _Fall ("Waterfall", Float) = 0
     }
     SubShader
@@ -29,7 +31,7 @@ Shader "Larpilla/Water"
             #include "LarpillaCommon.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Shallow, _Deep, _FoamColor; float4 _Flow; float _Foam, _Alpha, _Fall;
+                half4 _Shallow, _Deep, _FoamColor; float4 _Flow; float _Foam, _Alpha, _Room, _Open, _Fall;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half3 normalWS : TEXCOORD2; half4 color : COLOR; UNITY_VERTEX_OUTPUT_STEREO };
@@ -56,11 +58,11 @@ Shader "Larpilla/Water"
                 half3 n = normalize(half3(w.x, 1, w.y)) * (front ? 1 : -1);
                 half fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 5);
                 half3 r = reflect(-view, n);
-                half3 sky = lerp(_LarpSkyLow.rgb, _LarpSkyTop.rgb, saturate(r.y * 1.6)), room = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(unity_SpecCube0, samplerunity_SpecCube0, r, 1), unity_SpecCube0_HDR);
+                half3 sky = lerp(_LarpSkyLow.rgb, _LarpSkyTop.rgb, saturate(r.y * 1.6)) * _Open, room = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(unity_SpecCube0, samplerunity_SpecCube0, r, 1), unity_SpecCube0_HDR) * _Room;
                 half depth = i.color.g; // 0 at the bank, 1 mid-channel
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, depth) * light;
                 half foam = smoothstep(1 - _Foam, 1.05 - _Foam * 0.6, (r1.b + r2.b) * 0.5 + (1 - depth) * 0.42);
-                half sparkle = pow(saturate(dot(r, _LarpSun.xyz)), 220) * 3;
+                half sparkle = pow(saturate(dot(r, _LarpSun.xyz)), 220) * 3 * _Open;
                 half3 colour = lerp(body, max(sky, room), fresnel) + _LarpFogSun.rgb * sparkle;
                 colour = lerp(colour, _FoamColor.rgb * light * 1.4, foam * 0.8);
                 half alpha = saturate(lerp(_Alpha * 0.72, _Alpha, depth) + fresnel + foam * 0.4);

@@ -11,7 +11,10 @@
         "Larpilla.Room",
         "UnityEngine.TestRunner",
         "Larpilla.Networking",
-        "Unity.Netcode.Runtime", "Unity.InputSystem"
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "Larpilla.Economy",
+        "Larpilla.FishingRules"
     ],
     "overrideReferences": true,
     "precompiledReferences": [

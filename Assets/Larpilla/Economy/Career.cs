@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+
+namespace Larpilla.Economy
+{
+    public enum CheerKind : byte { Money, Level, Achievement, QuestDone, Title }
+    /// <summary>Good news to show the player.</summary>
+    public struct Cheer { public CheerKind Kind; public string Text, Note; public int Bux, Xp; }
+    public struct CatchNews { public bool First, Record; public int Xp; }
+
+    /// <summary>
+    /// One player's career: counts what they do, and turns it into experience, levels, achievements and quests. Every
+    /// reward goes through the bank under a name of its own, so nothing is ever paid twice, whatever happens in between.
+    /// </summary>
+    public sealed class Career
+    {
+        public readonly GameSave Save; public readonly Bank Bank; readonly Func<long> now; readonly HashSet<int> done;
+        public readonly Queue<Cheer> Cheers = new Queue<Cheer>();
+        /// <summary>Something worth saving and redrawing changed.</summary>
+        public event Action Changed;
+        /// <summary>Grows with every change.</summary>
+        public int Version { get; private set; }
+        public Quest[] Daily { get; private set; } public Quest[] Weekly { get; private set; }
+
+        public Career(GameSave save, Func<long> unixNow) { Save = save; now = unixNow; save.Mend(); foreach (var f in save.loose) Keep(f, int.MaxValue); save.loose = Array.Empty<CoolFish>(); Bank = new Bank(save.money, unixNow); done = new HashSet<int>(save.done); Bank.Moved += OnMoved; Roll(); }
+
+        public int Level => Levels.Of(Save.xp); public string Title => Levels.Title(Level); public long this[Stat s] => Save.stats[(int)s];
+        void Touch() { Version++; Changed?.Invoke(); }
+
+        void OnMoved(int amount, Why why, string what) { if (amount > 0) Save.stats[(int)Stat.BuxEarned] += amount; else if (why == Why.Shop) Save.stats[(int)Stat.BuxSpent] -= amount; Check(amount > 0 ? Stat.BuxEarned : Stat.BuxSpent); Touch(); }
+
+        /// <summary>Something happened, this many times.</summary>
+        public void Count(Stat s, long by = 1) { if (by <= 0) return; Save.stats[(int)s] += by; Check(s); Touch(); }
+        /// <summary>A record: only ever goes up.</summary>
+        public void Reach(Stat s, long value) { if (value <= Save.stats[(int)s]) return; Save.stats[(int)s] = value; Check(s); Touch(); }
+
+        public void Learn(int xp)
+        {
+            if (xp <= 0) return; Save.xp = Math.Min(Save.xp + xp, Levels.At(Levels.Most)); int l = Level;
+            while (Save.levelPaid < l) { int n = ++Save.levelPaid, bux = Bank.Pay(Levels.Reward(n), Why.Level, "LEVEL " + n, "level:" + n); Cheers.Enqueue(new Cheer { Kind = CheerKind.Level, Text = "LEVEL " + n, Note = Levels.NewTitle(n) is string t ? "NEW TITLE: " + t : "", Bux = bux }); }
+            Touch();
+        }
+
+        // ---- achievements ------------------------------------------------------------------------------------------
+
+        public bool Has(int achievement) => done.Contains(achievement); public int Reached => done.Count;
+        public long Progress(Achievement a) => a.Fish != 0 ? CountOf(a.Fish) : Save.stats[(int)a.Stat];
+        void Check(Stat s) { long v = Save.stats[(int)s]; foreach (var a in Achievements.All) if (a.Fish == 0 && a.Stat == s && v >= a.Goal && !done.Contains(a.Id)) Award(a); }
+        void Award(Achievement a)
+        {
+            if (!done.Add(a.Id)) return; Save.done = new int[done.Count]; done.CopyTo(Save.done); int bux = Bank.Pay(a.Bux, Why.Achievement, a.Name, "achievement:" + a.Id); Cheers.Enqueue(new Cheer { Kind = CheerKind.Achievement, Text = a.Name, Note = a.Text, Bux = bux, Xp = a.Xp }); Learn(a.Xp);
+        }
+
+        // ---- quests ------------------------------------------------------------------------------------------------
+
+        /// <summary>New day, new quests. Whatever was finished but not collected is paid out first: nobody loses anything by staying away.</summary>
+        public void Roll()
+        {
+            long day = Quests.DayOf(now()), week = Quests.WeekOf(now());
+            if (Save.day != day) { if (Save.day != 0) foreach (var q in Quests.ForDay(Save.day)) if (IsDone(q, Save.dayStart)) Claim(q); Save.day = day; Save.dayStart = (long[])Save.stats.Clone(); }
+            if (Save.week != week) { if (Save.week != 0) foreach (var q in Quests.ForWeek(Save.week)) if (IsDone(q, Save.weekStart)) Claim(q); Save.week = week; Save.weekStart = (long[])Save.stats.Clone(); }
+            if (Daily == null || Daily[0].Key != Quests.ForDay(day)[0].Key) Daily = Quests.ForDay(day); if (Weekly == null || Weekly[0].Key != Quests.ForWeek(week)[0].Key) Weekly = Quests.ForWeek(week);
+        }
+        long Since(Quest q, long[] start) => Save.stats[(int)q.Stat] - start[(int)q.Stat]; bool IsDone(Quest q, long[] start) => Since(q, start) >= q.Goal;
+        public int Progress(Quest q) => (int)Math.Min(q.Goal, Since(q, q.Weekly ? Save.weekStart : Save.dayStart));
+        public bool IsDone(Quest q) => Progress(q) >= q.Goal; public bool IsClaimed(Quest q) => Bank.WasPaid("quest:" + q.Key);
+        public bool Claim(Quest q)
+        {
+            if (Bank.WasPaid("quest:" + q.Key) || !IsDone(q, q.Weekly ? Save.weekStart : Save.dayStart)) return false; int bux = Bank.Pay(q.Bux, Why.Quest, q.Text, "quest:" + q.Key); if (bux == 0) return false;
+            Cheers.Enqueue(new Cheer { Kind = CheerKind.QuestDone, Text = "QUEST DONE", Note = q.Text, Bux = bux, Xp = q.Xp }); Learn(q.Xp); Count(Stat.QuestsDone); return true;
+        }
+
+        // ---- fish --------------------------------------------------------------------------------------------------
+
+        public int CountOf(int species) { foreach (var r in Save.fish) if (r.id == species) return r.count; return 0; }
+        public bool TryRecord(int species, out FishRecord r) { foreach (var x in Save.fish) if (x.id == species) { r = x; return true; } r = default; return false; }
+
+        /// <summary>Writes a catch into the fish book. The key makes sure the same fish is never counted twice.</summary>
+        public CatchNews Caught(int species, int rarity, int places, int grams, int xp, bool night, bool rain, bool clean, string key)
+        {
+            var news = new CatchNews(); if (!Bank.Once("catch:" + key)) return news; bool junk = rarity == 7; int at = Array.FindIndex(Save.fish, r => r.id == species); news.First = at < 0;
+            if (at < 0) { Array.Resize(ref Save.fish, Save.fish.Length + 1); at = Save.fish.Length - 1; Save.fish[at] = new FishRecord { id = (ushort)species, least = grams, most = grams, first = now() }; } else news.Record = grams > Save.fish[at].most;
+            var rec = Save.fish[at]; rec.count++; rec.least = Math.Min(rec.least, grams); rec.most = Math.Max(rec.most, grams); Save.fish[at] = rec;
+            if (!junk) { Count(Stat.FishCaught); if (news.First) Count(Stat.SpeciesFound); long was = Save.stats[(int)Stat.KilosCaught]; Reach(Stat.HeaviestGrams, grams); grammes += grams; if (grammes >= 1000) { Count(Stat.KilosCaught, grammes / 1000); grammes %= 1000; } if (night) Count(Stat.AtNight); if (rain) Count(Stat.InRain); if (clean) Count(Stat.CleanCatches); }
+            Count((Stat)((int)Stat.Common + rarity)); for (int b = 0; b < 8; b++) if ((places & 1 << b) != 0) { Count((Stat)((int)Stat.FromShore + b)); break; }
+            if (news.First && Achievements.Find(100000 + species) is Achievement a) Award(a); news.Xp = news.First && !junk ? xp * 3 : news.Record ? xp * 3 / 2 : xp; Learn(news.Xp); return news;
+        }
+        int grammes;
+
+        // ---- things to own -----------------------------------------------------------------------------------------
+
+        public bool OwnsGear(ushort id) => Array.IndexOf(Save.gear, id) >= 0; public bool Owns(ushort cosmetic) => Array.IndexOf(Save.owned, cosmetic) >= 0;
+        static ushort[] With(ushort[] a, ushort x) { Array.Resize(ref a, a.Length + 1); a[a.Length - 1] = x; return a; }
+        public Bought BuyGear(ushort id, int price, string name) { if (OwnsGear(id)) return Bought.Already; var r = Bank.Take(price, name); if (r == Bought.Done) { Save.gear = With(Save.gear, id); Count(Stat.GearOwned); } return r; }
+        public Bought BuyCosmetic(ushort id, int price, string name) { if (Owns(id)) return Bought.Already; var r = Bank.Take(price, name); if (r == Bought.Done) { Save.owned = With(Save.owned, id); Count(Stat.CosmeticsOwned); } return r; }
+        /// <summary>For prizes. Costs nothing and says whether it was new.</summary>
+        public bool Give(ushort cosmetic) { if (Owns(cosmetic)) return false; Save.owned = With(Save.owned, cosmetic); Count(Stat.CosmeticsOwned); return true; }
+        public Bought BuyBait(int kind, int price, int many, string name) { var r = Bank.Take(price * many, many + " X " + name); if (r == Bought.Done) { Save.bait[kind] += many; Touch(); } return r; }
+        /// <summary>One bait fewer. Bread never runs out.</summary>
+        public bool UseBait() { if (Save.baitOn == 0) return true; if (Save.bait[Save.baitOn] <= 0) { Save.baitOn = 0; Touch(); return false; } Save.bait[Save.baitOn]--; if (Save.bait[Save.baitOn] == 0) Save.baitOn = 0; Touch(); return true; }
+
+        public bool Keep(CoolFish f, int room) { if (Save.cooler.Length >= room) return false; foreach (var x in Save.cooler) if (x.key == f.key) return false; Array.Resize(ref Save.cooler, Save.cooler.Length + 1); Save.cooler[Save.cooler.Length - 1] = f; Touch(); return true; }
+        public bool TakeOut(string key, out CoolFish f) { int i = Array.FindIndex(Save.cooler, x => x.key == key); f = default; if (i < 0) return false; f = Save.cooler[i]; var l = new List<CoolFish>(Save.cooler); l.RemoveAt(i); Save.cooler = l.ToArray(); Touch(); return true; }
+        /// <summary>A fish of ours is lying about, and later it no longer is.</summary>
+        public void Loose(CoolFish f) { Tidy(f.key); Array.Resize(ref Save.loose, Save.loose.Length + 1); Save.loose[Save.loose.Length - 1] = f; Touch(); }
+        public void Tidy(string key) { int i = Array.FindIndex(Save.loose, x => x.key == key); if (i < 0) return; var l = new List<CoolFish>(Save.loose); l.RemoveAt(i); Save.loose = l.ToArray(); Touch(); }
+        /// <summary>Money for a fish. The fish's own name is the key: it can be sold once, by one player, whatever goes wrong.</summary>
+        public int Sell(string key, int price, string name) { int got = Bank.Pay(price, Why.Sale, name, "sold:" + key); if (got > 0) Count(Stat.FishSold); return got; }
+
+        /// <summary>A secret place or thing. Only the first time counts.</summary>
+        public bool Found(string secret, int bux) { if (Array.IndexOf(Save.secrets, secret) >= 0) return false; Array.Resize(ref Save.secrets, Save.secrets.Length + 1); Save.secrets[Save.secrets.Length - 1] = secret; Bank.Pay(bux, Why.Secret, secret, "secret:" + secret); Count(Stat.Secrets); Learn(100); return true; }
+    }
+}

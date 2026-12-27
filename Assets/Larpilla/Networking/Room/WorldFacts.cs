@@ -15,6 +15,8 @@ namespace Larpilla.Room
         {
             public string name;
             public Vector3 min, max;
+            /// <summary>Which way somebody looks who arrives here.</summary>
+            public float yaw = 180f;
             public Vector3[] spawns = Array.Empty<Vector3>();
             public PropSpot[] props = Array.Empty<PropSpot>();
             public Vector3 Centre => (min + max) * 0.5f;

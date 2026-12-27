@@ -86,7 +86,7 @@ namespace Larpilla.Arena
             loaded--; readyAt = Time.time + GridRules.ShotGap; gun.Fire(loaded == 0); kick = Mathf.Min(kick + 7.5f, 16f); sway += Random.Range(-1.6f, 1.6f);
             player.Input.Rumble(left, 1f, 0.05f); Sfx.Play("gun_shot", from, 0.85f, 1f, 45f); ShotFx.One.Show(from, hit.Point, hit.Normal, hit.Solid); ShotFx.One.Shell(gun.port.position, aim * new Vector3(left ? -1.3f : 1.3f, 1.7f, -0.4f) + player.Body.Velocity);
             if (hit.Ape != null) ShotFx.One.Fluff(hit.Point, hit.Ape.Fur, 5);
-            if (hit.Target != null && hit.Target.Knock(way)) { Knocked++; player.Input.Rumble(left, 0.6f, 0.04f); }
+            if (hit.Target != null && hit.Target.Knock(way)) { Knocked++; Savings.Career.Count(Economy.Stat.CardboardHit); player.Input.Rumble(left, 0.6f, 0.04f); }
             GridView.Shoot(new Shot { From = from, Direction = way, Victim = hit.Ape != null ? hit.Ape.Id : 0ul, Head = hit.Head }); if (loaded == 0) Reload();
         }
 

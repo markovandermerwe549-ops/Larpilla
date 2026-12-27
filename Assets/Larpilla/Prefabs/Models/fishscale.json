@@ -1,0 +1,92 @@
+{
+ "key": "fishscale",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "needle",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 1.3,
+    "z": -0.092
+   }
+  },
+  {
+   "name": "tray",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.78,
+    "z": 0.02
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": [
+  {
+   "name": "tray",
+   "position": {
+    "x": 0.0,
+    "y": 0.79,
+    "z": 0.02
+   },
+   "forward": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 1.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  },
+  {
+   "name": "front",
+   "position": {
+    "x": 0.0,
+    "y": 0.3,
+    "z": 0.335
+   },
+   "forward": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 1.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  },
+  {
+   "name": "dial",
+   "position": {
+    "x": 0.0,
+    "y": 1.12,
+    "z": -0.09
+   },
+   "forward": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 1.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

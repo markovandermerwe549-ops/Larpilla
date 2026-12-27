@@ -5,6 +5,7 @@ using System.Linq;
 using Larpilla.Arena;
 using Larpilla.Audio;
 using Larpilla.Cosmetics;
+using Larpilla.Fishing;
 using Larpilla.Maps;
 using Larpilla.Physics;
 using Larpilla.Room;
@@ -25,7 +26,7 @@ namespace Larpilla.EditorTools
     {
         sealed class Job
         {
-            public MapLayout Map; public Transform Root, Things; public string Folder; public MapAtmosphere Air; public WorldFacts.Map Facts;
+            public MapLayout Map; public Transform Root, Things; public string Folder; public MapAtmosphere Air; public DayCycle Day; public WorldFacts.Map Facts;
             public readonly List<AudioSource> Ambience = new List<AudioSource>(); public readonly List<Renderer> Pulsing = new List<Renderer>();
             public IEnumerable<MapMark> Of(string kind) => Map.marks.Where(m => m.kind == kind).OrderBy(m => m.index);
         }
@@ -79,8 +80,10 @@ namespace Larpilla.EditorTools
 
         static Material Water(string map, string mesh) => Forge.Mat("M_" + mesh.Replace("Water_", map + "_"), "Larpilla/Water", m =>
         {
-            m.SetTexture("_Noise", Forge.Tex("T_Noise")); bool stream = mesh.EndsWith("stream"), lake = mesh.EndsWith("lake"); m.SetVector("_Flow", stream ? new Vector4(0f, 0.16f, 0.35f, 0.38f) : lake ? new Vector4(0.01f, 0.012f, 0.18f, 0.16f) : new Vector4(0.03f, 0.04f, 0.30f, 0.34f));
+            m.SetTexture("_Noise", Forge.Tex("T_Noise")); bool stream = mesh.EndsWith("stream"), lake = mesh.EndsWith("lake"), sea = mesh.EndsWith("sea"), moon = mesh.EndsWith("moon"), cave = mesh.EndsWith("_cave"); m.SetVector("_Flow", stream ? new Vector4(0f, 0.16f, 0.35f, 0.38f) : lake ? new Vector4(0.01f, 0.012f, 0.18f, 0.16f) : new Vector4(0.03f, 0.04f, 0.30f, 0.34f));
             if (lake) { m.SetColor("_Shallow", new Color(0.10f, 0.42f, 0.46f)); m.SetColor("_Deep", new Color(0.01f, 0.06f, 0.10f)); m.SetFloat("_Alpha", 0.72f); m.SetFloat("_Foam", 0.08f); }
+            if (map != "Lake") return; m.SetFloat("_Room", 0f); m.SetFloat("_Open", moon || cave ? 0.06f : 1f); m.SetFloat("_Alpha", 0.74f); m.SetFloat("_Foam", stream ? 0.24f : sea ? 0.13f : 0.07f); if (sea) m.SetVector("_Flow", new Vector4(0.020f, 0.014f, 0.10f, 0.30f));
+            (Color near, Color far) = moon ? (new Color(0.20f, 0.34f, 0.85f), new Color(0.03f, 0.05f, 0.26f)) : cave ? (new Color(0.12f, 0.55f, 0.60f), new Color(0.01f, 0.12f, 0.18f)) : sea ? (new Color(0.10f, 0.64f, 0.72f), new Color(0.01f, 0.20f, 0.42f)) : stream ? (new Color(0.20f, 0.60f, 0.62f), new Color(0.03f, 0.24f, 0.32f)) : (new Color(0.15f, 0.66f, 0.62f), new Color(0.01f, 0.27f, 0.36f)); m.SetColor("_Shallow", near); m.SetColor("_Deep", far);
         });
 
         static void Solid(Job j)
@@ -95,7 +98,8 @@ namespace Larpilla.EditorTools
             var m = j.Map; var pulse = j.Root.gameObject.AddComponent<LightPulse>(); pulse.pattern = (LightPulse.Pattern)Enum.Parse(typeof(LightPulse.Pattern), AtlasName(m.pulse)); pulse.targets = j.Pulsing.ToArray();
             var volume = j.Root.gameObject.AddComponent<LightVolume>(); volume.data = Forge.Load<TextAsset>(j.Folder + m.name + "_LightVolume.bytes"); volume.pulse = pulse;
             var air = j.Air = j.Root.gameObject.AddComponent<MapAtmosphere>(); air.mapName = m.name; air.bounds = m.Bounds; air.fog = m.fog; air.fogSun = m.fogSun; air.skyTop = m.skyTop; air.skyLow = m.skyLow; air.fogDensity = m.fogDensity; air.skyStrength = m.skyStrength; air.sun = m.sun.normalized; air.outdoors = m.outdoors;
-            bool night = m.name is "City" or "Grid"; air.sky = Forge.Mat($"M_Sky_{m.name}", "Larpilla/Sky", k => { k.SetTexture("_Noise", Forge.Tex("T_Noise")); k.SetColor("_Top", m.skyTop.gamma); k.SetColor("_Low", m.skyLow.gamma); k.SetFloat("_Strength", m.skyStrength); k.SetFloat("_Stars", night ? 0.8f : 0f); k.SetFloat("_CloudAmount", !m.outdoors ? 0f : night ? 0.5f : 0.35f); k.SetColor("_Cloud", night ? new Color(0.32f, 0.17f, 0.42f) : m.name == "Mountains" ? Color.white : new Color(1f, 0.8f, 0.66f)); }); RenderSettings.skybox = air.sky;
+            if (m.name == "Lake") { var d = j.Day = j.Root.gameObject.AddComponent<DayCycle>(); d.air = air; d.volume = volume; d.nightSound = Forge.Speaker(Forge.Child(j.Root, "Night Sound"), Forge.Loop("crickets"), 0f, 0f); var w = Forge.Child(j.Root, "Water").AddComponent<WaterVolume>(); w.charted = true; var hunt = Forge.Child(j.Root, "Coins").AddComponent<CoinHunt>(); hunt.map = m.name; hunt.places = Forge.Load<TextAsset>(Forge.Resources + "Coins" + m.name + ".json"); Forge.Child(j.Root, "Fish").AddComponent<FishSchool>().map = m.name; }
+            bool night = m.name is "City" or "Grid"; air.sky = Forge.Mat($"M_Sky_{m.name}", "Larpilla/Sky", k => { k.SetTexture("_Noise", Forge.Tex("T_Noise")); k.SetColor("_Top", m.skyTop.gamma); k.SetColor("_Low", m.skyLow.gamma); k.SetFloat("_Strength", m.skyStrength); k.SetColor("_Floor", m.name == "Lake" ? new Color(0.02f, 0.22f, 0.40f, 1f) : Color.clear); k.SetFloat("_Stars", night ? 0.8f : 0f); k.SetFloat("_CloudAmount", !m.outdoors ? 0f : night ? 0.5f : 0.35f); k.SetColor("_Cloud", night ? new Color(0.32f, 0.17f, 0.42f) : m.name == "Mountains" ? Color.white : new Color(1f, 0.8f, 0.66f)); }); RenderSettings.skybox = air.sky;
         }
 
         // ---- things ------------------------------------------------------------------------------------------------
@@ -105,6 +109,8 @@ namespace Larpilla.EditorTools
         /// <summary>What to build for each kind of mark. Null: the mark is only information for the rules or the tests.</summary>
         static readonly Dictionary<string, Action<Job, MapMark>> Kinds = new Dictionary<string, Action<Job, MapMark>>
         {
+            ["fishspot"] = null, ["icehole"] = null, ["lesson"] = (j, m) => Near(Empty(j, m, "How To Fish"), 34f).AddComponent<FishingLesson>(), ["portal"] = Arch, ["butterflies"] = Butterflies, ["scale"] = (j, m) => Near(Put(j, m, "FishScale"), 34f), ["questboard"] = (j, m) => Near(Empty(j, m, "Quest Board")).AddComponent<QuestBoard>().size = Size(m),
+            ["rodrack"] = (j, m) => Near(Empty(j, m, "Rod Rack"), 20f).AddComponent<RodRack>().size = new Vector2(3.2f, m.height), ["baitbar"] = (j, m) => Near(Empty(j, m, "Tackle Counter"), 20f).AddComponent<TackleCounter>().size = Size(m), ["fishbook"] = (j, m) => Near(Empty(j, m, "Larpopedia")).AddComponent<Larpopedia>().size = Size(m), ["fishwall"] = (j, m) => Near(Empty(j, m, "Trophies")).AddComponent<TrophyWall>().size = Size(m),
             ["spawn"] = null, ["entry"] = null, ["shop"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, // the last two are placed all at once, from the same facts the host uses
             ["computer"] = (j, m) => Put(j, m, "Computer").transform.localScale = Vector3.one * 1.25f, /* keys as wide as an ape's finger wants them */ ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["gridboard"] = (j, m) => { var b = Put(j, m, "GridBoard").GetComponent<GridBoard>(); b.size = Size(m); b.leave = m.index == 1; }, ["target"] = (j, m) => Put(j, m, "PracticeTarget"), ["gridcube"] = (j, m) => Put(j, m, "GridCube"), ["music"] = Music,
             ["ownerwall"] = (j, m) => Empty(j, m, "Owner Wall").AddComponent<OwnerWall>().size = Size(m),
@@ -116,10 +122,11 @@ namespace Larpilla.EditorTools
             ["watervolume"] = (j, m) => { var w = Empty(j, m, "Water").AddComponent<WaterVolume>(); w.radius = m.radius; w.depth = m.depth; },
             ["zipline"] = (j, m) => { var z = Empty(j, m, "Zip Line").AddComponent<ZipLine>(); z.end = m.target; z.whirr = Forge.Speaker(Forge.Child(z.transform, "Whirr"), Forge.Loop("zip"), 0f, 0.6f, 1f, 12f); },
             ["gate"] = Gate, ["mirror"] = Mirror, ["hoop"] = Hoop, ["cabinet"] = Cabinet, ["secret"] = Treasure, ["crown"] = Treasure, ["ambience"] = Ambience, ["echo"] = (j, m) => Echo(j, m.position, m.radius, m.radius * 2f, AudioReverbPreset.StoneCorridor),
-            ["waterfall"] = Waterfall, ["sunshaft"] = Shaft, ["fireflies"] = Fireflies, ["drips"] = Drips, ["leaves"] = (j, m) => Weather(j, 1, 6f, 7f, 0.11f, 10f, new Color(0.85f, 0.55f, 0.22f), new Vector3(-0.5f, -1.1f, -0.4f), new Vector3(0.6f, -0.6f, 0.6f), 0.7f, null), ["snowfall"] = (j, m) => Weather(j, 2, 80f, 6f, 0.035f, 7f, Color.white, new Vector3(-0.9f, -1.6f, -0.6f), new Vector3(0.3f, -1.0f, 0.4f), 0.35f, null), ["rain"] = Rain
+            ["waterfall"] = Waterfall, ["sunshaft"] = Shaft, ["fireflies"] = Fireflies, ["drips"] = Drips, ["leaves"] = (j, m) => Weather(j, 1, 6f, 7f, 0.11f, 10f, new Color(0.85f, 0.55f, 0.22f), new Vector3(-0.5f, -1.1f, -0.4f), new Vector3(0.6f, -0.6f, 0.6f), 0.7f, null), ["snowfall"] = Snowfall, ["rain"] = Rain
         };
 
         static readonly Color[] Inks = { Palette.Teal, Palette.Hazard, Palette.Bone, Palette.Card, Palette.Bone };
+        static GameObject Near(GameObject g, float range = 26f) { g.AddComponent<NearOnly>().range = range; return g; }
         static Vector2 Size(MapMark m) => new Vector2(m.width, m.height);
         static GameObject Put(Job j, MapMark m, string prefab) => Forge.Use(prefab, j.Things, m.position, m.Rotation);
         static GameObject Empty(Job j, MapMark m, string name) { var g = Forge.Child(j.Things, name); g.transform.SetPositionAndRotation(m.position, m.Rotation); return g; }
@@ -159,11 +166,11 @@ namespace Larpilla.EditorTools
             bool crown = m.kind == "crown"; string what = crown ? j.Map.name : m.item; var g = Empty(j, m, "Treasure"); var t = g.AddComponent<TreasureSpot>(); t.spin = Forge.Child(g.transform, "Turntable").transform;
             (UnlockRule rule, string line, string model) = what switch
             {
-                "Den" => (UnlockRule.CrowsNest, "YOU MADE IT TO THE TOP! THE REAL CROWN IS YOURS", "crown_gold"), "Forest" => (UnlockRule.CrowsNest, "THE CROW'S NEST! THE REAL CROWN IS YOURS", "crown_gold"), "City" => (UnlockRule.Free, "KING OF THE ROOFTOPS", "crown_cardboard"), "Mountains" => (UnlockRule.Free, "TOP OF THE WORLD", "crown_gold"),
+                "Den" => (UnlockRule.CrowsNest, "YOU MADE IT TO THE TOP! THE REAL CROWN IS YOURS", "crown_gold"), "Forest" => (UnlockRule.CrowsNest, "THE CROW'S NEST! THE REAL CROWN IS YOURS", "crown_gold"), "Lake" => (UnlockRule.CrowsNest, "TOP OF THE LAKE! THE REAL CROWN IS YOURS", "crown_gold"), "City" => (UnlockRule.Free, "KING OF THE ROOFTOPS", "crown_cardboard"), "Mountains" => (UnlockRule.Free, "TOP OF THE WORLD", "crown_gold"),
                 "golden_banana" => (UnlockRule.GoldenBanana, "THE GOLDEN BANANA! THERE IS A NEW BERET IN THE SHOP", "golden_banana"), "golden_token" => (UnlockRule.Free, "A GOLDEN TOKEN. NO MACHINE TAKES THEM ANY MORE", "token"), "dragon_hoard" => (UnlockRule.Free, "YOU ROBBED A CARDBOARD DRAGON", "chest"), "ice_throne" => (UnlockRule.Free, "LONG MAY YOU REIGN, OR UNTIL IT MELTS", ""),
                 _ => throw new InvalidOperationException("No treasure called " + what)
             };
-            t.rule = (int)rule; t.line = line;
+            t.rule = (int)rule; t.line = line; t.secret = j.Map.name.ToUpperInvariant() + " " + what.Replace('_', ' ').ToUpperInvariant();
             if (model.StartsWith("crown"))
             {   // the wearable itself, taken off its invisible head
                 var mesh = Forge.Meshes(Forge.Root + "Cosmetics/Models/" + model + ".fbx").Values.First(); var c = Forge.Child(t.spin, model, -mesh.bounds.center * 1.3f); c.transform.localScale = Vector3.one * 1.3f; Forge.Skin(c, mesh, Forge.Props); c.AddComponent<ProbeLit>().still = true;
@@ -185,7 +192,7 @@ namespace Larpilla.EditorTools
 
         static void Waterfall(Job j, MapMark m)
         {
-            var pool = j.Of("watervolume").OrderBy(w => (w.position - m.position).sqrMagnitude).First().position; Vector3 far = pool - m.position; far.y = 0f; far.Normalize(); Vector3 across = Vector3.Cross(Vector3.up, far); float drop = m.position.y - pool.y;
+            var pool = j.Of("watervolume").OrderBy(w => (w.position - m.position).sqrMagnitude).Select(w => w.position).DefaultIfEmpty(Vector3.down).First(); if (pool == Vector3.down) { pool = j.Of("ambience").First(a => a.item == "waterfall").position; pool.y = 0f; } Vector3 far = pool - m.position; far.y = 0f; far.Normalize(); Vector3 across = Vector3.Cross(Vector3.up, far); float drop = m.position.y - pool.y;
             var sheet = Forge.Keep(j.Map.name + "_Fall", () =>
             {   // water leaves the rock sideways and drops like anything else
                 const int Rows = 16, Columns = 6; var v = new List<Vector3>(); var u = new List<Vector2>(); var c = new List<Color>(); var t = new List<int>(); float time = Mathf.Sqrt(2f * drop / 9.81f), run = 0f; Vector3 last = Vector3.zero;
@@ -223,9 +230,24 @@ namespace Larpilla.EditorTools
             if (sprite != 1) { var hit = w.weather.collision; hit.enabled = true; hit.type = ParticleSystemCollisionType.World; hit.mode = ParticleSystemCollisionMode.Collision3D; hit.quality = ParticleSystemCollisionQuality.Low; hit.collidesWith = 1; hit.lifetimeLoss = 1f; hit.bounce = 0f; hit.enableDynamicColliders = false; } // roofs keep the weather out
             var turn = w.weather.rotationOverLifetime; turn.enabled = sprite != 0; turn.z = new ParticleSystem.MinMaxCurve(-1.4f, 1.4f); if (sound != null) w.sound = Forge.Speaker(g, Forge.Loop(sound), 0f, 0f); return w;
         }
+        static void Snowfall(Job j, MapMark m)
+        {
+            if (m.radius <= 0f) { Weather(j, 2, 80f, 6f, 0.035f, 7f, Color.white, new Vector3(-0.9f, -1.6f, -0.6f), new Vector3(0.3f, -1.0f, 0.4f), 0.35f, null); return; } // falls everywhere in the map, or only over one cold corner of it
+            var p = Forge.Particles(Forge.Child(j.Things, "Snow", m.position), Forge.Sprite("M_Snow_" + j.Map.name, Color.white), 2, 150f, 9f, 0.05f, 0f, 1500, Color.white); Forge.Emit(p, ParticleSystemShapeType.Box, new Vector3(m.radius * 1.7f, 1f, m.radius * 1.1f)); Forge.Drift(p, new Vector3(-0.7f, -1.5f, -0.5f), new Vector3(0.3f, -0.9f, 0.4f)); Forge.Wander(p, 0.35f, 0.3f); var turn = p.rotationOverLifetime; turn.enabled = true; turn.z = new ParticleSystem.MinMaxCurve(-1.4f, 1.4f);
+        }
+        static void Butterflies(Job j, MapMark m)
+        {
+            var p = Forge.Particles(Forge.Child(j.Things, "Butterflies", m.position), Forge.Sprite("M_Butterfly", Color.white), 3, m.index / 9f, 9f, 0.075f, 0.1f, m.index, Color.white); Forge.Emit(p, ParticleSystemShapeType.Box, new Vector3(m.radius * 2f, 1.6f, m.radius * 2f)); Forge.Wander(p, 1.5f, 0.6f); var main = p.main; main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.72f, 0.20f), new Color(0.45f, 0.75f, 1f));
+            var flap = p.sizeOverLifetime; flap.enabled = true; flap.separateAxes = true; var k = new AnimationCurve(); for (int i = 0; i <= 40; i++) k.AddKey(i / 40f, i % 2 == 0 ? 1f : 0.25f); flap.x = new ParticleSystem.MinMaxCurve(1f, k); flap.y = flap.z = new ParticleSystem.MinMaxCurve(1f);
+        }
+        static void Arch(Job j, MapMark m)
+        {
+            var g = Empty(j, m, "Way to " + m.map); var p = g.AddComponent<Portal>(); p.place = (byte)Array.IndexOf(Places.Maps, m.map); p.size = Size(m); var pane = Forge.Child(g.transform, "Shimmer", new Vector3(0f, m.height * 0.5f, 0f)); p.pane = Forge.Skin(pane, Forge.Pane(m.width, m.height), Forge.Glow("M_Portal", "T_Glow", new Color(0.18f, 0.85f, 0.75f), 0.4f, 70f, 0.15f)); var back = Forge.Child(g.transform, "Shimmer Back", new Vector3(0f, m.height * 0.5f, 0f), Quaternion.Euler(0f, 180f, 0f)); Forge.Skin(back, Forge.Pane(m.width, m.height), p.pane.sharedMaterial);
+            var s = Forge.Particles(Forge.Child(g.transform, "Sparks", new Vector3(0f, m.height * 0.5f, 0f)), Forge.Glow("M_PortalSpark", "T_Glow", new Color(0.4f, 1.7f, 1.4f), 0.2f, 45f), 0, 16f, 1.8f, 0.05f, 0.12f, 60, Color.white); Forge.Emit(s, ParticleSystemShapeType.Box, new Vector3(m.width * 0.9f, m.height * 0.9f, 0.1f)); Forge.Wander(s, 0.4f, 0.5f);
+        }
         static void Rain(Job j, MapMark m)
         {
-            var w = Weather(j, 0, 260f, 9f, 0.012f, 1.1f, new Color(0.55f, 0.62f, 0.85f, 0.35f), new Vector3(-0.6f, -13f, -0.2f), new Vector3(-0.2f, -11f, 0.2f), 0f, "rain"); var r = w.weather.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.035f; r.lengthScale = 1f;
+            var w = Weather(j, 0, j.Map.name == "Lake" ? 520f : 260f, 9f, j.Map.name == "Lake" ? 0.019f : 0.012f, 1.1f, j.Map.name == "Lake" ? new Color(0.80f, 0.90f, 1f, 0.62f) : new Color(0.55f, 0.62f, 0.85f, 0.35f), new Vector3(-0.6f, -13f, -0.2f), new Vector3(-0.2f, -11f, 0.2f), 0f, "rain"); var r = w.weather.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.035f; r.lengthScale = j.Map.name == "Lake" ? 2.5f : 1f; if (j.Day != null) { j.Day.rain = w; j.Day.rainSound = w.sound; w.sound = null; } // here the sky decides when
         }
 
         // ---- things that need the whole map ------------------------------------------------------------------------

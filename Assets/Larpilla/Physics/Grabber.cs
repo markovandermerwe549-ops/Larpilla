@@ -12,6 +12,8 @@ namespace Larpilla.Physics
         /// <summary>Hands that are busy with something this component does not manage, such as the camera.</summary>
         public static readonly bool[] Taken = new bool[2]; static Grabber one;
         public static bool Holding(int hand) => one != null && one.held[hand] != null;
+        /// <summary>Puts something straight into a hand that has just closed.</summary>
+        public static void Give(bool left, Throwable t) { if (one == null) return; int h = left ? 0 : 1; t.Take(left); one.held[h] = t; one.was[h] = true; one.player.Input.Rumble(left, 0.4f, 0.04f); Sfx.Play("grab", t.transform.position, 0.5f); }
         void OnEnable() { one = this; Taken[0] = Taken[1] = false; }
         readonly Throwable[] held = new Throwable[2]; readonly bool[] was = new bool[2]; readonly Collider[] near = new Collider[12];
         readonly Vector3[,] trail = new Vector3[2, 6]; readonly Quaternion[] lastTurn = { Quaternion.identity, Quaternion.identity }; readonly Vector3[] spin = new Vector3[2]; int at;

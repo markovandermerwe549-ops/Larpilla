@@ -8,6 +8,7 @@ Shader "Larpilla/Prop"
         [HDR] _Emission ("Emission (vertex alpha masks it)", Color) = (0, 0, 0, 1)
         _Gloss ("Gloss", Range(0, 1)) = 0.35
         _HideHead ("Hide From Own Camera", Float) = 0
+        _Bend ("Bend At The Tip (xy), Length (z)", Vector) = (0, 0, 0, 0)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -25,16 +26,18 @@ Shader "Larpilla/Prop"
             #include "LarpillaCommon.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Color, _Emission; float _Gloss, _HideHead, _Cull;
+                half4 _Color, _Emission; float4 _Bend; float _Gloss, _HideHead, _Cull;
                 half4 _Ambient[6];
             CBUFFER_END
             float _LarpFirstPerson;
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half3 normalWS : TEXCOORD2; half4 color : COLOR; UNITY_VERTEX_OUTPUT_STEREO };
+            // A rod that bends: nothing at the handle, everything at the tip. RodView does the same sum on the CPU.
+            float3 Bent(float3 p) { if (_Bend.z > 0) { float t = saturate((p.z - 0.1) / (_Bend.z - 0.1)); p.xy += _Bend.xy * t * t; p.z -= dot(_Bend.xy, _Bend.xy) * t * t * t * 0.6 / _Bend.z; } return p; }
             Varyings vert(Attributes v)
             {
                 Varyings o = (Varyings)0; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.positionWS = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionWS = TransformObjectToWorld(Bent(v.positionOS.xyz)); o.positionCS = TransformWorldToHClip(o.positionWS);
                 if (_HideHead * _LarpFirstPerson > 0.5) o.positionCS = float4(0, 0, -2, 1);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS); o.uv = v.uv; o.color = half4(LarpDecode(v.color.rgb, 2), v.color.a); return o;
             }

@@ -171,18 +171,33 @@ def body_half(grow, h=.0125):
     if key not in BODY:
         from skimage import measure; s = A.sculpt(fur=False, carve_mouth=False); lo, hi = np.array([-h * 1.5, -.30, .10]), np.array([.72, .24, .70]); n = np.ceil((hi - lo) / h).astype(int) + 1; X = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3); X2 = X.copy(); X2[:, 0] = np.abs(X2[:, 0]); f = np.concatenate([s(q) for q in np.array_split(X2, 60)]).reshape(n) - grow; V, F, _, _ = measure.marching_cubes(f, 0); V = V * h + lo; V[:, 0] = np.maximum(V[:, 0], 0); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); g = s.grad(V[F].mean(1)); F = F if (fn * g).sum() > 0 else F[:, ::-1]; BODY[key] = (V, F, s)
     return BODY[key]
-def garment(p, name, grow, keep, tris, tint, shape=None, mat='cloth', smooth=8):
+def cut_along(V, W, F, d):
+    """Splits a mesh where the field d (one value per vertex) crosses zero, so a colour can end exactly there."""
+    d = np.where(np.abs(d) < 1e-5, 1e-5, d); s = d > 0; k = s[F].sum(1); mix = (k == 1) | (k == 2)
+    if not mix.any(): return V, W, F
+    T = F[mix]; one = np.where((k[mix] == 1)[:, None], s[T], ~s[T]).argmax(1); r = np.arange(len(T)); a, b, c = T[r, one], T[r, (one + 1) % 3], T[r, (one + 2) % 3]
+    E = np.sort(np.vstack([np.c_[a, b], np.c_[a, c]]), 1); u, ix = np.unique(E, axis=0, return_inverse=True); ix = ix.reshape(-1); t = (d[u[:, 0]] / (d[u[:, 0]] - d[u[:, 1]]))[:, None]; nV = V[u[:, 0]] * (1 - t) + V[u[:, 1]] * t; nW = W[u[:, 0]] * (1 - t) + W[u[:, 1]] * t; ab, ac = ix[:len(T)] + len(V), ix[len(T):] + len(V)
+    return np.vstack([V, nV]), np.vstack([W, nW]), np.vstack([F[~mix], np.c_[a, ab, ac], np.c_[ab, b, c], np.c_[ab, c, ac]])
+def hand_half(grow):
+    """The ape's own hand and arm pushed outward: gloves made from it bend with every finger."""
+    from . import ape; d = np.load(ape.CACHE + '/half_6200.npz'); V, T = d['closed'].astype(float), d['t']; n = N.smooth_normals(V, T); return V + n * grow, T, None
+def garment(p, name, grow, keep, tris, tint, shape=None, mat='cloth', smooth=8, cuts=(), hand=False):
     """Cloth grown from the ape's skin, trimmed by keep(centres), smoothed so it drapes, and weighted like the body beneath."""
-    import bpy; from . import bl, ape; V, F, s = body_half(grow); c = V[F].mean(1); F = F[keep(c)]; u, ix = np.unique(F, return_inverse=True); V = V[u].copy(); F = ix.reshape(-1, 3)
+    import bpy; from . import bl, ape; V, F, s = hand_half(grow) if hand else body_half(grow); c = V[F].mean(1); F = F[keep(c)]; u, ix = np.unique(F, return_inverse=True); V = V[u].copy(); F = ix.reshape(-1, 3)
     e = np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0); mid = V[:, 0] < 1e-6
     for _ in range(smooth):  # umbrella smoothing; the centre line stays on the centre
         a = np.zeros_like(V); n = np.zeros(len(V)); np.add.at(a, e[:, 0], V[e[:, 1]]); np.add.at(a, e[:, 1], V[e[:, 0]]); np.add.at(n, e[:, 0], 1); np.add.at(n, e[:, 1], 1); V = V * .5 + a / np.maximum(n, 1)[:, None] * .5; V[mid, 0] = 0
     if shape: V = shape(V); V[mid, 0] = 0
     o = bl.mesh_obj('g', V, F); bl.apply_mod(o, 'DECIMATE', ratio=min(1., tris / 2 / len(F))); V = bl.coords(o); F, _ = bl.tris(o); bpy.data.objects.remove(o); V[V[:, 0] < .004, 0] = 0
     from scipy.spatial import cKDTree; d = np.load(ape.CACHE + '/half_6200.npz'); src = d['tag'] == 0; dd, ii = cKDTree(d['closed'][src]).query(V, k=4); w = 1 / (dd + 1e-4) ** 2; w /= w.sum(1, keepdims=True); W = (d['W'][src][ii] * w[..., None]).sum(1)
-    from . import ape_export as X; r = X.full(d, None, V, F, np.zeros((len(F), 3, 2)), W, {}); V, F, W, bn = r[0], r[1], r[3], r[4]; Nn = N.smooth_normals(V, F); fn = np.abs(unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]))); U = np.empty((len(F), 3, 2)); ax = fn.argmax(1)
+    from . import ape_export as X; r = X.full(d, None, V, F, np.zeros((len(F), 3, 2)), W, {}); V, F, W, bn = r[0], r[1], r[3], r[4]
+    for f in cuts: V, W, F = cut_along(V, W, F, f(V))
+    Nn = N.smooth_normals(V, F); C = None
+    if cuts and callable(tint):  # one colour per face, and the vertices divided where two colours meet
+        t = tint(V[F].mean(1), Nn[F].mean(1)); names, ti = np.unique(t.astype(str), return_inverse=True); key, inv = np.unique(np.c_[F.ravel(), np.repeat(ti.reshape(-1), 3)], axis=0, return_inverse=True); V, W, Nn, F = V[key[:, 0]], W[key[:, 0]], Nn[key[:, 0]], inv.reshape(-1, 3); C = np.array([lin(q) for q in names])[key[:, 1]]
+    fn = np.abs(unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]))); U = np.empty((len(F), 3, 2)); ax = fn.argmax(1)
     for a, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))): m = ax == a; U[m] = V[F[m]][:, :, [i, j]]
-    p.skins.append(dict(name=name, V=V, F=F, U=U / .16, W=W, bn=bn, C=np.array([lin(t) for t in tint(V, Nn)]) if callable(tint) else np.tile(lin(tint), (len(V), 1)), mat=mat)); return V, F
+    p.skins.append(dict(name=name, V=V, F=F, U=U / .16, W=W, bn=bn, N=Nn, C=C if C is not None else np.array([lin(t) for t in tint(V, Nn)]) if callable(tint) else np.tile(lin(tint), (len(V), 1)), mat=mat)); return V, F
 def fuse(*parts):
     """Paints by region: (mask function, colour) in order, later wins."""
     def f(V, Nn): T = np.array([parts[0][1]] * len(V), object); [T.__setitem__(m(V), c) for m, c in parts[1:]]; return T
@@ -344,7 +359,7 @@ def export(keys=None):
         if p.skins:
             bl.reset(); rig = X.armature(); so = []
             for s in p.skins:
-                mm = bl.mat('M_' + s['mat'].capitalize()); o = X.skinned(s['name'], s['V'], s['F'], s['U'], s['W'], s['bn'], rig, mm); ca = o.data.color_attributes[0]; c = np.ones((len(s['F']) * 3, 4), np.float32); c[:, :3] = np.sqrt(np.clip(s['C'] / 2, 0, 1))[s['F']].reshape(-1, 3); ca.data.foreach_set('color', c.ravel()); so.append(o); info['skins'].append(dict(name=s['name'], material=s['mat'])); tri += len(s['F'])
+                mm = bl.mat('M_' + s['mat'].capitalize()); o = X.skinned(s['name'], s['V'], s['F'], s['U'], s['W'], s['bn'], rig, mm); o.data.normals_split_custom_set_from_vertices(s['N'].astype(np.float32).tolist()); ca = o.data.color_attributes[0]; c = np.ones((len(s['F']) * 3, 4), np.float32); c[:, :3] = np.sqrt(np.clip(s['C'] / 2, 0, 1))[s['F']].reshape(-1, 3); ca.data.foreach_set('color', c.ravel()); so.append(o); info['skins'].append(dict(name=s['name'], material=s['mat'])); tri += len(s['F'])
             bl.active(rig); [o.select_set(True) for o in so]; bpy.ops.export_scene.fbx(filepath=f'{OUT}/{key}_skin.fbx', object_types={'ARMATURE', 'MESH'}, primary_bone_axis='Y', secondary_bone_axis='X', use_armature_deform_only=False, **opt)
         json.dump(info, open(f'{OUT}/{key}.json', 'w'), indent=1); index.append((key, tri))
     print(' '.join(f'{k}:{t}' for k, t in index)); return index
@@ -353,14 +368,19 @@ def preview(keys, out, cols=6, size=300):
     import bpy, cv2; from . import bl, ape, ape_export as X; bl.reset(); rig, objs, _ = X.assemble(lods=False); bl.world('#59636e', .9); bl.area((1.2, -1.6, 1.9), (0, 0, .6), 1.2, 55); bl.area((-1.6, -.6, 1.0), (0, 0, .6), 1.0, 20, '#9fd0ff'); bl.area((.2, 1.7, 1.5), (0, 0, .6), 1.0, 40, '#ffd9b0'); atlas = bpy.data.images.load(TEX + '/T_Props.png'); ims = []; tiles = {}
     def mat(img, name):
         m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .62; t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Tint'; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; nt.links.new(t.outputs[0], mx.inputs[6]); nt.links.new(vc.outputs[0], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs['Base Color']); nt.links.new(mx.outputs[2], b.inputs['Emission Color']); inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; nt.links.new(vc.outputs[1], inv.inputs[1]); mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 3; nt.links.new(inv.outputs[0], mu.inputs[0]); nt.links.new(mu.outputs[0], b.inputs['Emission Strength']); return m
+    HALF = lambda k: any(k.startswith(x) for x in ('gloves', 'watch', 'bracelet', 'computer', 'bracers', 'mittens', 'band_medic'))
     m1 = mat(atlas, 'props'); m2 = mat(bpy.data.images.load(TEX + '/T_Cloth.png'), 'cloth'); ape0 = next(o for o in objs if o.name.startswith('Ape_LOD0')); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 10; s.cycles.use_denoising = False; s.render.resolution_x = s.render.resolution_y = size; s.render.threads_mode = 'FIXED'; s.render.threads = 2; s.view_settings.view_transform = 'AgX'
     for key in keys:
-        d = np.load(f'{WORK}/{key}.npz'); info = json.load(open(f'{OUT}/{key}.json')); made = []; 
-        for n in {k.split('|')[0] for k in d.files}:
+        d = dict(np.load(f'{WORK}/{key}.npz')); info = json.load(open(f'{OUT}/{key}.json')); made = []; up = key.startswith('held_') and key not in ('held_shield', 'held_lantern')
+        for o in objs: o.hide_render = up or not o.name.startswith('Ape_LOD0')
+        if up:  # stand it upright in front of the camera
+            m = np.array([-1, 1, 1.]); z = ACROSS * m; x = unit(A.HX * m - z * (A.HX * m @ z)); R = np.stack([x, np.cross(z, x), z], 1); R = R @ rot(rz=-60)
+            for q in list(d): d[q] = (d[q] - GRIP * m) @ R + [0, 0, .55] if q.endswith('|P') else d[q] @ R if q.endswith('|N') else d[q]
+        for n in {k.split('|')[0] for k in d}:
             if n.startswith('skin'): V, F, c = d[n + '|V'], d[n + '|F'], np.c_[d[n + '|C'], np.ones(len(d[n + '|C']))]; o = bl.mesh_obj(n, V, F, uvs={'UVMap': (V[F][:, :, [0, 2]] / .16).reshape(-1, 2)}, mat=m2); a = o.data.color_attributes.new('Tint', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', c.astype(np.float32).ravel())
             else: P, Nn, UV, Cc = (d[f'{n}|{x}'] for x in 'PNUC'); o = bl.mesh_obj(n, P.reshape(-1, 3), np.arange(P.size // 3).reshape(-1, 3), uvs={'UVMap': UV.reshape(-1, 2)}, mat=m1); o.data.normals_split_custom_set(Nn.reshape(-1, 3).astype(np.float32).tolist()); a = o.data.color_attributes.new('Tint', 'FLOAT_COLOR', 'CORNER'); q = Cc.reshape(-1, 4).copy(); q[:, :3] = q[:, :3] ** 2 * 2; a.data.foreach_set('color', q.astype(np.float32).ravel())
             made.append(o)
-        al = np.concatenate([bl.coords(o) for o in made]) if made else np.zeros((1, 3)); c = (al.min(0) + al.max(0)) / 2; r = max(.24, np.linalg.norm(al.max(0) - al.min(0)) * .62); view = np.array([.55, 1., .30]) if key.startswith('back') else np.array([.55, -1., .28]); view /= np.linalg.norm(view); bl.camera(tuple(c + view * r * 3.4), tuple(c), 50); s.render.filepath = f'{WORK}/_{os.getpid()}.png'; bpy.ops.render.render(write_still=True); im = cv2.imread(s.render.filepath)[..., :3]; cv2.putText(im, key, (6, 14), 0, .42, (255, 255, 255), 1); ims.append(im); [bpy.data.objects.remove(o) for o in made]
+        al = np.concatenate([bl.coords(o) for o in made]) if made else np.zeros((1, 3)); c = (al.min(0) + al.max(0)) / 2; r = max(.24, np.linalg.norm(al.max(0) - al.min(0)) * .62); view = np.array([.55, 1., .30]) if key.startswith(('back', 'wings', 'cape_', 'tail')) and key != 'cape_shirt_hero' else np.array([.55, -1., .28]); view /= np.linalg.norm(view); bl.camera(tuple(c + view * r * 3.4), tuple(c), 50); s.render.filepath = f'{WORK}/_{os.getpid()}.png'; bpy.ops.render.render(write_still=True); im = cv2.imread(s.render.filepath)[..., :3]; cv2.putText(im, key, (6, 14), 0, .42, (255, 255, 255), 1); ims.append(im); [bpy.data.objects.remove(o) for o in made]
     os.path.exists(f'{WORK}/_{os.getpid()}.png') and os.remove(f'{WORK}/_{os.getpid()}.png')
     while len(ims) % cols: ims.append(np.zeros_like(ims[0]))
     cv2.imwrite(out, np.vstack([np.hstack(ims[i:i + cols]) for i in range(0, len(ims), cols)]))

@@ -8,6 +8,7 @@ Shader "Larpilla/Sky"
         _Cloud ("Cloud Colour", Color) = (1, 0.8, 0.66, 1)
         _CloudAmount ("Cloud Amount", Range(0, 1)) = 0.35
         _Stars ("Stars", Range(0, 1)) = 0
+        _Floor ("Below The Horizon (alpha: how much)", Color) = (0, 0, 0, 0)
         [NoScaleOffset] _Noise ("Noise", 2D) = "grey" {}
     }
     SubShader
@@ -23,7 +24,7 @@ Shader "Larpilla/Sky"
             #include "LarpillaCommon.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Top, _Low, _Cloud; float _Strength, _CloudAmount, _Stars;
+                half4 _Top, _Low, _Cloud, _Floor; float _Strength, _CloudAmount, _Stars;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
@@ -46,6 +47,7 @@ Shader "Larpilla/Sky"
                 half glow = saturate(dot(d, _LarpSun.xyz) * 1.111 - 0.111);
                 half3 haze = lerp(_LarpFog.rgb, _LarpFogSun.rgb, glow * glow * glow * _LarpFogSun.a);
                 c = lerp(haze, c, saturate(d.y * 4 + 0.15));
+                c = lerp(c, _Floor.rgb * _LarpDay.rgb, _Floor.a * smoothstep(-0.015, -0.10, d.y)); // what shows through the sea where the sea bed ends
                 return half4(LarpFilm(c), 1);
             }
             ENDHLSL

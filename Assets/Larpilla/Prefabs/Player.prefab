@@ -196,6 +196,51 @@ Transform:
   - {fileID: 6470591058378064656}
   m_Father: {fileID: 3892848654518423011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1732068858324214678
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7454392702603334224}
+  - component: {fileID: 8208527291544147320}
+  m_Layer: 12
+  m_Name: Cheers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7454392702603334224
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732068858324214678}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3892848654518423011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8208527291544147320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732068858324214678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: accf4db2ceb3716fda94ced81551c0a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.UI.Cheers
+  player: {fileID: 5027938918575934800}
 --- !u!1 &1944971073681015786
 GameObject:
   m_ObjectHideFlags: 0
@@ -708,6 +753,9 @@ GameObject:
   - component: {fileID: 3313544104527396871}
   - component: {fileID: 8508077913463442249}
   - component: {fileID: 4233382027655549213}
+  - component: {fileID: 9049894479679395830}
+  - component: {fileID: 6656597816636697127}
+  - component: {fileID: 3832544035717663687}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -738,6 +786,9 @@ Transform:
   - {fileID: 7490795560937355099}
   - {fileID: 4964281626037744072}
   - {fileID: 775475503548051439}
+  - {fileID: 2838586842035288297}
+  - {fileID: 4205324969429411538}
+  - {fileID: 7454392702603334224}
   - {fileID: 4709452296727856511}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -813,6 +864,46 @@ MonoBehaviour:
   player: {fileID: 5027938918575934800}
   prefab: {fileID: 6481785899292846259, guid: a081916b85ffd0e8d8723ea2018dce0c, type: 3}
   outfit: {fileID: 1675021472623307306}
+--- !u!114 &9049894479679395830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5219017193766982621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ca399634b2097e2a9a1754e88860c21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Player.SavingsKeeper
+  player: {fileID: 5027938918575934800}
+--- !u!114 &6656597816636697127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5219017193766982621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f007de08cdafb0fa495275be230b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Player.SoloRoom
+  player: {fileID: 5027938918575934800}
+--- !u!114 &3832544035717663687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5219017193766982621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d131626ca63a0354a76b92d984c54bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Player.Travel
+  player: {fileID: 5027938918575934800}
+  ring: {fileID: 789825561281964583}
 --- !u!1 &5240151488920328211
 GameObject:
   m_ObjectHideFlags: 0
@@ -973,12 +1064,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 2ed46909-fab1-4899-a442-df8859d8e9df
+      m_Id: 2fcdbfd4-f6fb-4b2d-8355-819c275c8b48
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 334600a6-09c9-4279-8d5a-f745b0e41d11
+        m_Id: 412b3a24-2d13-49bd-8a5c-533c7ede766b
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -994,12 +1085,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: ceeb9332-6aa4-470f-867c-bc7808018f7c
+      m_Id: 69f2d72d-8651-4353-bcc0-2d1228a18fe0
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 57cab730-bb74-49eb-87cf-4406178f4a95
+        m_Id: bd7c07a6-fe0c-4fc8-b17a-6b58ec1c83da
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -1015,12 +1106,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 8789f08c-9f7c-4b54-aeae-89e6efad5223
+      m_Id: 0ea0652e-9a2f-4398-9cf7-37714d6d1a31
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 3f50d84d-1c87-495b-bf8d-a65e3c7578c2
+        m_Id: 41a2578b-6c20-42da-ac58-0fff11197478
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -1034,7 +1125,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: db34aa78-80ef-4157-9926-a18bb0f9b484
+    m_Id: 888a2afb-6f1a-4ee8-89cf-69b94738f96e
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1044,12 +1135,104 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 2fd48fc3-79bc-461b-95ff-ce007bad85cb
+    m_Id: ef7ca2ec-a19b-4cd3-81b5-b73d90f6acbd
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
     m_Flags: 0
     m_Priority: 0
+--- !u!1 &6161372757540139119
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2838586842035288297}
+  - component: {fileID: 2773054559007814469}
+  m_Layer: 0
+  m_Name: Fishing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2838586842035288297
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6161372757540139119}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3892848654518423011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2773054559007814469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6161372757540139119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15eab4e285c0234bdae357e4c82e8186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Fishing.Angler
+  player: {fileID: 5027938918575934800}
+  outfit: {fileID: 1675021472623307306}
+  toast: {fileID: 976883078313851982}
+--- !u!1 &6803556251879630409
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4205324969429411538}
+  - component: {fileID: 7040407753143820765}
+  m_Layer: 12
+  m_Name: Catch Card
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4205324969429411538
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6803556251879630409}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3892848654518423011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7040407753143820765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6803556251879630409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0f25b160f662f399eb148df1b22e77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Fishing.CatchCard
+  player: {fileID: 5027938918575934800}
 --- !u!1 &8065294198801105590
 GameObject:
   m_ObjectHideFlags: 0

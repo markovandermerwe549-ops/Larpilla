@@ -103,7 +103,7 @@ def extras(k):
     k.box((x, 5.93, 2.05), (1.7, .06, 1.10), 'plywood', tint=CREAM, lm=.9); k.box((x, 5.89, 1.90), (.56, .012, .42), 'plaster', tint=RED, collide=False, lm=.2); k.box((x, 5.88, 1.90), (.46, .012, .32), 'plaster', tint=CREAM, collide=False, lm=.2); a = np.linspace(0, 2 * np.pi, 17); k.tube([(x + .29 * np.cos(t), cy + .29 * np.sin(t), 1.60) for t in a], .022, 'steel', 6, tint='#ff7a2e', caps=False, lm=.1); k.box((x, 5.82, 1.59), (.14, .16, .05), 'steel', tint='#ff7a2e', lm=.1); k.mark('hoop', (x, cy, 1.60), 180, r=.28)
     for t in a[:-1:2]: k.tube([(x + .29 * np.cos(t), cy + .29 * np.sin(t), 1.59), (x + .17 * np.cos(t + .4), cy + .17 * np.sin(t + .4), 1.20)], .008, 'fabric', 4, tint=CREAM, collide=False, lm=.05, caps=False)
     # west wall: what to play, and costumes on low stands
-    k.box((-5.965, 3.75, 1.02), (.05, 1.86, 1.40), 'plywood', tint='#b98d5c', lm=.5); k.mark('gridboard', (-5.93, 3.75, 1.02), 90, w=1.7, h=1.24, index=0)
+    k.box((-5.965, 3.75, 1.02), (.05, 1.86, 1.40), 'plywood', tint='#b98d5c', lm=.5); k.mark('gridboard', (-5.93, 3.75, .95), 90, w=1.7, h=1.24, index=0)
     for i, y in enumerate((2.35, 1.45, .55)): k.cyl((-5.45, y, 0), .22, .46, 'cardboard', 12, lm=.6); k.cyl((-5.45, y, .46), .27, .05, 'plywood', 14, tint='#f0dcb4', lm=.5); k.mark('stand', (-5.45, y, .51), 90, index=i)
     k.box((-5.965, 1.45, 1.72), (.05, 2.7, .34), 'plaster', tint='#23282f', bevel=.01, lm=.7); k.mark('label', (-5.93, 1.45, 1.72), 90, item='COSTUMES', h=.21, index=0); trampoline(k, 4.35, 1.05, .85, .26, SUN, 7.0)
     for y in (2.35, 1.45, .55): k.light('POINT', (-4.9, y, 1.9), 9, '#ffe2b8', radius=.15)

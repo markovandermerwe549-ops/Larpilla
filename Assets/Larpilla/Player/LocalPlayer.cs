@@ -45,6 +45,9 @@ namespace Larpilla.Player
 
         /// <summary>Which way a pistol in this hand points.</summary>
         public Quaternion Aim(bool left) { var q = left ? Frame.LeftAim : Frame.RightAim; return Body.Yaw * (q.x == 0f && q.y == 0f && q.z == 0f && q.w == 0f ? left ? Frame.LeftRotation : Frame.RightRotation : q); }
+        readonly bool[] busy = new bool[2];
+        /// <summary>A hand that is turning or carrying something in the air passes through walls instead of pushing off them. Say so every frame.</summary>
+        public void KeepFree(bool left) => busy[left ? 0 : 1] = true;
         struct Holding { public bool on; public Quaternion turn; public Vector3 shift; public FingerPose fingers; }
         readonly Holding[] holding = new Holding[2];
         /// <summary>A hand that has to close round something shows that instead of what the controller does. Say so every frame.</summary>
@@ -122,7 +125,7 @@ namespace Larpilla.Player
             ApplyTuning();
             if (Frame.Turn != 0f) Body.Turn(Frame.Turn);
             if (Frame.Recenter) Recenter();
-            Body.HandsLocked = Held; var pose = Frame.Pose; if (Input.IsVR) for (int h = 0; h < 2; h++) { Vector3 tip = Fingertip(h == 0); near[h] = !Physics.Grabber.Holding(h) && (UI.PressButton.Near(tip) || UI.PressSlider.Close(tip)); } pose.LeftFree |= near[0]; pose.RightFree |= near[1]; // a hand at a panel points; it does not push its owner away
+            Body.HandsLocked = Held; var pose = Frame.Pose; if (Input.IsVR) for (int h = 0; h < 2; h++) { Vector3 tip = Fingertip(h == 0); near[h] = !Physics.Grabber.Holding(h) && (UI.PressButton.Near(tip) || UI.PressSlider.Close(tip)); } pose.LeftFree |= near[0] || busy[0]; pose.RightFree |= near[1] || busy[1]; busy[0] = busy[1] = false; // a hand at a panel points; it does not push its owner away
             Body.Step(pose, dt);
             trackingSpace.SetPositionAndRotation(Body.Origin, Body.Yaw);
             if (!Input.IsVR) eyes.transform.SetLocalPositionAndRotation(Frame.Pose.Head, Frame.HeadRotation);

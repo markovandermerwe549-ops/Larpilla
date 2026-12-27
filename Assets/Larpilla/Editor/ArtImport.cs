@@ -25,7 +25,7 @@ namespace Larpilla.EditorTools
             if (n.EndsWith("_Reflect")) { s.textureShape = TextureImporterShape.TextureCube; s.generateCubemap = TextureImporterGenerateCubemap.Cylindrical; s.cubemapConvolution = TextureImporterCubemapConvolution.Specular; s.seamlessCubemap = true; s.wrapMode = TextureWrapMode.Clamp; }
             if (array) { s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = 4; s.flipbookRows = 5; }
             if (n == "T_OrderProbe") s.readable = true;
-            t.SetTextureSettings(s); t.maxTextureSize = n.EndsWith("_Reflect") ? 128 : 8192; t.textureCompression = n is "T_OrderProbe" or "T_Icon" ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+            t.SetTextureSettings(s); t.maxTextureSize = n.EndsWith("_Reflect") ? 128 : 8192; if (n == "T_FishGlow") t.sRGBTexture = false; t.textureCompression = n is "T_OrderProbe" or "T_Icon" ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
             if (n is "T_OrderProbe" or "T_Icon") return;
             var quest = light ? TextureImporterFormat.ASTC_5x5 : n == "T_LarpFont" ? TextureImporterFormat.ASTC_4x4 : n.StartsWith("T_Ape") ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
             t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = t.maxTextureSize, format = quest, compressionQuality = 50 }); t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = t.maxTextureSize, format = TextureImporterFormat.BC7, compressionQuality = 50 });

@@ -1,6 +1,7 @@
 using Larpilla.Arena;
 using Larpilla.Characters;
 using Larpilla.Cosmetics;
+using Larpilla.Fishing;
 using Larpilla.GameModes;
 using Larpilla.Protocol;
 using Larpilla.Room;
@@ -20,6 +21,7 @@ namespace Larpilla.Networking
         public float Silence => motion != null ? motion.Silence : 0f;
         public ulong Id => Card != null ? Card.Id : 0ul; public ApeAvatar Avatar => avatar; public Pistol Gun => gun; public Color Fur => blocked ? Color.gray : PlayerProfile.FurFrom(Card.FurR, Card.FurG, Card.FurB);
         public bool Shootable { get; private set; }
+        RodView rod; RodState seen; float seenAt; bool rodLeft;
         Pistol gun; bool gunLeft; float hideUntil; Vector3 fellAt;
         SnapshotBuffer motion; Renderer[] skins; bool shown = true, blocked; float owed; int phase;
 
@@ -40,8 +42,24 @@ namespace Larpilla.Networking
             if (on && gunLeft != left) gun.Hold(avatar, gunLeft = left); if (gun.gameObject.activeSelf != on) { gun.gameObject.SetActive(on); cosmetics.HandsBusy = on; }
         }
 
+        static int Sane(int id, GearKind kind, int otherwise) => Gear.Find(id) is Gear g && g.Kind == kind ? id : otherwise;
+        /// <summary>What they told us about their fishing rod. It stays out until they put it away or stop talking about it.</summary>
+        public void ShowRod(in RodState s)
+        {
+            bool first = !seen.Out || rod == null; seen = s; seenAt = Time.unscaledTime; if (!s.Out) { Stow(); return; }
+            if (rod == null) { rod = new GameObject("Rod") { layer = avatar.gameObject.layer }.AddComponent<RodView>(); rod.transform.SetParent(transform, false); } rod.gameObject.SetActive(shown); rod.Equip(Sane(s.Rod, GearKind.Rod, Gear.FirstRod), Sane(s.Reel, GearKind.Reel, Gear.FirstReel), Sane(s.Bobber, GearKind.Bobber, Gear.FirstBobber));
+            if (first || rodLeft != s.Left) rod.Hold(avatar, rodLeft = s.Left); if (first || !rod.LineOut) rod.Float = s.LineOut ? s.Float : rod.Tip; rod.LineOut = s.LineOut; cosmetics.HandsBusy = true;
+        }
+        void Stow() { seen.Out = false; if (rod == null || !rod.gameObject.activeSelf) return; rod.gameObject.SetActive(false); cosmetics.HandsBusy = gun != null && gun.gameObject.activeSelf; }
+        void Rod(float dt)
+        {
+            if (!seen.Out || rod == null) return; if (Time.unscaledTime - seenAt > 4f) { Stow(); return; } if (rod.gameObject.activeSelf != shown) rod.gameObject.SetActive(shown);
+            rod.Float = (rod.Float - seen.Float).sqrMagnitude > 900f ? seen.Float : Vector3.Lerp(rod.Float, seen.Float, 1f - Mathf.Exp(-dt * 9f)); rod.Tension = Mathf.Lerp(rod.Tension, seen.Tension, 1f - Mathf.Exp(-dt * 9f)); rod.Slack = seen.Hooked ? 0f : 0.8f; if (seen.Hooked) rod.Crank += dt * 420f;
+        }
+
         public void Tick(float now, float dt, Vector3 viewer, float personalSpace)
         {
+            Rod(dt);
             if (motion == null || !motion.Sample(now, dt, out var pose)) { Visible(false); Shootable = false; return; }
             HasPose = true; if (blocked) { pose.Voice = 0f; pose.Face = Expression.Neutral; } Pose = pose;
             // Knocked out, an ape is a cloud of stuffing until it turns up somewhere else.

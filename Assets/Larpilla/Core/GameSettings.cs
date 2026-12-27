@@ -18,6 +18,8 @@ namespace Larpilla
         /// <summary>-5..5, each step one hundredth. Kept inside the range the host accepts.</summary>
         public int armLength;
         public bool leftHanded, subtitles, reduceFlashes, highContrastText;
+        /// <summary>Forgiving line, bites that hook themselves, and a cast without a swing.</summary>
+        public bool easyFishing;
         /// <summary>Nobody else is drawn closer than this many decimetres. 0 turns it off.</summary>
         public int personalSpace = 4;
         /// <summary>0..9</summary>

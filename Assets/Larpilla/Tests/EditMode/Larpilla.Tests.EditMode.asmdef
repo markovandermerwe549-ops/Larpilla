@@ -12,7 +12,9 @@
         "UnityEditor.TestRunner",
         "Larpilla.Cosmetics",
         "Larpilla.Room",
-        "Larpilla.Editor"
+        "Larpilla.Editor",
+        "Larpilla.Economy",
+        "Larpilla.FishingRules"
     ],
     "includePlatforms": [
         "Editor"

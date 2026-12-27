@@ -8,6 +8,7 @@ using Larpilla.Characters;
 using Larpilla.Computer;
 using Larpilla.Cosmetics;
 using Larpilla.DeveloperTools;
+using Larpilla.Fishing;
 using Larpilla.Locomotion;
 using Larpilla.Maps;
 using Larpilla.Networking;
@@ -28,7 +29,7 @@ namespace Larpilla.EditorTools
     {
         public static void All()
         {
-            Shared(); Settings(); Grid(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) if (c.Slot == CosmeticSlot.Legs) Legs(c.Key); else Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
+            Shared(); Tackle(); Settings(); Grid(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) if (c.Slot == CosmeticSlot.Legs) Legs(c.Key); else Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
         }
 
         // ---- materials found by name while the game runs -----------------------------------------------------------
@@ -38,6 +39,20 @@ namespace Larpilla.EditorTools
             Forge.Mat("M_Text", "Larpilla/Text", m => m.SetTexture("_MainTex", Forge.Tex("T_LarpFont")), Forge.Resources);
             Forge.Mat("M_Panel", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Texture2D.whiteTexture); m.SetFloat("_Gloss", 0.25f); }, Forge.Resources);
             Forge.Mat("M_CameraPicture", "Larpilla/Screen", null, Forge.Resources);
+            Forge.Mat("M_Fish", "Larpilla/Fish", m => { m.SetTexture("_MainTex", Forge.Load<Texture2D>(Forge.Root + "Textures/T_Fish.jpg")); m.SetTexture("_GlowTex", Forge.Tex("T_FishGlow")); }, Forge.Resources);
+            Forge.Mat("M_Line", "Larpilla/Fade", m => m.SetColor("_Color", new Color(0.93f, 0.96f, 1f)), Forge.Resources);
+        }
+
+        // ---- fishing -----------------------------------------------------------------------------------------------
+
+        /// <summary>Every piece of tackle by its key, and what flies when something falls into the water.</summary>
+        static void Tackle()
+        {
+            string to = Forge.Resources + "Gear/"; foreach (var g in Gear.All) { var o = Forge.Prop(g.Key, null, g.Key); var m = o.AddComponent<GearModel>(); m.lit = o.GetComponent<ProbeLit>(); if (g.Kind == GearKind.Rod) { m.length = Forge.Anchor(g.Key, "tip").position.z; m.seat = Forge.Anchor(g.Key, "seat").position; } if (g.Kind == GearKind.Reel) { m.crank = o.transform.Find("crank"); m.spool = o.transform.Find("spool"); m.knob = Forge.Anchor(g.Key, "knob").position - m.crank.localPosition; } Forge.Save(o, to + g.Key + ".prefab"); }
+            foreach (string coin in new[] { "larpbuck", "coin" }) Forge.Save(Forge.Prop(coin, null, coin), to + coin + ".prefab"); string feel = Forge.Resources + "PM_Fish.physicMaterial"; if (Forge.TryLoad<PhysicsMaterial>(feel) == null) AssetDatabase.CreateAsset(new PhysicsMaterial("PM_Fish") { bounciness = 0.12f, dynamicFriction = 0.35f, staticFriction = 0.40f }, feel);
+
+            var s = new GameObject("Splash"); var drops = Forge.Particles(Forge.Child(s.transform, "Drops"), Forge.Sprite("M_Drops", new Color(0.80f, 0.92f, 0.98f, 0.75f)), 0, 0f, 0.7f, 0.03f, 0f, 260, Color.white); var a = drops.main; a.playOnAwake = false; a.gravityModifier = 1f; var e = drops.emission; e.enabled = false; var shape = drops.shape; shape.enabled = false;
+            var rings = Forge.Particles(Forge.Child(s.transform, "Rings"), Forge.Glow("M_WaterRing", "T_Ring", new Color(0.55f, 0.72f, 0.78f), 0.15f, 60f), 0, 0f, 1.5f, 0.6f, 0f, 120, Color.white); var b = rings.main; b.playOnAwake = false; b.startRotation3D = true; e = rings.emission; e.enabled = false; shape = rings.shape; shape.enabled = false; var grow = rings.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.15f, 0f, 2.2f), new Keyframe(1f, 1f))); rings.GetComponent<ParticleSystemRenderer>().alignment = ParticleSystemRenderSpace.World; Forge.Save(s, Forge.Resources + "Splash.prefab");
         }
         static LocomotionSettings Settings()
         {
@@ -86,6 +101,8 @@ namespace Larpilla.EditorTools
             Forge.Use("ShotEffects", g.transform, Vector3.zero, Quaternion.identity); var shooter = g.AddComponent<Shooter>(); shooter.player = p; shooter.outfit = p.avatar.GetComponent<CosmeticMount>(); shooter.prefab = Forge.Load<GameObject>(Forge.Prefabs + "Pistol.prefab").GetComponent<Pistol>();
             var menu = Forge.Child(g.transform, "Wrist Menu", layer: Layers.Private).AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
             Forge.Child(g.transform, "Terms", layer: Layers.Private).AddComponent<TermsPanel>().player = p;
+            var angler = Forge.Child(g.transform, "Fishing").AddComponent<Angler>(); angler.player = p; angler.outfit = shooter.outfit; angler.toast = toast; Forge.Child(g.transform, "Catch Card", layer: Layers.Private).AddComponent<CatchCard>().player = p; Forge.Child(g.transform, "Cheers", layer: Layers.Private).AddComponent<Cheers>().player = p;
+            g.AddComponent<SavingsKeeper>().player = p; g.AddComponent<SoloRoom>().player = p; var travel = g.AddComponent<Travel>(); travel.player = p; travel.ring = ring;
             var panel = Forge.Child(g.transform, "Developer Panel", layer: Layers.Private).AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
             Forge.Save(g, Forge.Prefabs + "Player.prefab");
         }
@@ -191,6 +208,11 @@ namespace Larpilla.EditorTools
         static Transform At(Transform parent, string name, Forge.AnchorInfo a) => Forge.Child(parent, name, a.position, a.Turn).transform;
         static void Things()
         {
+            Make("FishScale", g =>
+            {
+                var body = Forge.Prop("fishscale", g.transform, "Body", still: true).transform; var m = g.AddComponent<FishMarket>(); m.tray = body.Find("tray"); m.needle = body.Find("needle"); m.top = Forge.Anchor("fishscale", "tray").position; Forge.Tagged(Forge.Box(Forge.Child(g.transform, "Solid Foot"), new Vector3(0f, 0.05f, -0.04f), new Vector3(0.92f, 0.10f, 0.74f)), SurfaceType.Wood); Forge.Tagged(Forge.Box(Forge.Child(g.transform, "Solid Post"), new Vector3(0f, 0.60f, -0.22f), new Vector3(0.12f, 1.05f, 0.12f)), SurfaceType.Metal); Forge.Tagged(Forge.Box(Forge.Child(g.transform, "Solid Dial"), new Vector3(0f, 1.30f, -0.16f), new Vector3(0.50f, 0.50f, 0.10f)), SurfaceType.Metal);
+                var tray = Forge.Child(m.tray, "Solid Tray"); Forge.Tagged(Forge.Box(tray, new Vector3(0f, -0.005f, 0f), new Vector3(0.70f, 0.03f, 0.56f)), SurfaceType.Metal, true); foreach (int s in new[] { -1, 1 }) { Forge.Box(tray, new Vector3(s * 0.375f, 0.018f, 0f), new Vector3(0.05f, 0.075f, 0.56f)); Forge.Box(tray, new Vector3(0f, 0.018f, s * 0.305f), new Vector3(0.70f, 0.075f, 0.05f)); }
+            });
             Make("Computer", g =>
             {
                 Transform On(string part) => At(g.transform, part, Forge.Anchor("computer", part)); Forge.Prop("computer", g.transform, "Case", still: true); var t = g.AddComponent<TerminalView>(); t.screen = On("screen"); t.keyBed = On("keyBed"); t.sliders = On("sliders"); t.swatch = On("swatch");

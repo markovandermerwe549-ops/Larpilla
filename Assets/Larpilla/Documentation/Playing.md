@@ -28,6 +28,38 @@ It does three things and nothing else. Press **NAME**, type, press **ENTER**. Pr
 numbers, press **ENTER**: you join that room, or open it if nobody has. **ENTER** with no code takes you to a public room. The
 three sliders set your colour, red, green and blue, from 000 to 255.
 
+## The lake: fishing
+
+Press **FISHING** on the board in the room, or in the wrist menu. You arrive in a village by a lake. The way home is the stone
+arch, or the menu.
+
+| | Headset | At a desk |
+|---|---|---|
+| Take the rod, put it away | Reach behind your head and squeeze. Or **TAKE MY ROD** in the menu | The menu |
+| Cast | Hold the trigger, swing, let go. If you forget to let go it flies anyway | Hold the left mouse button, let go |
+| Drop the line straight down, for ice holes | Press and let go without a swing | |
+| It bites | Pull the rod up, or press the trigger | Click |
+| Wind in | Grab the crank with your other hand and turn it | Hold the left mouse button |
+| Take the fish off the hook | Grab it. Or press **KEEP** or **LET GO** | Click |
+
+The bar over the reel shows how tight the line is. Red for too long and it snaps; loose for too long and the fish is gone. Stop
+winding while the fish runs, and lean the rod against the way it swims. **EASY FISHING** in the menu makes the line forgiving and
+hooks bites by itself; holding the trigger winds without a second hand.
+
+What bites depends on the water (shore, deep lake, river, crystal cave, ice pond, cove, open sea, and one more), the hour, the
+weather and the bait. A day at the lake takes sixteen minutes. Everybody has the same sun and the same rain.
+
+- **Fish market:** lay a fish on the scale and sell it, or sell what is in your box. *Sell all* never touches legends.
+- **Tackle shop:** rods hold heavier fish and bring luck, reels wind faster, boxes hold more. Two presses buy.
+- **Larpopedia:** every species, what you know about it, and how many are left to find.
+- **Quest board:** three quests a day, three a week, the achievements closest to done, and every LarpBuck you earned or spent.
+- **Coins:** thirty lie around the lake every day, in other places each day.
+
+## LarpBux and levels
+
+LarpBux are earned by playing: fish, quests, achievements, levels, coins, secrets, and games in the Grid, where taking part pays
+too. They cannot be bought, sold or exchanged. Everything you have is kept on your headset, in a file that survives crashes.
+
 ## The Grid (beta)
 
 Press the big **GRID** button in the room, or **GRID (BETA)** in the menu. You land in a floating arena with a pistol in your

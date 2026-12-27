@@ -42,16 +42,21 @@ namespace Larpilla.Physics
         void OnDisable() { if (All.TryGetValue(id, out var t) && t == this) All.Remove(id); }
         public void SetId(ushort value) { OnDisable(); id = value; All[id] = this; }
 
-        public void Take(bool left) { HeldHere = true; HeldLeft = left; Remote = false; Body.isKinematic = true; quiet = 0f; Taken?.Invoke(this); }
+        Func<(Vector3 at, Quaternion turn)> carrier;
+        /// <summary>Held by something in the hand instead of the hand itself, such as a hook. Whoever holds it says when it <see cref="Ride"/>s along.</summary>
+        public void Carry(bool left, Func<(Vector3 at, Quaternion turn)> by) { Take(left); carrier = by; Ride(); }
+        public void Ride() { if (carrier == null) return; var (at, turn) = carrier(); transform.SetPositionAndRotation(at, turn); }
+
+        public void Take(bool left) { carrier = null; HeldHere = true; HeldLeft = left; Remote = false; Body.isKinematic = true; quiet = 0f; Taken?.Invoke(this); }
         public void Drop(Vector3 velocity, Vector3 spin)
         {
-            if (!HeldHere) return;
+            if (!HeldHere) return; carrier = null;
             HeldHere = false; Body.isKinematic = false; Body.linearVelocity = Vector3.ClampMagnitude(velocity, 22f); Body.angularVelocity = Vector3.ClampMagnitude(spin, 30f); Dropped?.Invoke(this);
         }
         /// <summary>The room says somebody else has it.</summary>
-        public void LoseTo() { HeldHere = false; Remote = true; Body.isKinematic = true; }
+        public void LoseTo() { carrier = null; HeldHere = false; Remote = true; Body.isKinematic = true; }
         /// <summary>Nobody has it: let physics have it back.</summary>
-        public void Free() { HeldHere = false; Remote = false; Body.isKinematic = false; }
+        public void Free() { carrier = null; HeldHere = false; Remote = false; Body.isKinematic = false; }
         public void Show(Vector3 position, Quaternion turn, Vector3 velocity) { if (!Remote) { LoseTo(); transform.SetPositionAndRotation(position, turn); } seenPosition = position; seenTurn = turn; seenVelocity = velocity; seenAt = Time.time; }
 
         void Update()
@@ -59,6 +64,7 @@ namespace Larpilla.Physics
             if (climbable) Settle();
             if (HeldHere)
             {
+                if (carrier != null) return;
                 var p = LocalPlayer.Instance; if (p == null) { Drop(Vector3.zero, Vector3.zero); return; }
                 Quaternion q = HeldLeft ? p.LeftHandRotation : p.RightHandRotation; Vector3 at = (HeldLeft ? p.Body.Left.Position : p.Body.Right.Position) + q * hold; transform.SetPositionAndRotation(at, q);
             }

@@ -1,0 +1,74 @@
+{
+ "key": "reel_smooth",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "spool",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": -0.09,
+    "z": 0.036
+   }
+  },
+  {
+   "name": "crank",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.03255,
+    "y": -0.09,
+    "z": -0.004
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": [
+  {
+   "name": "axis",
+   "position": {
+    "x": -0.03255,
+    "y": -0.09,
+    "z": -0.004
+   },
+   "forward": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  },
+  {
+   "name": "knob",
+   "position": {
+    "x": -0.07255,
+    "y": -0.02,
+    "z": -0.004
+   },
+   "forward": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "up": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

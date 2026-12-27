@@ -132,7 +132,7 @@ namespace Larpilla.Player
             leftRoll = Mathf.MoveTowards(leftRoll, k.qKey.isPressed ? 80f : 0f, dt * 420f); rightRoll = Mathf.MoveTowards(rightRoll, k.eKey.isPressed ? -80f : 0f, dt * 420f);
 
             float Axis(bool minus, bool plus) => (plus ? 1f : 0f) - (minus ? 1f : 0f);
-            Vector3 dir = body.Yaw * aim; bool armed = Arena.Shooter.Armed && !CursorFree, walking = k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed || k.spaceKey.isPressed, raised = armed && !walking, gunLeft = Arena.Shooter.ArmedLeft; // a pistol is held out in front unless the arms are needed for running
+            Vector3 dir = body.Yaw * aim; bool fishing = Fishing.Angler.One != null && Fishing.Angler.One.Out, armed = (Arena.Shooter.Armed || fishing) && !CursorFree, walking = k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed || k.spaceKey.isPressed, raised = armed && !walking, gunLeft = fishing ? Fishing.Angler.One.Left : Arena.Shooter.ArmedLeft; // a pistol is held out in front unless the arms are needed for running
             bool hit = world.Sweep(body.HeadPosition, 0.02f, dir, 6f, out SweepHit aimHit);
             // What is under the dot can be clicked. Panels are not solid, so a hand on its own would reach straight through them.
             float room = hit ? Mathf.Min(aimHit.Distance + 0.08f, 1.15f) : 1.15f, far = 0f; int value = 0; PressButton button = CursorFree ? null : PressButton.Under(body.HeadPosition, dir, room, out far); PressSlider slider = CursorFree || button != null ? null : PressSlider.Under(body.HeadPosition, dir, room, out _, out value);

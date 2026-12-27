@@ -4,7 +4,7 @@ namespace Larpilla
     public enum SurfaceType : byte
     {
         Default, Grass, Dirt, Bark, Wood, Leaves, Stone, Moss, Metal, Concrete, Plaster, Tile,
-        Carpet, Fabric, Cardboard, Plastic, Glass, Snow, Ice, Water, Crystal, Rope, Rubber, Lava
+        Carpet, Fabric, Cardboard, Plastic, Glass, Snow, Ice, Water, Crystal, Rope, Rubber, Lava, Sand, Mud
     }
 
     /// <summary>How a surface behaves under a hand or a sliding body.</summary>
@@ -48,6 +48,8 @@ namespace Larpilla
             Set(SurfaceType.Crystal, 0.08f, 0.4f);
             Set(SurfaceType.Rubber, 0.00f, 0.9f, 0.55f);
             Set(SurfaceType.Leaves, 0.15f, 0.7f);
+            Set(SurfaceType.Sand, 0.08f, 1.25f);
+            Set(SurfaceType.Mud, 0.24f, 1.7f);
             return t;
         }
     }

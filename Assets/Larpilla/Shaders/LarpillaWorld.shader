@@ -87,7 +87,7 @@ Shader "Larpilla/World"
                     albedo = lerp(albedo, other, mix);
                 }
                 albedo *= i.tint.rgb;
-                half3 light = LarpDecode(SAMPLE_TEXTURE2D(_LightA, sampler_LightA, i.uv.zw).rgb, _LightRange);
+                half3 light = LarpDecode(SAMPLE_TEXTURE2D(_LightA, sampler_LightA, i.uv.zw).rgb, _LightRange) * _LarpDay.rgb;
                 light += LarpDecode(SAMPLE_TEXTURE2D(_LightB, sampler_LightB, i.uv.zw).rgb, _LightRange) * _Pulse;
                 half3 colour;
             #if defined(LARP_LOW)

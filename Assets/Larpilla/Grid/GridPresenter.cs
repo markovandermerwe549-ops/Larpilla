@@ -1,4 +1,5 @@
 using Larpilla.Audio;
+using Larpilla.Economy;
 using Larpilla.GameModes;
 using Larpilla.Maps;
 using Larpilla.Player;
@@ -38,7 +39,7 @@ namespace Larpilla.Arena
         /// <summary>Into the arena as soon as it has loaded, or back to the room at once.</summary>
         public static void Travel(bool grid)
         {
-            var streamer = MapStreamer.Instance; if (streamer == null) return; Wanted = grid; askAt = 0f;
+            var streamer = MapStreamer.Instance; if (streamer == null) return; Wanted = grid; askAt = 0f; Player.Travel.Follow(grid);
             if (grid) { streamer.Request(Map, true); return; }
             streamer.Release(Map); GridView.Go(false); askAt = Time.unscaledTime + 1.5f;
         }
@@ -68,7 +69,7 @@ namespace Larpilla.Arena
         void Place(bool grid)
         {
             var map = WorldFacts.Shipped.Find(grid ? Map : RoomHost.Home); if (map == null || map.spawns.Length == 0) return;
-            Vector3 at = map.spawns[dice.Next(map.spawns.Length)]; player.Teleport(at, grid ? RoomHost.Facing(at, map.Centre) : 180f);
+            Vector3 at = map.spawns[dice.Next(map.spawns.Length)]; player.Teleport(at, grid ? RoomHost.Facing(at, map.Centre) : 180f); Player.Travel.Stand(grid ? Places.Grid : Places.Home);
         }
 
         void OnChanged()
@@ -80,6 +81,7 @@ namespace Larpilla.Arena
         public static int StateOf(in GridEntry e) => !e.InGrid ? 0 : e.OnFire ? 1 : e.Safe ? 2 : 0;
 
         void Say(string text, Color color, string sound = null, float volume = 0.8f) { if (toast != null) toast.Show(text, color); if (sound != null) Sfx.Play2D(sound, volume); }
+        bool played; static void Earn(int bux, int xp, string what) { if (Savings.Career.Bank.Pay(bux, Why.Game, what) > 0) Savings.Career.Learn(xp); }
         void Feel(Expression face, float seconds) { player.Face = face; faceUntil = Time.time + seconds; }
         void Buzz(float strength, float seconds) { player.Input?.Rumble(true, strength, seconds); player.Input?.Rumble(false, strength, seconds); }
 
@@ -97,13 +99,14 @@ namespace Larpilla.Arena
                     break;
                 case GridEventKind.Down:
                     var gone = GridApes.Find(e.Subject); if (gone != null) ShotFx.One.Burst(gone.Avatar.Pose.Head, gone.Fur); else if (onMe) ShotFx.One.Burst(player.Body.HeadPosition + player.eyes.transform.forward * 0.5f, PlayerProfile.Current.Fur);
-                    if (mine) { PlayerProfile.Current.tags++; PlayerProfile.Touch(); Say("YOU GOT " + whom, Palette.Teal, "tag"); Buzz(0.6f, 0.08f); Feel(Expression.Happy, 2f); }
-                    else if (onMe) { Say(who + " GOT YOU", Palette.Alarm, "tagged"); Buzz(1f, 0.35f); Feel(Expression.Sad, GridRules.DownSeconds); }
+                    if (mine) { PlayerProfile.Current.tags++; PlayerProfile.Touch(); played = true; Earn(6, 15, "KNOCKED OUT " + whom); Savings.Career.Count(Stat.GridDowns); Say("YOU GOT " + whom, Palette.Teal, "tag"); Buzz(0.6f, 0.08f); Feel(Expression.Happy, 2f); }
+                    else if (onMe) { played = true; Say(who + " GOT YOU", Palette.Alarm, "tagged"); Buzz(1f, 0.35f); Feel(Expression.Sad, GridRules.DownSeconds); }
                     break;
                 case GridEventKind.OnFire: Say(mine ? "THREE IN A ROW. YOU ARE ON FIRE!" : who + " IS ON FIRE", Palette.Hazard, "on_fire"); break;
                 case GridEventKind.Won:
                     Say(mine ? "YOU WIN!" : who + " WINS", mine ? Palette.Teal : Palette.Bone, mine ? "win" : "round_end"); Feel(mine ? Expression.Happy : Expression.Neutral, 6f);
-                    if (mine) { PlayerProfile.Current.wins++; PlayerProfile.Touch(); Services.Account.Earn((int)Cosmetics.UnlockRule.GridWinner); } break;
+                    if (mine) { PlayerProfile.Current.wins++; PlayerProfile.Touch(); Services.Account.Earn((int)Cosmetics.UnlockRule.GridWinner); Savings.Career.Count(Stat.GridWins); }
+                    if (played) { played = false; Savings.Career.Count(Stat.GridGames); Earn(mine ? 60 : 20, mine ? 80 : 30, mine ? "WON A GAME IN THE GRID" : "PLAYED IN THE GRID"); } break; // taking part counts, winning counts more
                 case GridEventKind.NewGame: Say("NEW GAME. GO!", Palette.Hazard, "round_start"); break;
             }
         }

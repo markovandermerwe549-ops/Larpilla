@@ -41,10 +41,10 @@ Shader "Larpilla/Foliage"
                 p += float3(0.6, -0.18, 0.4) * (v.color.a * _Wind * (0.35 + gust) * flutter * 0.5);
                 p.xz += float2(0.7, 0.45) * (v.color.a * _Wind * gust * 0.35);
                 half3 c = LarpDecode(v.color.rgb, 4);
-                c *= 1 + _Fire.rgb * (v.data.y * _Pulse);
+                c *= _LarpDay.rgb + _Fire.rgb * (v.data.y * _Pulse);
                 float3 view = p - GetCameraPositionWS();
                 half back = saturate(dot(normalize(view), _LarpSun.xyz));
-                c *= 1 + _Glow * back * back;
+                c *= 1 + _Glow * back * back * _LarpDay.r;
                 o.colour = LarpHaze(c, p); // hazed per vertex: leaves are small
                 o.positionCS = TransformWorldToHClip(p);
                 return o;

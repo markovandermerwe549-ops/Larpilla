@@ -18,7 +18,9 @@
         "Unity.XR.OpenXR",
         "Unity.XR.OpenXR.Editor",
         "Larpilla.Cosmetics",
-        "Larpilla.Room"
+        "Larpilla.Room",
+        "Larpilla.Economy",
+        "Larpilla.FishingRules"
     ],
     "includePlatforms": [
         "Editor"

@@ -12,7 +12,7 @@ namespace Larpilla.EditorTools
     public static class Audit
     {
         /// <summary>References that are allowed to be empty, as Type.field.</summary>
-        static readonly HashSet<string> Optional = new HashSet<string> { "ProbeLit.point", "SurfaceAudio.player", "SurfaceAudio.slide", "SurfaceAudio.wind", "WeatherFollow.sound", "PressButton.cap", "Launcher.bed", "ApeAvatar.Interest", "ArcadeCabinet.screen" };
+        static readonly HashSet<string> Optional = new HashSet<string> { "GearModel.crank", "GearModel.spool", "ProbeLit.point", "SurfaceAudio.player", "SurfaceAudio.slide", "SurfaceAudio.wind", "WeatherFollow.sound", "PressButton.cap", "Launcher.bed", "ApeAvatar.Interest", "ArcadeCabinet.screen" };
 
         [MenuItem("Larpilla/Check Project", priority = 1)]
         public static void Menu() { var found = Run(); if (found.Count == 0) Debug.Log("LARPILLA: every prefab and scene is complete."); }

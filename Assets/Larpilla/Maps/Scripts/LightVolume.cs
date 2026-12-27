@@ -13,6 +13,8 @@ namespace Larpilla.Maps
         const float Range = 6f;
         [Tooltip("<Map>_LightVolume.bytes, written by the art pipeline.")] public TextAsset data;
         [Tooltip("Drives the animated light group. Optional.")] public LightPulse pulse;
+        /// <summary>What is left of the daylight. White unless the map has nights.</summary>
+        [NonSerialized] public Vector3 day = Vector3.one;
 
         static readonly List<LightVolume> Active = new List<LightVolume>();
         static readonly float[] Square = BuildSquare();
@@ -64,9 +66,9 @@ namespace Larpilla.Maps
                 int at = 40 + ((cx * ny + cy) * nz + cz) * 36; // six faces of (static rgb, animated rgb)
                 for (int f = 0; f < 6; f++, at += 6)
                 {
-                    cube[f].x += w * (Square[cells[at]] + b * Square[cells[at + 3]]);
-                    cube[f].y += w * (Square[cells[at + 1]] + b * Square[cells[at + 4]]);
-                    cube[f].z += w * (Square[cells[at + 2]] + b * Square[cells[at + 5]]);
+                    cube[f].x += w * (day.x * Square[cells[at]] + b * Square[cells[at + 3]]);
+                    cube[f].y += w * (day.y * Square[cells[at + 1]] + b * Square[cells[at + 4]]);
+                    cube[f].z += w * (day.z * Square[cells[at + 2]] + b * Square[cells[at + 5]]);
                 }
             }
         }

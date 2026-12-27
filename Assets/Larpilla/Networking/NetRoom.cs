@@ -72,8 +72,10 @@ namespace Larpilla.Networking
         public void Prepare(RoomRules roomRules, string accountId)
         {
             rules = roomRules; rules.OwnerKey = Passport.OwnerKey; rules.Book = Passport.Book; leaving = false; lastReason = ""; var p = PlayerProfile.Current;
-            network.NetworkConfig.ConnectionData = new JoinTicket { Desktop = !player.IsVR, AccountId = accountId ?? "", Name = p.name, FurR = (byte)p.furR, FurG = (byte)p.furG, FurB = (byte)p.furB, Outfit = Cosmetics.Closet.Mine.Export(), ClaimedUnlocks = p.unlocks, Key = Passport.PublicKey, Decree = Passport.Mine?.Raw ?? Array.Empty<byte>() }.Pack();
+            network.NetworkConfig.ConnectionData = new JoinTicket { Desktop = !player.IsVR, AccountId = accountId ?? "", Name = p.name, FurR = (byte)p.furR, FurG = (byte)p.furG, FurB = (byte)p.furB, Outfit = Cosmetics.Closet.Mine.Export(), ClaimedUnlocks = p.unlocks, Level = (ushort)LevelNow, Key = Passport.PublicKey, Decree = Passport.Mine?.Raw ?? Array.Empty<byte>() }.Pack();
         }
+
+        static int LevelNow => Savings.Level;
 
         /// <summary>A room on the local network, for testing without any online service.</summary>
         public bool StartLocal(bool host, string address = "127.0.0.1", ushort port = 7777)
@@ -94,7 +96,7 @@ namespace Larpilla.Networking
         {
             Client = new RoomClient(link.SendUp) { Seal = Passport.Seal }; link.Client = Client; Client.Decreed += raw => Passport.Book.Offer(raw);
             Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += c => { AddOther(c); Remind(); }; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); else if (c.Slot == Client.Slot) AboutMe(c); PeopleChanged?.Invoke(); }; Client.Spoke += voice.Said; Client.PlayerLeft += (c, why) => { voice.Forget(c.Slot); RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
-            Client.GridChanged += ApplyGrid; Client.Raised += GridView.Raise; Client.Fired += GridView.Fire; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Placed += (to, yaw) => player.Teleport(to, yaw);
+            Client.GridChanged += ApplyGrid; Client.Raised += GridView.Raise; Client.Fired += GridView.Fire; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Placed += (to, yaw) => player.Teleport(to, yaw); Client.RodSeen += (c, s) => { if (others.TryGetValue(c.Slot, out var o)) o.ShowRod(s); }; Client.Moved += _ => PeopleChanged?.Invoke();
         }
         async void OnChallenged(string challenge) { var asked = Client; byte[] pass = Array.Empty<byte>(); var (proof, crown) = Passport.Prove(challenge); if (asked.WantsPass) try { pass = await Prove(challenge) ?? pass; } catch (Exception e) { Debug.LogWarning("Could not get a pass: " + e.Message); } if (Client == asked && Client != null) Client.Answer(pass, proof, crown); }
         void MakeHost()
@@ -135,7 +137,7 @@ namespace Larpilla.Networking
 
         void Finish()
         {
-            bool had = Client != null; string why = string.IsNullOrEmpty(lastReason) ? (leaving ? "" : "THE HOST LEFT") : lastReason;
+            bool had = Client != null; if (had) Table.Sit(null); string why = string.IsNullOrEmpty(lastReason) ? (leaving ? "" : "THE HOST LEFT") : lastReason;
             link?.Close(); link = null; Client = null; waiting.Clear(); foreach (int s in new List<int>(others.Keys)) RemoveOther(s); SandboxToys.Clear();
             foreach (var t in new List<Throwable>(Throwable.Everything)) if (t.Remote) t.Free();
             GridPresenter.NetworkInCharge = false; SandboxToys.Request = null; SandboxToys.ClearRequest = null;
@@ -148,7 +150,7 @@ namespace Larpilla.Networking
             foreach (var c in Client.Cards) if (c != null && c.Slot != Client.Slot) AddOther(c);
             GridPresenter.NetworkInCharge = true; GridView.LocalId = (ulong)(Client.Slot + 1); GridView.Go = grid => Client?.Go(grid); GridView.UseHand = left => Client?.UseHand(left); GridView.Shoot = s => Client?.Shoot(s); GridView.Reload = () => Client?.Reload();
             GridView.NameOf = id => id >= 1 && id <= RoomHost.Seats && Client?.Cards[(int)id - 1] is PlayerCard c ? c.Name : "SOMEBODY"; SandboxToys.Request = (kind, at) => Client?.SpawnProp(kind, at); SandboxToys.ClearRequest = () => Client?.ClearProps();
-            Client.SendDecrees(Passport.Book.ToSpread(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 40)); Remind(); OnPassport(); role = Client.Me.Label; hushed = false; ApplyGrid(); Opened?.Invoke(); PeopleChanged?.Invoke();
+            Table.Sit(Client); Client.SendDecrees(Passport.Book.ToSpread(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 40)); Remind(); OnPassport(); role = Client.Me.Label; hushed = false; ApplyGrid(); Opened?.Invoke(); PeopleChanged?.Invoke();
         }
 
         void ApplyGrid() { if (IsOpen) GridView.Apply(Client.Grid, Client.Winner, Client.NextGame); }
@@ -169,7 +171,7 @@ namespace Larpilla.Networking
             link.Pump(now); Host?.Tick(now, dt); if (!IsOpen) return;
             Client.Tick(dt); GridView.NextGame = Client.NextGame;
             pingClock -= dt; if (pingClock <= 0f) { pingClock = 1f; Client.SendPing(now); }
-            if (looksDue > 0f && Time.time > looksDue) { looksDue = 0f; var p = PlayerProfile.Current; Client.SendLooks(p.name, p.furR, p.furG, p.furB, Cosmetics.Closet.Mine.Export()); }
+            if (looksDue > 0f && Time.time > looksDue) { looksDue = 0f; var p = PlayerProfile.Current; Client.SendLooks(p.name, p.furR, p.furG, p.furB, Cosmetics.Closet.Mine.Export(), LevelNow); }
             Vector3 me = player.Body != null ? player.Body.HeadPosition : Vector3.zero; float space = GridView.Local.InGrid ? 0f : PlayerProfile.Current.settings.personalSpace * 0.1f; foreach (var o in others.Values) o.Tick(now, dt, me, space);
             if (player.Body != null) Touches(now);
         }
@@ -188,9 +190,10 @@ namespace Larpilla.Networking
             {
                 if (!o.HasPose || now < touchReady[o.Card.Slot] || (o.Pose.Head - player.Body.HeadPosition).sqrMagnitude > 9f) continue;
                 bool left = Reach(player.Body.Left.Position, o.Pose), right = Reach(player.Body.Right.Position, o.Pose); if (!left && !right) continue;
-                touchReady[o.Card.Slot] = now + 0.35f; player.Input.Rumble(left, 0.25f, 0.03f);
+                touchReady[o.Card.Slot] = now + 0.35f; player.Input.Rumble(left, 0.25f, 0.03f); if (Five(player.Body.Left.Position, o.Pose) || Five(player.Body.Right.Position, o.Pose)) { touchReady[o.Card.Slot] = now + 2f; player.Input.Rumble(left, 0.9f, 0.08f); Audio.Sfx.Play("slap", left ? player.Body.Left.Position : player.Body.Right.Position, 0.8f); Savings.Career.Count(Economy.Stat.HighFives); }
             }
         }
+        static bool Five(Vector3 hand, in RigSnapshot s) => hand.y > s.Head.y - 0.25f && ((hand - s.Left).sqrMagnitude < 0.02f || (hand - s.Right).sqrMagnitude < 0.02f);
         static bool Reach(Vector3 hand, in RigSnapshot s) { Vector3 d = Vector3.down * 0.42f; float t = Mathf.Clamp01(Vector3.Dot(hand - s.Head, d) / d.sqrMagnitude); return (hand - s.Head - d * t).sqrMagnitude < 0.1f; }
 
         // ---- loose things ------------------------------------------------------------------------------------------

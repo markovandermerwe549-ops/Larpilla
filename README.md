@@ -27,7 +27,25 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 | Press buttons and keys | Put the dot on them and **click** (or **F**) |
 | Menu | **Tab** or **Esc** |
 
-**The PC version is still 0.10.3.** It has no Grid yet and cannot join players who have a newer version on their headset.
+**The PC version is still 0.10.3.** It has no Grid and no lake, and cannot join players who have a newer version on their headset.
+
+**New in 0.12.0: go fishing**
+
+![A fishing boat in the bay, the lighthouse and the Old Tree behind it](Docs/Previews/Lake.jpg)
+
+- Press **FISHING** on the board or in the menu on your wrist, and you stand at the lake: a village, docks, a river, a cave, an
+  icy cove, a beach with a boat, a lighthouse, and a tree you can climb all the way up.
+- **Really fish.** Take the rod from your back, swing it, let go of the trigger, and wait for the float to go under. Then pull,
+  and turn the reel with your other hand. Stop turning when the line gets red. Big fish fight back.
+- **123 kinds of fish**, each with a model of its own, from common to secret. Some only bite at night, in the rain or in the cave.
+  The fish book in the market shows which ones you have.
+- **LarpBux.** Sell your fish on the scale, find coins, finish quests, play the Grid. Buy better rods, reels, floats, boxes and
+  bait. You can only earn them by playing, never with real money.
+- Levels up to 500, three quests a day and three a week, and more than 500 achievements.
+- Day turns into night at the lake, and sometimes it rains.
+- Everybody needs this version to meet.
+
+![The lake at sunset, at night in the village, at the dock, and the fish market](Docs/Previews/LakeDay.jpg)
 
 **New in 0.11.1: the room is whole again, and typing works**
 

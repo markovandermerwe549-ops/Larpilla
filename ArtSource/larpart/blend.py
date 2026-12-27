@@ -5,7 +5,7 @@ vertex, both sides get the other one as a second layer and a per-corner weight, 
 the edge they share: snow into rock, a path into grass, or a cliff into itself where its projection turns a corner.
 """
 import numpy as np
-NATURAL = ('grass', 'dirt', 'litter', 'moss', 'rock', 'boulder', 'snow', 'ice', 'cave')
+NATURAL = ('grass', 'dirt', 'litter', 'moss', 'rock', 'boulder', 'snow', 'ice', 'cave', 'lawn', 'cushion', 'trail', 'beach', 'cliff', 'grotto', 'powder', 'glaze', 'pebbles', 'leafy')
 AXES = ((1, 2), (0, 2), (0, 1))
 
 def projections(P, UV):

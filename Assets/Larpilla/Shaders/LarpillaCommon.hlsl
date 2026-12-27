@@ -10,6 +10,7 @@ half4 _LarpFog;        // rgb haze colour, a density per metre
 half4 _LarpFogSun;     // rgb glow colour, a strength
 float4 _LarpSun;       // xyz direction toward the sun
 half4 _LarpSkyTop, _LarpSkyLow;
+half4 _LarpDay;        // rgb what is left of the baked daylight: white at noon, blue at night
 
 // Moving things shade the baked world where the hardware allows it. Off, this costs nothing.
 #if defined(LARP_SHADOWS)

@@ -11,6 +11,8 @@ from . import textures as TX
 MATS = dict(plaster=(3.2, 'Plaster'), concrete_ceiling=(4.0, 'Concrete'), floor_tile=(2.4, 'Tile'), concrete=(3.0, 'Concrete'), steel=(1.6, 'Metal'), rust=(1.8, 'Metal'), planks=(1.5, 'Wood'), plywood=(2.2, 'Wood'), cardboard=(1.0, 'Cardboard'), hazard=(1.2, 'Metal'),
             fabric=(1.0, 'Fabric'), rubber=(1.0, 'Rubber'), wallpaper=(2.0, 'Plaster'), carpet=(1.6, 'Carpet'), ceiling_tile=(2.4, 'Plaster'), brick=(2.4, 'Stone'), bark=(2.4, 'Bark'), bark_pale=(2.0, 'Bark'), weathered=(1.7, 'Wood'), grass=(2.2, 'Grass'), dirt=(2.4, 'Dirt'), litter=(2.0, 'Leaves'),
             moss=(1.6, 'Moss'), rock=(3.4, 'Stone'), boulder=(2.6, 'Stone'), snow=(4.0, 'Snow'), ice=(4.0, 'Ice'), cave=(3.2, 'Stone'), crystal=(1.4, 'Crystal'), rope=(.35, 'Rope'), asphalt=(3.0, 'Concrete'), neon_panel=(2.0, 'Tile'), grid=(2.0, 'Tile'), gridlight=(2.0, 'Tile'), signs=(1.0, 'Cardboard'))
+MATS.update(lawn=(3.0, 'Grass'), cushion=(2.2, 'Moss'), trail=(3.0, 'Dirt'), beach=(4.0, 'Sand'), cliff=(5.0, 'Stone'), grotto=(4.5, 'Stone'), powder=(4.0, 'Snow'), glaze=(5.0, 'Ice'), trunk=(2.2, 'Bark'), boards=(1.8, 'Wood'), decking=(2.0, 'Wood'), shingles=(2.2, 'Wood'), masonry=(2.4, 'Stone'), sheetmetal=(2.0, 'Metal'), pebbles=(2.6, 'Stone'), canvas=(1.0, 'Fabric'), leafy=(3.0, 'Grass'), stucco=(3.0, 'Plaster'), endgrain=(1.0, 'Wood'))
+CLEAN = dict(bark='trunk', bark_pale='trunk', weathered='decking', planks='boards', plywood='boards', rock='cliff', boulder='cliff', moss='cushion', grass='lawn', dirt='trail', litter='leafy', snow='powder', ice='glaze', cave='grotto', fabric='canvas', steel='sheetmetal', concrete='masonry', plaster='stucco', floor_tile='tiles', cardboard='card', hazard='stripes', rubber='matting', concrete_ceiling='stucco', brick_red='brick', carpet='canvas')
 STAND_IN = dict(steel='concrete', rust='concrete', plaster='concrete', rubber='fabric', neon_panel='fabric', weathered='planks', bark='planks', rope='fabric', snow='plaster', rock='concrete', boulder='concrete', cave='concrete', dirt='concrete', litter='carpet', moss='grass')
 AVG = {}
 def average(layer):
@@ -31,7 +33,7 @@ class Kit:
     def raw(s, V, F, mat, uv=None, tint='#ffffff', N=None, smooth=False, emit=0., group=0., collide=True, visual=True, lm=1., surf=None, wind=0., scale=1., two=False, off=None):
         """V verts, F tris. uv: per-corner (m,3,2) in metres, or None for box projection. N: per-vertex normals when smooth."""
         V = np.asarray(V, float); F = np.asarray(F, int); surf = surf or MATS[mat][1]
-        if mat not in s.atlas: mat = next(m for m in (STAND_IN.get(mat), 'concrete', 'planks') if m in s.atlas)   # not every atlas carries every layer
+        if mat not in s.atlas: mat = next(m for m in (CLEAN.get(mat), STAND_IN.get(mat), 'concrete', 'planks', 'boards') if m in s.atlas)   # not every atlas carries every layer
         if len(F) == 0: return s
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); ok = np.linalg.norm(fn, axis=1) > 1e-10; F, fn = F[ok], unit(fn[ok]); uv = None if uv is None else np.asarray(uv, float)[ok]; m, sf = MATS[mat]; m *= scale
         if uv is None:

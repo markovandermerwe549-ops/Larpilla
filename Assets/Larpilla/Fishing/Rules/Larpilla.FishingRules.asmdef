@@ -1,0 +1,6 @@
+{
+    "name": "Larpilla.FishingRules",
+    "rootNamespace": "Larpilla",
+    "references": ["Larpilla.Core", "Larpilla.Economy"],
+    "includePlatforms": [], "excludePlatforms": [], "allowUnsafeCode": false, "overrideReferences": false, "precompiledReferences": [], "autoReferenced": true, "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

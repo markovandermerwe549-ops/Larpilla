@@ -16,6 +16,8 @@ console program without Unity. Around it sits a thin layer that reads controller
 | `Characters` | `ApePoser` (inverse kinematics, no engine) and `ApeAvatar` (bones, face, detail levels). `LegPoser` (steps, dangling, no engine) and `ApeLegs` move the clip-on legs, which the ape itself knows nothing about |
 | `GameModes` | `GridRules`: health, points, who is out. It sees players, times and events, nothing else. `GridView` is what the rest of the game may know about it |
 | `Grid` | What you see of it: `GridPresenter` (going there and back), `Shooter`, `Pistol`, `ShotFx`, the cardboard apes |
+| `Economy` | `Bank` (the ledger: every LarpBuck, paid once), `Levels`, `Achievements`, `Quests`, `Career` (what a player has done and owns) and `Vault` (the file). No engine |
+| `Fishing` | `Rules`, without the engine: species, water map, sky, gear, bites and the fight. Around them: `RodView`, `Angler` (your hands), `FishProp` (a caught fish), the market, the shop and the Larpopedia |
 | `Networking` | `Protocol`: poses, interpolation, movement checks. `Room`: host, client, and who is who (`Passport`, `Decree`, `DecreeBook`, `Ed25519`). The rest joins them to Netcode |
 | `Online` | Unity Cloud: accounts, rooms, friends, voice. Define `LARPILLA_OFFLINE` to build without it |
 | `Maps` | The room: meshes, collision, light. `Scripts`: loading, air, light volumes, everything you can touch |
@@ -39,10 +41,33 @@ those nearby (`InterestPolicy`). `SnapshotBuffer` plays other people's movement 
 the shooter's screen and judged by the host (`ShotCheck`), against where the other player was at that moment. If the host
 leaves, the room closes and its players try to meet again under the same code.
 
-## The map
+## Fishing
 
-There are two: the room where you wake up, `larpart/maps/den.py`, and the Grid, `larpart/maps/grid.py`, 200 metres away in the
-same world (`export_map.WORLD`). The Grid is loaded when somebody asks for it.
+The host decides what bites: `Angling` draws a species for the water, the hour, the weather, the bait and the luck of the rod, and
+says nothing about it until the hook is set. The fight runs on the angler's machine (`Fight`), because a line has to answer at
+once; the host only checks that it lasted long enough. A landed fish becomes a loose thing in the room like a ball, with a tag
+that names it. Alone, `SoloRoom` runs the very same host inside your own game, so there is one set of rules.
+
+Which water is where comes from `Resources/Waters.json`, written with the map. All fish share one texture and one material;
+they swim in the vertex shader (`LarpillaFish.shader`).
+
+## Money
+
+`Bank` is the only way to it. Every reward has a name and is paid once; repeated ones have an hourly limit; the balance is never
+stored, only added up from the ledger. The file is sealed with a key that never leaves the device, and the two versions before it
+are kept. That stops mistakes, damage and idle editing. It does not stop somebody who takes the game apart: that needs the bank to
+run on a server, which would use the same classes (see [Online.md](Online.md)).
+
+## Day and night
+
+`Skies` works the hour and the weather out of the clock all machines share. The sun was baked into the map once; `DayCycle` dims
+and colours that light, while the lamps, baked separately, stay on.
+
+## The maps
+
+There are three: the room where you wake up, `larpart/maps/den.py`, the Grid, `larpart/maps/grid.py`, and the lake,
+`larpart/maps/lake.py`, some 200 metres apart in the same world (`export_map.WORLD`). The last two are loaded when somebody asks for
+them. Only the one you are in is drawn.
 
 Light is baked twice: once for lamps that never change, once for the alarm. The
 shader adds the second one times a number, so the alarm really sweeps the walls for the price of one texture read. Apes and
@@ -53,6 +78,9 @@ props take their light from a grid of six-sided probes (`LightVolume`). On Quest
 | To change | Look at |
 |---|---|
 | How jumping feels | `Settings/Locomotion.asset`, live in the developer panel's MOVE tab |
+| What a fish weighs, where it lives, what it says | The table in `larpart/fish.py`, then `python -m larpart.fish pack` |
+| Prices, odds, how hard a fish fights | `Fishing/Rules`: `FishBook.cs`, `Angling.cs`, `Gear.cs` |
+| Quests, achievements, levels | `Economy/Goals.cs`, `Economy/Levels.cs` |
 | The Grid's rules | `GameModes/GridRules.cs`. Bump the protocol version if the host has to judge differently |
 | What a role may do | `RoomHost.May` and `Decree.RightsOf` |
 | The owner's wall | `UserInterface/OwnerWall.cs` |

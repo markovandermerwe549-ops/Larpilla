@@ -14,19 +14,23 @@ namespace Larpilla.UI
         public LocalPlayer player;
         static readonly (string title, string text)[] Pages =
         {
+            ("WHAT IS NEW", News),
             ("VERY EARLY BETA", "LARPILLA is not finished. Things will break, look odd, change or disappear, and progress may be lost.\n\nYou play it as it is, without any promise that it works."),
-            ("BE KIND", "No bullying, hate, threats or slurs. No sexual content. No cheating or modded clients.\n\nWhoever breaks this can be banned from every room by the owner. You can mute and block anyone at the board in the home room."),
+            ("BE KIND", "No bullying, hate, threats or slurs. No sexual content. No cheating or modded clients. LarpBux are play money: they cannot be bought, sold or exchanged.\n\nWhoever breaks this can be banned from every room by the owner. You can mute and block anyone at the board in the home room."),
             ("PLAY SAFELY", "You must be 13 or older to play LARPILLA.\n\nThe Grid is a cartoon shooting game: monkeys burst into stuffing and come right back.\n\nClear the space around you and keep the boundary on. Take breaks. Stop if you feel sick."),
-            ("YOUR INFORMATION", "The game keeps your name, color and settings on this device, and makes it a random player number, so that a role or a ban counts in every room.\n\nOnline play uses Unity's services. Others see your name and hear your microphone. Never share your real name, school or address."),
+            ("YOUR INFORMATION", "The game keeps your name, color, settings, fish and LarpBux on this device, and makes it a random player number, so that a role or a ban counts in every room.\n\nOnline play uses Unity's services. Others see your name and hear your microphone. Never share your real name, school or address."),
             ("ONE LAST THING", "Photos and videos you take are saved on your headset. Ask before you film friends.\n\nPress I AGREE to accept these terms and play. If you do not agree, press QUIT.")
         };
 
+        /// <summary>What an update brought, in a few lines. Shown first, once for every version, and on the news board.</summary>
+        public const string News = "FISHING! Press FISHING on the board or in your wrist menu and go to the lake: 123 kinds of fish, a tackle shop, a fish market and a fish book.\n\nLARPBUX! Earn them with fish, quests, coins and games in the Grid.\n\nNights, rain, a lighthouse, a crystal cave, ice fishing and a secret or two.";
         public static string Stamp => Application.version;
         public static bool Accepted => PlayerProfile.Current.agreed == Stamp;
         /// <summary>Raised once, when the player agrees.</summary>
         public static event Action Agreed;
 
         Transform board; LarpText heading, body, count; UiKit.Button back, next; int page; float shown, openAt; bool leaving;
+        public static int Count => Pages.Length;
         public int Page => page; public bool Open => board != null && !leaving;
 
         void Start() { if (Accepted) enabled = false; }

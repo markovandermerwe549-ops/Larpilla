@@ -1,0 +1,4379 @@
+{
+"fish": [
+{
+"id": 1,
+"key": "bluegill",
+"name": "BLUEGILL",
+"places": 1,
+"rarity": 0,
+"kgLow": 0.08,
+"kgHigh": 0.7,
+"cmLow": 11,
+"cmHigh": 25,
+"hour": 0,
+"sky": 0,
+"bait": 1,
+"fight": 0,
+"text": "EVERYBODY'S FIRST FISH. IT KNOWS, AND IT IS TIRED OF IT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1836,
+"y": -0.2589,
+"z": -0.5
+},
+"max": {
+"x": 0.1836,
+"y": 0.3201,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": -0.0094,
+"z": 0.4879
+}
+},
+{
+"id": 2,
+"key": "pumpkinseed",
+"name": "PUMPKINSEED",
+"places": 1,
+"rarity": 0,
+"kgLow": 0.06,
+"kgHigh": 0.5,
+"cmLow": 10,
+"cmHigh": 22,
+"hour": 1,
+"sky": 0,
+"bait": 1,
+"fight": 0,
+"text": "LOOKS LIKE A SUNSET. TASTES LIKE A POND.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1751,
+"y": -0.2707,
+"z": -0.5
+},
+"max": {
+"x": 0.1751,
+"y": 0.3394,
+"z": 0.4997
+},
+"hook": {
+"x": 0.0,
+"y": -0.0137,
+"z": 0.4877
+}
+},
+{
+"id": 3,
+"key": "yellow_perch",
+"name": "YELLOW PERCH",
+"places": 3,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 1.1,
+"cmLow": 15,
+"cmHigh": 38,
+"hour": 1,
+"sky": 0,
+"bait": 1,
+"fight": 1,
+"text": "WEARS ITS TIGER COSTUME EVERY SINGLE DAY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1333,
+"y": -0.169,
+"z": -0.52
+},
+"max": {
+"x": 0.1333,
+"y": 0.2389,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0026,
+"z": 0.487
+}
+},
+{
+"id": 4,
+"key": "roach",
+"name": "ROACH",
+"places": 5,
+"rarity": 0,
+"kgLow": 0.05,
+"kgHigh": 0.9,
+"cmLow": 12,
+"cmHigh": 35,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "NOT THE KIND THAT LIVES BEHIND THE FRIDGE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1774,
+"z": -0.52
+},
+"max": {
+"x": 0.1293,
+"y": 0.2548,
+"z": 0.4994
+},
+"hook": {
+"x": 0.0,
+"y": -0.0069,
+"z": 0.4874
+}
+},
+{
+"id": 5,
+"key": "golden_rudd",
+"name": "GOLDEN RUDD",
+"places": 1,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 1.6,
+"cmLow": 15,
+"cmHigh": 42,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 1,
+"text": "IT HEARD THERE WAS GOLD IN THIS LAKE. IT WAS THE GOLD.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1307,
+"y": -0.1875,
+"z": -0.52
+},
+"max": {
+"x": 0.1307,
+"y": 0.2478,
+"z": 0.4963
+},
+"hook": {
+"x": 0.0,
+"y": -0.0085,
+"z": 0.4843
+}
+},
+{
+"id": 6,
+"key": "crucian_carp",
+"name": "CRUCIAN CARP",
+"places": 1,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 2.0,
+"cmLow": 14,
+"cmHigh": 42,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "THE SHAPE OF A CUSHION AND ABOUT AS FAST.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.15,
+"y": -0.2291,
+"z": -0.5
+},
+"max": {
+"x": 0.15,
+"y": 0.292,
+"z": 0.5069
+},
+"hook": {
+"x": 0.0,
+"y": -0.0179,
+"z": 0.4949
+}
+},
+{
+"id": 7,
+"key": "tench",
+"name": "TENCH",
+"places": 1,
+"rarity": 1,
+"kgLow": 0.4,
+"kgHigh": 4.5,
+"cmLow": 22,
+"cmHigh": 62,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 4,
+"text": "THE DOCTOR OF THE POND. ALSO THE COUCH OF THE POND.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1459,
+"y": -0.1757,
+"z": -0.5
+},
+"max": {
+"x": 0.1459,
+"y": 0.2295,
+"z": 0.5065
+},
+"hook": {
+"x": 0.0,
+"y": -0.0107,
+"z": 0.4945
+}
+},
+{
+"id": 8,
+"key": "largemouth_bass",
+"name": "LARGEMOUTH BASS",
+"places": 1,
+"rarity": 1,
+"kgLow": 0.5,
+"kgHigh": 8.5,
+"cmLow": 25,
+"cmHigh": 75,
+"hour": 0,
+"sky": 0,
+"bait": 3,
+"fight": 2,
+"text": "ALL MOUTH. NO, REALLY. LOOK INSIDE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.142,
+"y": -0.1771,
+"z": -0.505
+},
+"max": {
+"x": 0.142,
+"y": 0.2225,
+"z": 0.4923
+},
+"hook": {
+"x": 0.0,
+"y": 0.0179,
+"z": 0.4803
+}
+},
+{
+"id": 9,
+"key": "smallmouth_bass",
+"name": "SMALLMOUTH BASS",
+"places": 5,
+"rarity": 1,
+"kgLow": 0.3,
+"kgHigh": 4.0,
+"cmLow": 22,
+"cmHigh": 60,
+"hour": 1,
+"sky": 0,
+"bait": 3,
+"fight": 2,
+"text": "SAME ATTITUDE, SMALLER DOOR.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1379,
+"y": -0.1732,
+"z": -0.505
+},
+"max": {
+"x": 0.1379,
+"y": 0.2045,
+"z": 0.497
+},
+"hook": {
+"x": 0.0,
+"y": -0.0004,
+"z": 0.485
+}
+},
+{
+"id": 10,
+"key": "crappie",
+"name": "BLACK CRAPPIE",
+"places": 1,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 1.8,
+"cmLow": 15,
+"cmHigh": 42,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "PLEASE SAY ITS NAME CAREFULLY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1281,
+"y": -0.311,
+"z": -0.5
+},
+"max": {
+"x": 0.1281,
+"y": 0.3365,
+"z": 0.4938
+},
+"hook": {
+"x": 0.0,
+"y": -0.0042,
+"z": 0.4818
+}
+},
+{
+"id": 11,
+"key": "brown_bullhead",
+"name": "BROWN BULLHEAD",
+"places": 3,
+"rarity": 0,
+"kgLow": 0.2,
+"kgHigh": 2.4,
+"cmLow": 18,
+"cmHigh": 48,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 4,
+"text": "WHISKERS OF A CAT, MANNERS OF A CAT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2092,
+"y": -0.1438,
+"z": -0.49
+},
+"max": {
+"x": 0.2092,
+"y": 0.2131,
+"z": 0.5021
+},
+"hook": {
+"x": 0.0,
+"y": -0.0141,
+"z": 0.4901
+}
+},
+{
+"id": 12,
+"key": "common_carp",
+"name": "COMMON CARP",
+"places": 3,
+"rarity": 1,
+"kgLow": 1.0,
+"kgHigh": 18.0,
+"cmLow": 30,
+"cmHigh": 100,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 4,
+"text": "VACUUMS THE LAKE FOR FREE. NOBODY SAYS THANK YOU.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1549,
+"y": -0.1803,
+"z": -0.52
+},
+"max": {
+"x": 0.1549,
+"y": 0.2303,
+"z": 0.5102
+},
+"hook": {
+"x": 0.0,
+"y": -0.0306,
+"z": 0.4982
+}
+},
+{
+"id": 13,
+"key": "mirror_carp",
+"name": "MIRROR CARP",
+"places": 3,
+"rarity": 2,
+"kgLow": 2.0,
+"kgHigh": 24.0,
+"cmLow": 35,
+"cmHigh": 110,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 4,
+"text": "HAS FOUR BIG SCALES AND CHECKS ITSELF OUT IN EACH ONE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.159,
+"y": -0.1922,
+"z": -0.52
+},
+"max": {
+"x": 0.159,
+"y": 0.245,
+"z": 0.5107
+},
+"hook": {
+"x": 0.0,
+"y": -0.0136,
+"z": 0.4987
+}
+},
+{
+"id": 14,
+"key": "koi_kohaku",
+"name": "KOHAKU KOI",
+"places": 1,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 9.0,
+"cmLow": 28,
+"cmHigh": 85,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 0,
+"text": "ESCAPED FROM A VERY EXPENSIVE GARDEN.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1576,
+"y": -0.1603,
+"z": -0.52
+},
+"max": {
+"x": 0.1576,
+"y": 0.1977,
+"z": 0.5077
+},
+"hook": {
+"x": 0.0,
+"y": -0.0208,
+"z": 0.4957
+}
+},
+{
+"id": 15,
+"key": "koi_ogon",
+"name": "GOLDEN KOI",
+"places": 129,
+"rarity": 3,
+"kgLow": 1.0,
+"kgHigh": 12.0,
+"cmLow": 30,
+"cmHigh": 90,
+"hour": 1,
+"sky": 2,
+"bait": 5,
+"fight": 1,
+"text": "BRINGS LUCK. MOSTLY TO WHOEVER SELLS IT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1864,
+"y": -0.1662,
+"z": -0.55
+},
+"max": {
+"x": 0.1864,
+"y": 0.2109,
+"z": 0.5077
+},
+"hook": {
+"x": 0.0,
+"y": -0.0208,
+"z": 0.4957
+}
+},
+{
+"id": 16,
+"key": "goldfish",
+"name": "LOST GOLDFISH",
+"places": 1,
+"rarity": 1,
+"kgLow": 0.03,
+"kgHigh": 0.5,
+"cmLow": 7,
+"cmHigh": 22,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "WON AT A FAIR, LET GO AT NIGHT, HAPPY EVER SINCE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2019,
+"y": -0.2541,
+"z": -0.53
+},
+"max": {
+"x": 0.2019,
+"y": 0.3549,
+"z": 0.5082
+},
+"hook": {
+"x": 0.0,
+"y": -0.0065,
+"z": 0.4962
+}
+},
+{
+"id": 17,
+"key": "weather_loach",
+"name": "WEATHER LOACH",
+"places": 1,
+"rarity": 1,
+"kgLow": 0.02,
+"kgHigh": 0.25,
+"cmLow": 10,
+"cmHigh": 28,
+"hour": 0,
+"sky": 1,
+"bait": 1,
+"fight": 0,
+"text": "KNOWS IT WILL RAIN. IT IS ALREADY WET, THOUGH.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.0949,
+"y": -0.0628,
+"z": -0.53
+},
+"max": {
+"x": 0.0949,
+"y": 0.0685,
+"z": 0.5005
+},
+"hook": {
+"x": 0.0,
+"y": -0.008,
+"z": 0.4885
+}
+},
+{
+"id": 18,
+"key": "crayfish",
+"name": "CRAYFISH",
+"places": 5,
+"rarity": 0,
+"kgLow": 0.02,
+"kgHigh": 0.3,
+"cmLow": 6,
+"cmHigh": 18,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "WALKS BACKWARDS OUT OF EVERY CONVERSATION.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.2402,
+"y": -0.0761,
+"z": -0.4684
+},
+"max": {
+"x": 0.2402,
+"y": 0.111,
+"z": 0.4831
+},
+"hook": {
+"x": 0.0,
+"y": 0.0305,
+"z": 0.4711
+}
+},
+{
+"id": 19,
+"key": "tadpole_king",
+"name": "TADPOLE KING",
+"places": 1,
+"rarity": 2,
+"kgLow": 0.05,
+"kgHigh": 0.6,
+"cmLow": 8,
+"cmHigh": 22,
+"hour": 1,
+"sky": 1,
+"bait": 1,
+"fight": 0,
+"text": "PROMISED A KISS WILL FIX THIS. DO NOT FALL FOR IT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.211,
+"y": -0.1978,
+"z": -0.4388
+},
+"max": {
+"x": 0.211,
+"y": 0.2467,
+"z": 0.4997
+},
+"hook": {
+"x": 0.0,
+"y": -0.0055,
+"z": 0.4877
+}
+},
+{
+"id": 20,
+"key": "oscar",
+"name": "OSCAR",
+"places": 1,
+"rarity": 2,
+"kgLow": 0.3,
+"kgHigh": 1.6,
+"cmLow": 18,
+"cmHigh": 40,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "LIKES TO REARRANGE THE FURNITURE. YOURS, IF NEEDED.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1453,
+"y": -0.2363,
+"z": -0.5
+},
+"max": {
+"x": 0.1453,
+"y": 0.2846,
+"z": 0.5092
+},
+"hook": {
+"x": 0.0,
+"y": -0.0125,
+"z": 0.4972
+}
+},
+{
+"id": 21,
+"key": "discus",
+"name": "BLUE DISCUS",
+"places": 1,
+"rarity": 2,
+"kgLow": 0.1,
+"kgHigh": 0.5,
+"cmLow": 10,
+"cmHigh": 22,
+"hour": 1,
+"sky": 2,
+"bait": 2,
+"fight": 0,
+"text": "PLEASE DO NOT THROW IT, HOWEVER MUCH IT ASKS FOR IT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1412,
+"y": -0.4241,
+"z": -0.49
+},
+"max": {
+"x": 0.1412,
+"y": 0.4167,
+"z": 0.5053
+},
+"hook": {
+"x": 0.0,
+"y": 0.0033,
+"z": 0.4933
+}
+},
+{
+"id": 22,
+"key": "northern_pike",
+"name": "NORTHERN PIKE",
+"places": 3,
+"rarity": 2,
+"kgLow": 1.0,
+"kgHigh": 16.0,
+"cmLow": 45,
+"cmHigh": 130,
+"hour": 1,
+"sky": 0,
+"bait": 3,
+"fight": 1,
+"text": "A LOG WITH AN APPETITE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.0894,
+"y": -0.115,
+"z": -0.51
+},
+"max": {
+"x": 0.0894,
+"y": 0.1224,
+"z": 0.4971
+},
+"hook": {
+"x": 0.0,
+"y": -0.006,
+"z": 0.4851
+}
+},
+{
+"id": 23,
+"key": "tiger_muskie",
+"name": "TIGER MUSKIE",
+"places": 2,
+"rarity": 3,
+"kgLow": 4.0,
+"kgHigh": 26.0,
+"cmLow": 80,
+"cmHigh": 150,
+"hour": 1,
+"sky": 0,
+"bait": 3,
+"fight": 4,
+"text": "THE FISH OF TEN THOUSAND CASTS. YOU ARE ON NUMBER THREE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.0894,
+"y": -0.125,
+"z": -0.52
+},
+"max": {
+"x": 0.0894,
+"y": 0.1251,
+"z": 0.4954
+},
+"hook": {
+"x": 0.0,
+"y": -0.006,
+"z": 0.4834
+}
+},
+{
+"id": 24,
+"key": "walleye",
+"name": "WALLEYE",
+"places": 2,
+"rarity": 1,
+"kgLow": 0.4,
+"kgHigh": 6.5,
+"cmLow": 28,
+"cmHigh": 80,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 3,
+"text": "THOSE EYES SEE EVERYTHING. EXCEPT YOUR HOOK, APPARENTLY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1336,
+"y": -0.1471,
+"z": -0.51
+},
+"max": {
+"x": 0.1336,
+"y": 0.2078,
+"z": 0.4982
+},
+"hook": {
+"x": 0.0,
+"y": -0.0027,
+"z": 0.4862
+}
+},
+{
+"id": 25,
+"key": "lake_trout",
+"name": "LAKE TROUT",
+"places": 2,
+"rarity": 1,
+"kgLow": 0.8,
+"kgHigh": 14.0,
+"cmLow": 35,
+"cmHigh": 105,
+"hour": 0,
+"sky": 0,
+"bait": 3,
+"fight": 3,
+"text": "LIVES WHERE THE LIGHT GIVES UP.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1334,
+"y": -0.1499,
+"z": -0.51
+},
+"max": {
+"x": 0.1334,
+"y": 0.182,
+"z": 0.4985
+},
+"hook": {
+"x": 0.0,
+"y": 0.0062,
+"z": 0.4865
+}
+},
+{
+"id": 26,
+"key": "whitefish",
+"name": "LAKE WHITEFISH",
+"places": 18,
+"rarity": 0,
+"kgLow": 0.3,
+"kgHigh": 4.0,
+"cmLow": 25,
+"cmHigh": 65,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "NAMED BY SOMEBODY IN A HURRY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1314,
+"y": -0.1609,
+"z": -0.52
+},
+"max": {
+"x": 0.1314,
+"y": 0.2287,
+"z": 0.4996
+},
+"hook": {
+"x": 0.0,
+"y": -0.0112,
+"z": 0.4876
+}
+},
+{
+"id": 27,
+"key": "burbot",
+"name": "BURBOT",
+"places": 18,
+"rarity": 1,
+"kgLow": 0.4,
+"kgHigh": 7.0,
+"cmLow": 30,
+"cmHigh": 95,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 3,
+"text": "HALF COD, HALF EEL, COMPLETELY DISAPPOINTED IN YOU.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.129,
+"y": -0.0935,
+"z": -0.5294
+},
+"max": {
+"x": 0.129,
+"y": 0.1175,
+"z": 0.5015
+},
+"hook": {
+"x": 0.0,
+"y": -0.0013,
+"z": 0.4895
+}
+},
+{
+"id": 28,
+"key": "wels_catfish",
+"name": "WELS CATFISH",
+"places": 2,
+"rarity": 3,
+"kgLow": 8.0,
+"kgHigh": 95.0,
+"cmLow": 110,
+"cmHigh": 270,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 4,
+"text": "OLDER THAN THE DOCK. BIGGER THAN THE BOAT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2847,
+"y": -0.1073,
+"z": -0.52
+},
+"max": {
+"x": 0.2847,
+"y": 0.1334,
+"z": 0.5364
+},
+"hook": {
+"x": 0.0,
+"y": 0.0202,
+"z": 0.5244
+}
+},
+{
+"id": 29,
+"key": "longnose_gar",
+"name": "LONGNOSE GAR",
+"places": 2,
+"rarity": 2,
+"kgLow": 1.0,
+"kgHigh": 14.0,
+"cmLow": 60,
+"cmHigh": 150,
+"hour": 1,
+"sky": 2,
+"bait": 3,
+"fight": 1,
+"text": "ONE HUNDRED MILLION YEARS WITHOUT AN UPDATE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.0842,
+"y": -0.0991,
+"z": -0.51
+},
+"max": {
+"x": 0.0842,
+"y": 0.101,
+"z": 0.4929
+},
+"hook": {
+"x": 0.0,
+"y": -0.0012,
+"z": 0.4809
+}
+},
+{
+"id": 30,
+"key": "alligator_gar",
+"name": "ALLIGATOR GAR",
+"places": 2,
+"rarity": 4,
+"kgLow": 30.0,
+"kgHigh": 140.0,
+"cmLow": 150,
+"cmHigh": 300,
+"hour": 2,
+"sky": 2,
+"bait": 3,
+"fight": 4,
+"text": "BOTH HALVES OF THE NAME ARE A WARNING.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1134,
+"y": -0.1208,
+"z": -0.51
+},
+"max": {
+"x": 0.1134,
+"y": 0.1184,
+"z": 0.4971
+},
+"hook": {
+"x": 0.0,
+"y": -0.0018,
+"z": 0.4851
+}
+},
+{
+"id": 31,
+"key": "paddlefish",
+"name": "PADDLEFISH",
+"places": 2,
+"rarity": 2,
+"kgLow": 4.0,
+"kgHigh": 45.0,
+"cmLow": 90,
+"cmHigh": 210,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 3,
+"text": "BROUGHT ITS OWN PADDLE. STILL LATE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1094,
+"y": -0.12,
+"z": -0.6
+},
+"max": {
+"x": 0.1094,
+"y": 0.1725,
+"z": 0.504
+},
+"hook": {
+"x": 0.0,
+"y": 0.0085,
+"z": 0.492
+}
+},
+{
+"id": 32,
+"key": "bowfin",
+"name": "BOWFIN",
+"places": 3,
+"rarity": 1,
+"kgLow": 0.8,
+"kgHigh": 9.0,
+"cmLow": 38,
+"cmHigh": 90,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 4,
+"text": "CAN BREATHE AIR. MOSTLY USES IT TO SIGH.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1456,
+"y": -0.1339,
+"z": -0.52
+},
+"max": {
+"x": 0.1456,
+"y": 0.1515,
+"z": 0.4983
+},
+"hook": {
+"x": 0.0,
+"y": -0.0016,
+"z": 0.4863
+}
+},
+{
+"id": 33,
+"key": "eel",
+"name": "RIVER EEL",
+"places": 6,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 3.5,
+"cmLow": 35,
+"cmHigh": 120,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 1,
+"text": "SWAM ACROSS AN OCEAN TO TANGLE YOUR LINE.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0628,
+"y": -0.0459,
+"z": -0.4849
+},
+"max": {
+"x": 0.0628,
+"y": 0.0588,
+"z": 0.4985
+},
+"hook": {
+"x": 0.0,
+"y": 0.0063,
+"z": 0.4865
+}
+},
+{
+"id": 34,
+"key": "mooneye",
+"name": "MOONEYE",
+"places": 2,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 1.2,
+"cmLow": 18,
+"cmHigh": 42,
+"hour": 2,
+"sky": 2,
+"bait": 4,
+"fight": 2,
+"text": "STARES AT THE MOON. THE MOON HAS ASKED IT TO STOP.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1217,
+"y": -0.1742,
+"z": -0.53
+},
+"max": {
+"x": 0.1217,
+"y": 0.1797,
+"z": 0.4976
+},
+"hook": {
+"x": 0.0,
+"y": 0.0054,
+"z": 0.4856
+}
+},
+{
+"id": 35,
+"key": "peacock_bass",
+"name": "PEACOCK BASS",
+"places": 2,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 11.0,
+"cmLow": 30,
+"cmHigh": 90,
+"hour": 1,
+"sky": 2,
+"bait": 3,
+"fight": 2,
+"text": "OVERDRESSED FOR EVERY OCCASION.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1423,
+"y": -0.18,
+"z": -0.51
+},
+"max": {
+"x": 0.1423,
+"y": 0.243,
+"z": 0.5004
+},
+"hook": {
+"x": 0.0,
+"y": 0.0133,
+"z": 0.4884
+}
+},
+{
+"id": 36,
+"key": "arowana",
+"name": "SILVER AROWANA",
+"places": 2,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 6.0,
+"cmLow": 45,
+"cmHigh": 110,
+"hour": 1,
+"sky": 0,
+"bait": 2,
+"fight": 2,
+"text": "JUMPS TWO METRES HIGH TO EAT A BUG. RESPECT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1359,
+"y": -0.1786,
+"z": -0.51
+},
+"max": {
+"x": 0.1359,
+"y": 0.0882,
+"z": 0.49
+},
+"hook": {
+"x": 0.0,
+"y": -0.0055,
+"z": 0.478
+}
+},
+{
+"id": 37,
+"key": "arapaima",
+"name": "ARAPAIMA",
+"places": 2,
+"rarity": 4,
+"kgLow": 30.0,
+"kgHigh": 180.0,
+"cmLow": 160,
+"cmHigh": 320,
+"hour": 1,
+"sky": 1,
+"bait": 2,
+"fight": 2,
+"text": "THE LAKE IS NOT DEEP ENOUGH FOR BOTH OF YOU.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1203,
+"y": -0.1235,
+"z": -0.5
+},
+"max": {
+"x": 0.1203,
+"y": 0.1364,
+"z": 0.4914
+},
+"hook": {
+"x": 0.0,
+"y": 0.0042,
+"z": 0.4794
+}
+},
+{
+"id": 38,
+"key": "piranha",
+"name": "RED PIRANHA",
+"places": 2,
+"rarity": 2,
+"kgLow": 0.2,
+"kgHigh": 1.8,
+"cmLow": 14,
+"cmHigh": 36,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "COUNT YOUR FINGERS. YOU ONLY HAVE THREE PER HAND.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1427,
+"y": -0.2573,
+"z": -0.49
+},
+"max": {
+"x": 0.1427,
+"y": 0.306,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": -0.0295,
+"z": 0.4879
+}
+},
+{
+"id": 39,
+"key": "lake_sturgeon",
+"name": "LAKE STURGEON",
+"places": 2,
+"rarity": 3,
+"kgLow": 6.0,
+"kgHigh": 90.0,
+"cmLow": 100,
+"cmHigh": 260,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 3,
+"text": "KNEW THE DINOSAURS. WILL NOT SHUT UP ABOUT IT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1149,
+"y": -0.1097,
+"z": -0.52
+},
+"max": {
+"x": 0.1149,
+"y": 0.1755,
+"z": 0.4996
+},
+"hook": {
+"x": 0.0,
+"y": 0.0037,
+"z": 0.4876
+}
+},
+{
+"id": 41,
+"key": "brown_trout",
+"name": "BROWN TROUT",
+"places": 5,
+"rarity": 0,
+"kgLow": 0.2,
+"kgHigh": 6.0,
+"cmLow": 20,
+"cmHigh": 80,
+"hour": 0,
+"sky": 0,
+"bait": 1,
+"fight": 2,
+"text": "EVERY SPOT IS A FISHERMAN IT HAS FOOLED.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.5
+},
+"max": {
+"x": 0.1293,
+"y": 0.1796,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": 0.001,
+"z": 0.4879
+}
+},
+{
+"id": 42,
+"key": "rainbow_trout",
+"name": "RAINBOW TROUT",
+"places": 4,
+"rarity": 0,
+"kgLow": 0.2,
+"kgHigh": 7.0,
+"cmLow": 20,
+"cmHigh": 80,
+"hour": 1,
+"sky": 0,
+"bait": 3,
+"fight": 2,
+"text": "NO POT OF GOLD AT THE END. THERE IS A FIN.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.505
+},
+"max": {
+"x": 0.1293,
+"y": 0.1796,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0009,
+"z": 0.487
+}
+},
+{
+"id": 43,
+"key": "brook_trout",
+"name": "BROOK TROUT",
+"places": 4,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 3.0,
+"cmLow": 15,
+"cmHigh": 55,
+"hour": 0,
+"sky": 0,
+"bait": 1,
+"fight": 2,
+"text": "THE BEST DRESSED FISH NORTH OF THE WATERFALL.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.5
+},
+"max": {
+"x": 0.1293,
+"y": 0.1796,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": -0.0009,
+"z": 0.487
+}
+},
+{
+"id": 44,
+"key": "golden_trout",
+"name": "GOLDEN TROUT",
+"places": 4,
+"rarity": 2,
+"kgLow": 0.1,
+"kgHigh": 2.0,
+"cmLow": 14,
+"cmHigh": 48,
+"hour": 1,
+"sky": 2,
+"bait": 4,
+"fight": 2,
+"text": "LIVES ONLY IN THE MOUNTAINS. AND NOW IN YOUR COOLER.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.505
+},
+"max": {
+"x": 0.1293,
+"y": 0.1796,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0009,
+"z": 0.487
+}
+},
+{
+"id": 45,
+"key": "grayling",
+"name": "ARCTIC GRAYLING",
+"places": 20,
+"rarity": 1,
+"kgLow": 0.2,
+"kgHigh": 2.4,
+"cmLow": 20,
+"cmHigh": 55,
+"hour": 1,
+"sky": 0,
+"bait": 4,
+"fight": 2,
+"text": "PUTS UP ITS SAIL TO FEEL IMPORTANT. IT WORKS.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1258,
+"y": -0.1483,
+"z": -0.51
+},
+"max": {
+"x": 0.1258,
+"y": 0.2984,
+"z": 0.4988
+},
+"hook": {
+"x": 0.0,
+"y": -0.0028,
+"z": 0.4868
+}
+},
+{
+"id": 46,
+"key": "atlantic_salmon",
+"name": "ATLANTIC SALMON",
+"places": 36,
+"rarity": 1,
+"kgLow": 1.5,
+"kgHigh": 18.0,
+"cmLow": 50,
+"cmHigh": 120,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 2,
+"text": "GOING HOME. YOU ARE IN THE WAY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1333,
+"y": -0.1514,
+"z": -0.51
+},
+"max": {
+"x": 0.1333,
+"y": 0.1839,
+"z": 0.4988
+},
+"hook": {
+"x": 0.0,
+"y": -0.0,
+"z": 0.4868
+}
+},
+{
+"id": 47,
+"key": "sockeye",
+"name": "SOCKEYE SALMON",
+"places": 4,
+"rarity": 2,
+"kgLow": 1.5,
+"kgHigh": 7.0,
+"cmLow": 45,
+"cmHigh": 85,
+"hour": 1,
+"sky": 1,
+"bait": 2,
+"fight": 1,
+"text": "PAINTED ITSELF RED FOR A DATE. DO NOT RUIN THIS.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1351,
+"y": -0.1434,
+"z": -0.51
+},
+"max": {
+"x": 0.1351,
+"y": 0.226,
+"z": 0.4992
+},
+"hook": {
+"x": 0.0,
+"y": -0.008,
+"z": 0.4872
+}
+},
+{
+"id": 48,
+"key": "river_chub",
+"name": "RIVER CHUB",
+"places": 4,
+"rarity": 0,
+"kgLow": 0.05,
+"kgHigh": 1.2,
+"cmLow": 12,
+"cmHigh": 40,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "WILL EAT ANYTHING. HAS EATEN ANYTHING.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1388,
+"y": -0.1492,
+"z": -0.51
+},
+"max": {
+"x": 0.1388,
+"y": 0.1929,
+"z": 0.5031
+},
+"hook": {
+"x": 0.0,
+"y": -0.0029,
+"z": 0.4911
+}
+},
+{
+"id": 49,
+"key": "barbel",
+"name": "BARBEL",
+"places": 4,
+"rarity": 1,
+"kgLow": 0.5,
+"kgHigh": 7.0,
+"cmLow": 30,
+"cmHigh": 85,
+"hour": 2,
+"sky": 0,
+"bait": 1,
+"fight": 4,
+"text": "HOLDS ON TO THE RIVER BED LIKE IT PAYS RENT THERE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1366,
+"y": -0.135,
+"z": -0.52
+},
+"max": {
+"x": 0.1366,
+"y": 0.2081,
+"z": 0.4998
+},
+"hook": {
+"x": 0.0,
+"y": -0.0188,
+"z": 0.4878
+}
+},
+{
+"id": 50,
+"key": "sculpin",
+"name": "SLIMY SCULPIN",
+"places": 12,
+"rarity": 0,
+"kgLow": 0.01,
+"kgHigh": 0.12,
+"cmLow": 5,
+"cmHigh": 14,
+"hour": 0,
+"sky": 0,
+"bait": 1,
+"fight": 0,
+"text": "UGLY ON THE OUTSIDE. SLIMY ON THE OUTSIDE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2499,
+"y": -0.1709,
+"z": -0.5
+},
+"max": {
+"x": 0.2499,
+"y": 0.1702,
+"z": 0.501
+},
+"hook": {
+"x": 0.0,
+"y": -0.0042,
+"z": 0.489
+}
+},
+{
+"id": 51,
+"key": "stickleback",
+"name": "STICKLEBACK",
+"places": 5,
+"rarity": 0,
+"kgLow": 0.003,
+"kgHigh": 0.02,
+"cmLow": 4,
+"cmHigh": 9,
+"hour": 1,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "THREE SPIKES. ZERO FEAR. FOUR CENTIMETRES.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1298,
+"y": -0.1337,
+"z": -0.5
+},
+"max": {
+"x": 0.1298,
+"y": 0.1951,
+"z": 0.4856
+},
+"hook": {
+"x": 0.0,
+"y": -0.0028,
+"z": 0.4736
+}
+},
+{
+"id": 52,
+"key": "minnow",
+"name": "MINNOW",
+"places": 5,
+"rarity": 0,
+"kgLow": 0.002,
+"kgHigh": 0.02,
+"cmLow": 4,
+"cmHigh": 10,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "BRAVE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1259,
+"y": -0.1398,
+"z": -0.53
+},
+"max": {
+"x": 0.1259,
+"y": 0.1791,
+"z": 0.4976
+},
+"hook": {
+"x": 0.0,
+"y": -0.0074,
+"z": 0.4856
+}
+},
+{
+"id": 53,
+"key": "steelhead",
+"name": "STEELHEAD",
+"places": 4,
+"rarity": 2,
+"kgLow": 2.0,
+"kgHigh": 14.0,
+"cmLow": 55,
+"cmHigh": 110,
+"hour": 0,
+"sky": 1,
+"bait": 3,
+"fight": 2,
+"text": "A RAINBOW TROUT THAT WENT TO SEA AND CAME BACK DIFFERENT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1334,
+"y": -0.1515,
+"z": -0.515
+},
+"max": {
+"x": 0.1334,
+"y": 0.1841,
+"z": 0.4994
+},
+"hook": {
+"x": 0.0,
+"y": 0.0026,
+"z": 0.4874
+}
+},
+{
+"id": 54,
+"key": "king_salmon",
+"name": "KING SALMON",
+"places": 36,
+"rarity": 3,
+"kgLow": 8.0,
+"kgHigh": 45.0,
+"cmLow": 80,
+"cmHigh": 150,
+"hour": 1,
+"sky": 0,
+"bait": 2,
+"fight": 1,
+"text": "WEARS NO CROWN. FINDS THE QUESTION RUDE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1428,
+"y": -0.1574,
+"z": -0.515
+},
+"max": {
+"x": 0.1428,
+"y": 0.1918,
+"z": 0.5
+},
+"hook": {
+"x": 0.0,
+"y": -0.0085,
+"z": 0.488
+}
+},
+{
+"id": 56,
+"key": "blind_tetra",
+"name": "BLIND CAVE FISH",
+"places": 136,
+"rarity": 0,
+"kgLow": 0.005,
+"kgHigh": 0.05,
+"cmLow": 5,
+"cmHigh": 12,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "HAS NEVER SEEN YOU. LIKES YOU ANYWAY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1342,
+"y": -0.1898,
+"z": -0.53
+},
+"max": {
+"x": 0.1342,
+"y": 0.2669,
+"z": 0.4997
+},
+"hook": {
+"x": 0.0,
+"y": -0.0063,
+"z": 0.4877
+}
+},
+{
+"id": 57,
+"key": "axolotl",
+"name": "CAVE AXOLOTL",
+"places": 8,
+"rarity": 2,
+"kgLow": 0.05,
+"kgHigh": 0.4,
+"cmLow": 12,
+"cmHigh": 32,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "IT SMILED FIRST.",
+"style": 0,
+"amp": 0.07,
+"pace": 1.0,
+"waves": 1.0,
+"min": {
+"x": -0.1777,
+"y": -0.1309,
+"z": -0.4699
+},
+"max": {
+"x": 0.1777,
+"y": 0.1945,
+"z": 0.5004
+},
+"hook": {
+"x": 0.0,
+"y": -0.0033,
+"z": 0.4884
+}
+},
+{
+"id": 58,
+"key": "neon_tetra",
+"name": "NEON TETRA",
+"places": 136,
+"rarity": 0,
+"kgLow": 0.002,
+"kgHigh": 0.01,
+"cmLow": 3,
+"cmHigh": 6,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "THE CAVE HAS NO ELECTRICITY. THE CAVE HAS THESE.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.13,
+"y": -0.1667,
+"z": -0.53
+},
+"max": {
+"x": 0.13,
+"y": 0.2029,
+"z": 0.4976
+},
+"hook": {
+"x": 0.0,
+"y": -0.005,
+"z": 0.4856
+}
+},
+{
+"id": 59,
+"key": "lanternfish",
+"name": "LANTERNFISH",
+"places": 136,
+"rarity": 1,
+"kgLow": 0.01,
+"kgHigh": 0.1,
+"cmLow": 6,
+"cmHigh": 16,
+"hour": 2,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "LEFT THE LIGHTS ON. AGAIN.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1309,
+"y": -0.1488,
+"z": -0.52
+},
+"max": {
+"x": 0.1309,
+"y": 0.1824,
+"z": 0.4993
+},
+"hook": {
+"x": 0.0,
+"y": 0.0015,
+"z": 0.4873
+}
+},
+{
+"id": 60,
+"key": "ghost_catfish",
+"name": "GLASS CATFISH",
+"places": 136,
+"rarity": 1,
+"kgLow": 0.005,
+"kgHigh": 0.03,
+"cmLow": 6,
+"cmHigh": 14,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "YOU CAN SEE WHAT IT HAD FOR LUNCH.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1082,
+"y": -0.1507,
+"z": -0.52
+},
+"max": {
+"x": 0.1082,
+"y": 0.09,
+"z": 0.4978
+},
+"hook": {
+"x": 0.0,
+"y": -0.0058,
+"z": 0.4858
+}
+},
+{
+"id": 61,
+"key": "crystal_trout",
+"name": "CRYSTAL TROUT",
+"places": 8,
+"rarity": 2,
+"kgLow": 0.3,
+"kgHigh": 5.0,
+"cmLow": 22,
+"cmHigh": 70,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 2,
+"text": "DO NOT DROP.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.52
+},
+"max": {
+"x": 0.1293,
+"y": 0.2008,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0009,
+"z": 0.487
+}
+},
+{
+"id": 62,
+"key": "lightning_eel",
+"name": "LIGHTNING EEL",
+"places": 8,
+"rarity": 2,
+"kgLow": 1.0,
+"kgHigh": 14.0,
+"cmLow": 60,
+"cmHigh": 180,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "PAYS NO POWER BILL.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0711,
+"y": -0.0531,
+"z": -0.485
+},
+"max": {
+"x": 0.0711,
+"y": 0.0439,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0083,
+"z": 0.487
+}
+},
+{
+"id": 63,
+"key": "mushroom_carp",
+"name": "MUSHROOM CARP",
+"places": 8,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 10.0,
+"cmLow": 28,
+"cmHigh": 80,
+"hour": 0,
+"sky": 1,
+"bait": 1,
+"fight": 0,
+"text": "THE MUSHROOMS ARE NOT GROWING ON IT. IT IS GROWING UNDER THEM.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1632,
+"y": -0.1836,
+"z": -0.52
+},
+"max": {
+"x": 0.1632,
+"y": 0.3305,
+"z": 0.5102
+},
+"hook": {
+"x": 0.0,
+"y": -0.0263,
+"z": 0.4982
+}
+},
+{
+"id": 64,
+"key": "stalactite_gar",
+"name": "STALACTITE GAR",
+"places": 8,
+"rarity": 3,
+"kgLow": 3.0,
+"kgHigh": 24.0,
+"cmLow": 80,
+"cmHigh": 170,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 3,
+"text": "HANGS FROM THE CEILING WHEN NOBODY LOOKS.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1236,
+"y": -0.088,
+"z": -0.51
+},
+"max": {
+"x": 0.124,
+"y": 0.1325,
+"z": 0.4929
+},
+"hook": {
+"x": 0.0,
+"y": -0.0012,
+"z": 0.4809
+}
+},
+{
+"id": 65,
+"key": "cave_angler",
+"name": "CAVE ANGLER",
+"places": 8,
+"rarity": 3,
+"kgLow": 1.0,
+"kgHigh": 16.0,
+"cmLow": 30,
+"cmHigh": 90,
+"hour": 2,
+"sky": 0,
+"bait": 4,
+"fight": 4,
+"text": "ALSO FISHING TONIGHT. ALSO USING A LIGHT.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.254,
+"y": -0.2611,
+"z": -0.51
+},
+"max": {
+"x": 0.254,
+"y": 0.4544,
+"z": 0.586
+},
+"hook": {
+"x": 0.0,
+"y": 0.3578,
+"z": 0.574
+}
+},
+{
+"id": 66,
+"key": "geode_puffer",
+"name": "GEODE PUFFER",
+"places": 8,
+"rarity": 2,
+"kgLow": 0.2,
+"kgHigh": 2.0,
+"cmLow": 12,
+"cmHigh": 34,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "BORING ON THE OUTSIDE. SO ARE MOST GEODES.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.372,
+"y": -0.3495,
+"z": -0.5095
+},
+"max": {
+"x": 0.372,
+"y": 0.3456,
+"z": 0.5098
+},
+"hook": {
+"x": 0.0,
+"y": -0.0114,
+"z": 0.4978
+}
+},
+{
+"id": 67,
+"key": "bat_ray",
+"name": "BAT RAY",
+"places": 8,
+"rarity": 1,
+"kgLow": 0.4,
+"kgHigh": 6.0,
+"cmLow": 25,
+"cmHigh": 75,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 3,
+"text": "HANGS UPSIDE DOWN. SWIMS UPSIDE DOWN. FINE EITHER WAY.",
+"style": 1,
+"amp": 0.16,
+"pace": 0.8,
+"waves": 1.0,
+"min": {
+"x": -0.4472,
+"y": -0.0659,
+"z": -0.4845
+},
+"max": {
+"x": 0.4472,
+"y": 0.1559,
+"z": 0.4998
+},
+"hook": {
+"x": 0.0,
+"y": 0.0006,
+"z": 0.4878
+}
+},
+{
+"id": 68,
+"key": "glow_jelly",
+"name": "GLOWWORM JELLY",
+"places": 136,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 1.5,
+"cmLow": 12,
+"cmHigh": 40,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "BONELESS. SPINELESS. STILL GLOWING.",
+"style": 2,
+"amp": 0.1,
+"pace": 0.8,
+"waves": 1.0,
+"min": {
+"x": -0.2993,
+"y": -0.4602,
+"z": -0.3031
+},
+"max": {
+"x": 0.2993,
+"y": 0.4401,
+"z": 0.3019
+},
+"hook": {
+"x": 0.0,
+"y": -0.0496,
+"z": 0.2899
+}
+},
+{
+"id": 69,
+"key": "coelacanth",
+"name": "COELACANTH",
+"places": 72,
+"rarity": 4,
+"kgLow": 20.0,
+"kgHigh": 90.0,
+"cmLow": 100,
+"cmHigh": 190,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 3,
+"text": "DECLARED EXTINCT. DID NOT READ THE LETTER.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.205,
+"y": -0.2379,
+"z": -0.6
+},
+"max": {
+"x": 0.205,
+"y": 0.2306,
+"z": 0.5009
+},
+"hook": {
+"x": 0.0,
+"y": 0.0049,
+"z": 0.4889
+}
+},
+{
+"id": 70,
+"key": "arctic_char",
+"name": "ARCTIC CHAR",
+"places": 16,
+"rarity": 0,
+"kgLow": 0.3,
+"kgHigh": 6.0,
+"cmLow": 25,
+"cmHigh": 75,
+"hour": 0,
+"sky": 0,
+"bait": 3,
+"fight": 2,
+"text": "KEEPS ITS OWN REFRIGERATOR.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.51
+},
+"max": {
+"x": 0.1293,
+"y": 0.1796,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0038,
+"z": 0.487
+}
+},
+{
+"id": 71,
+"key": "rainbow_smelt",
+"name": "RAINBOW SMELT",
+"places": 16,
+"rarity": 0,
+"kgLow": 0.02,
+"kgHigh": 0.2,
+"cmLow": 10,
+"cmHigh": 24,
+"hour": 2,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "SMELLS LIKE CUCUMBER. SCIENCE AGREES.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.119,
+"y": -0.1293,
+"z": -0.52
+},
+"max": {
+"x": 0.119,
+"y": 0.1577,
+"z": 0.4927
+},
+"hook": {
+"x": 0.0,
+"y": 0.0057,
+"z": 0.4807
+}
+},
+{
+"id": 72,
+"key": "crocodile_icefish",
+"name": "CROCODILE ICEFISH",
+"places": 16,
+"rarity": 1,
+"kgLow": 0.2,
+"kgHigh": 3.0,
+"cmLow": 20,
+"cmHigh": 60,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "HAS CLEAR BLOOD. HAS CLEARLY SEEN THINGS.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1792,
+"y": -0.1369,
+"z": -0.5
+},
+"max": {
+"x": 0.1792,
+"y": 0.1806,
+"z": 0.5004
+},
+"hook": {
+"x": 0.0,
+"y": -0.0045,
+"z": 0.4884
+}
+},
+{
+"id": 73,
+"key": "snow_perch",
+"name": "SNOW PERCH",
+"places": 16,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 1.2,
+"cmLow": 14,
+"cmHigh": 38,
+"hour": 1,
+"sky": 0,
+"bait": 1,
+"fight": 1,
+"text": "A PERCH IN ITS WINTER COAT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1354,
+"y": -0.173,
+"z": -0.52
+},
+"max": {
+"x": 0.1354,
+"y": 0.2485,
+"z": 0.5009
+},
+"hook": {
+"x": 0.0,
+"y": 0.0062,
+"z": 0.4889
+}
+},
+{
+"id": 74,
+"key": "frost_pike",
+"name": "FROST PIKE",
+"places": 16,
+"rarity": 2,
+"kgLow": 1.5,
+"kgHigh": 18.0,
+"cmLow": 50,
+"cmHigh": 135,
+"hour": 0,
+"sky": 0,
+"bait": 3,
+"fight": 1,
+"text": "THE ICICLES ARE NOT DECORATION.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.0894,
+"y": -0.125,
+"z": -0.52
+},
+"max": {
+"x": 0.0894,
+"y": 0.1408,
+"z": 0.4971
+},
+"hook": {
+"x": 0.0,
+"y": -0.006,
+"z": 0.4851
+}
+},
+{
+"id": 75,
+"key": "glacier_cod",
+"name": "GLACIER COD",
+"places": 16,
+"rarity": 1,
+"kgLow": 1.0,
+"kgHigh": 22.0,
+"cmLow": 40,
+"cmHigh": 120,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 3,
+"text": "MOVES ABOUT AS FAST AS THE GLACIER.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1497,
+"y": -0.1657,
+"z": -0.5
+},
+"max": {
+"x": 0.1497,
+"y": 0.2098,
+"z": 0.5027
+},
+"hook": {
+"x": 0.0,
+"y": -0.0004,
+"z": 0.4907
+}
+},
+{
+"id": 76,
+"key": "penguin_fish",
+"name": "PENGUIN FISH",
+"places": 16,
+"rarity": 2,
+"kgLow": 0.4,
+"kgHigh": 5.0,
+"cmLow": 22,
+"cmHigh": 60,
+"hour": 1,
+"sky": 2,
+"bait": 2,
+"fight": 2,
+"text": "IT SAW A PENGUIN ONCE AND THOUGHT: THAT IS ME NOW.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2596,
+"y": -0.1553,
+"z": -0.52
+},
+"max": {
+"x": 0.2596,
+"y": 0.176,
+"z": 0.5558
+},
+"hook": {
+"x": 0.0,
+"y": -0.0093,
+"z": 0.5438
+}
+},
+{
+"id": 77,
+"key": "snow_crab",
+"name": "SNOW CRAB",
+"places": 16,
+"rarity": 1,
+"kgLow": 0.3,
+"kgHigh": 1.8,
+"cmLow": 20,
+"cmHigh": 60,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "ALWAYS COLD. ALWAYS SIDEWAYS.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.5173,
+"y": -0.0766,
+"z": -0.254
+},
+"max": {
+"x": 0.5173,
+"y": 0.1464,
+"z": 0.402
+},
+"hook": {
+"x": 0.0,
+"y": 0.0228,
+"z": 0.39
+}
+},
+{
+"id": 78,
+"key": "aurora_trout",
+"name": "AURORA TROUT",
+"places": 16,
+"rarity": 3,
+"kgLow": 0.8,
+"kgHigh": 9.0,
+"cmLow": 35,
+"cmHigh": 90,
+"hour": 2,
+"sky": 2,
+"bait": 4,
+"fight": 2,
+"text": "THE NORTHERN LIGHTS WENT FOR A SWIM.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1293,
+"y": -0.1479,
+"z": -0.52
+},
+"max": {
+"x": 0.1293,
+"y": 0.2135,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0004,
+"z": 0.487
+}
+},
+{
+"id": 79,
+"key": "mammoth_carp",
+"name": "MAMMOTH CARP",
+"places": 16,
+"rarity": 4,
+"kgLow": 30.0,
+"kgHigh": 160.0,
+"cmLow": 120,
+"cmHigh": 240,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 4,
+"text": "FROZEN FOR TEN THOUSAND YEARS. WOKE UP HUNGRY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1812,
+"y": -0.2167,
+"z": -0.52
+},
+"max": {
+"x": 0.1812,
+"y": 0.2801,
+"z": 0.672
+},
+"hook": {
+"x": 0.0,
+"y": -0.0457,
+"z": 0.66
+}
+},
+{
+"id": 80,
+"key": "mackerel",
+"name": "MACKEREL",
+"places": 96,
+"rarity": 0,
+"kgLow": 0.2,
+"kgHigh": 1.6,
+"cmLow": 22,
+"cmHigh": 50,
+"hour": 1,
+"sky": 0,
+"bait": 2,
+"fight": 1,
+"text": "WEARS THE OCEAN ON ITS BACK.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1193,
+"y": -0.1325,
+"z": -0.53
+},
+"max": {
+"x": 0.1193,
+"y": 0.1728,
+"z": 0.4969
+},
+"hook": {
+"x": 0.0,
+"y": 0.0039,
+"z": 0.4849
+}
+},
+{
+"id": 81,
+"key": "sardine",
+"name": "SARDINE",
+"places": 96,
+"rarity": 0,
+"kgLow": 0.02,
+"kgHigh": 0.15,
+"cmLow": 10,
+"cmHigh": 22,
+"hour": 1,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "HAPPIEST WHEN PACKED.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1211,
+"y": -0.1428,
+"z": -0.52
+},
+"max": {
+"x": 0.1211,
+"y": 0.1783,
+"z": 0.4904
+},
+"hook": {
+"x": 0.0,
+"y": -0.0008,
+"z": 0.4784
+}
+},
+{
+"id": 82,
+"key": "sea_bass",
+"name": "SEA BASS",
+"places": 96,
+"rarity": 0,
+"kgLow": 0.4,
+"kgHigh": 7.0,
+"cmLow": 28,
+"cmHigh": 85,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 1,
+"text": "PLAYS THE LOWEST NOTES IN THE BAY.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1381,
+"y": -0.1597,
+"z": -0.51
+},
+"max": {
+"x": 0.1381,
+"y": 0.2172,
+"z": 0.4954
+},
+"hook": {
+"x": 0.0,
+"y": -0.0038,
+"z": 0.4834
+}
+},
+{
+"id": 83,
+"key": "flounder",
+"name": "FLOUNDER",
+"places": 32,
+"rarity": 0,
+"kgLow": 0.2,
+"kgHigh": 4.0,
+"cmLow": 20,
+"cmHigh": 60,
+"hour": 0,
+"sky": 0,
+"bait": 1,
+"fight": 0,
+"text": "BOTH EYES ON ONE SIDE. STILL MISSED THE HOOK.",
+"style": 1,
+"amp": 0.05,
+"pace": 1.2,
+"waves": 2.0,
+"min": {
+"x": -0.2688,
+"y": -0.0406,
+"z": -0.51
+},
+"max": {
+"x": 0.2688,
+"y": 0.0625,
+"z": 0.5
+},
+"hook": {
+"x": 0.0,
+"y": 0.0012,
+"z": 0.488
+}
+},
+{
+"id": 84,
+"key": "clownfish",
+"name": "CLOWNFISH",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.02,
+"kgHigh": 0.15,
+"cmLow": 6,
+"cmHigh": 14,
+"hour": 1,
+"sky": 2,
+"bait": 2,
+"fight": 0,
+"text": "KNOWS ONE JOKE. IT IS ABOUT YOU.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1766,
+"y": -0.206,
+"z": -0.5
+},
+"max": {
+"x": 0.1766,
+"y": 0.2572,
+"z": 0.5045
+},
+"hook": {
+"x": 0.0,
+"y": -0.0037,
+"z": 0.4925
+}
+},
+{
+"id": 85,
+"key": "blue_tang",
+"name": "BLUE TANG",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 0.7,
+"cmLow": 12,
+"cmHigh": 30,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 1,
+"text": "WHAT WERE WE TALKING ABOUT?",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1573,
+"y": -0.2764,
+"z": -0.5
+},
+"max": {
+"x": 0.1573,
+"y": 0.3251,
+"z": 0.5084
+},
+"hook": {
+"x": 0.0,
+"y": -0.0151,
+"z": 0.4964
+}
+},
+{
+"id": 86,
+"key": "butterflyfish",
+"name": "BUTTERFLYFISH",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.05,
+"kgHigh": 0.3,
+"cmLow": 9,
+"cmHigh": 20,
+"hour": 1,
+"sky": 2,
+"bait": 2,
+"fight": 0,
+"text": "WAS A CATERPILLARFISH LAST WEEK.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1176,
+"y": -0.3684,
+"z": -0.49
+},
+"max": {
+"x": 0.1176,
+"y": 0.3729,
+"z": 0.4977
+},
+"hook": {
+"x": 0.0,
+"y": -0.0042,
+"z": 0.4857
+}
+},
+{
+"id": 87,
+"key": "moorish_idol",
+"name": "MOORISH IDOL",
+"places": 32,
+"rarity": 2,
+"kgLow": 0.1,
+"kgHigh": 0.6,
+"cmLow": 12,
+"cmHigh": 25,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 0,
+"text": "POSES FOR EVERY PHOTO. HATES EVERY PHOTO.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1171,
+"y": -0.3975,
+"z": -0.49
+},
+"max": {
+"x": 0.1171,
+"y": 0.7618,
+"z": 0.4969
+},
+"hook": {
+"x": 0.0,
+"y": -0.0139,
+"z": 0.4849
+}
+},
+{
+"id": 88,
+"key": "pufferfish",
+"name": "PUFFERFISH",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.2,
+"kgHigh": 3.0,
+"cmLow": 15,
+"cmHigh": 45,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "IT IS NOT ANGRY. THAT IS JUST ITS FACE.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.372,
+"y": -0.328,
+"z": -0.5095
+},
+"max": {
+"x": 0.372,
+"y": 0.328,
+"z": 0.5098
+},
+"hook": {
+"x": 0.0,
+"y": -0.0114,
+"z": 0.4978
+}
+},
+{
+"id": 89,
+"key": "boxfish",
+"name": "YELLOW BOXFISH",
+"places": 32,
+"rarity": 2,
+"kgLow": 0.1,
+"kgHigh": 0.8,
+"cmLow": 10,
+"cmHigh": 26,
+"hour": 1,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "CUBE.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.2815,
+"y": -0.2351,
+"z": -0.51
+},
+"max": {
+"x": 0.2815,
+"y": 0.2352,
+"z": 0.5162
+},
+"hook": {
+"x": 0.0,
+"y": -0.0393,
+"z": 0.5042
+}
+},
+{
+"id": 90,
+"key": "seahorse",
+"name": "SEAHORSE",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.01,
+"kgHigh": 0.06,
+"cmLow": 8,
+"cmHigh": 24,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "NEIGH.",
+"style": 4,
+"amp": 0.03,
+"pace": 2.0,
+"waves": 1.0,
+"min": {
+"x": -0.0888,
+"y": -0.4499,
+"z": -0.2147
+},
+"max": {
+"x": 0.0888,
+"y": 0.4404,
+"z": 0.2325
+},
+"hook": {
+"x": 0.0,
+"y": 0.2962,
+"z": 0.2205
+}
+},
+{
+"id": 91,
+"key": "lionfish",
+"name": "LIONFISH",
+"places": 32,
+"rarity": 2,
+"kgLow": 0.2,
+"kgHigh": 1.3,
+"cmLow": 16,
+"cmHigh": 40,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "EVERY PART OF IT SAYS NO.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.3338,
+"y": -0.3144,
+"z": -0.5
+},
+"max": {
+"x": 0.3338,
+"y": 0.4354,
+"z": 0.5036
+},
+"hook": {
+"x": 0.0,
+"y": -0.0013,
+"z": 0.4916
+}
+},
+{
+"id": 92,
+"key": "parrotfish",
+"name": "PARROTFISH",
+"places": 32,
+"rarity": 1,
+"kgLow": 0.5,
+"kgHigh": 7.0,
+"cmLow": 25,
+"cmHigh": 75,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 4,
+"text": "EATS ROCKS. POOPS BEACHES. LOOK IT UP.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1514,
+"y": -0.1895,
+"z": -0.51
+},
+"max": {
+"x": 0.1514,
+"y": 0.2267,
+"z": 0.5101
+},
+"hook": {
+"x": 0.0,
+"y": -0.0118,
+"z": 0.4981
+}
+},
+{
+"id": 93,
+"key": "giant_grouper",
+"name": "GIANT GROUPER",
+"places": 96,
+"rarity": 3,
+"kgLow": 20.0,
+"kgHigh": 260.0,
+"cmLow": 100,
+"cmHigh": 250,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "ONCE INHALED A SMALL SHARK BY ACCIDENT.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2041,
+"y": -0.202,
+"z": -0.51
+},
+"max": {
+"x": 0.2041,
+"y": 0.245,
+"z": 0.5115
+},
+"hook": {
+"x": 0.0,
+"y": -0.0026,
+"z": 0.4995
+}
+},
+{
+"id": 94,
+"key": "blue_spotted_ray",
+"name": "BLUE SPOTTED RAY",
+"places": 32,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 6.0,
+"cmLow": 35,
+"cmHigh": 90,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 3,
+"text": "THE BLUE SPOTS MEAN LOOK. THE TAIL MEANS DO NOT TOUCH.",
+"style": 1,
+"amp": 0.16,
+"pace": 0.8,
+"waves": 1.0,
+"min": {
+"x": -0.328,
+"y": -0.0621,
+"z": -0.5261
+},
+"max": {
+"x": 0.328,
+"y": 0.0808,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": 0.0002,
+"z": 0.4879
+}
+},
+{
+"id": 95,
+"key": "moon_jelly",
+"name": "MOON JELLY",
+"places": 96,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 1.5,
+"cmLow": 12,
+"cmHigh": 40,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 0,
+"text": "NO BRAIN, NO WORRIES.",
+"style": 2,
+"amp": 0.1,
+"pace": 0.8,
+"waves": 1.0,
+"min": {
+"x": -0.3194,
+"y": -0.4602,
+"z": -0.3188
+},
+"max": {
+"x": 0.3194,
+"y": 0.3924,
+"z": 0.3199
+},
+"hook": {
+"x": 0.0,
+"y": -0.1036,
+"z": 0.3079
+}
+},
+{
+"id": 96,
+"key": "reef_squid",
+"name": "REEF SQUID",
+"places": 96,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 1.8,
+"cmLow": 14,
+"cmHigh": 45,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 1,
+"text": "WRITES VERY GOOD LETTERS. RUNS OUT OF INK ONLY IN EMERGENCIES.",
+"style": 2,
+"amp": 0.05,
+"pace": 1.4,
+"waves": 1.0,
+"min": {
+"x": -0.19,
+"y": -0.093,
+"z": -0.4925
+},
+"max": {
+"x": 0.19,
+"y": 0.0932,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": 0.0046,
+"z": 0.4879
+}
+},
+{
+"id": 97,
+"key": "octopus",
+"name": "OCTOPUS",
+"places": 32,
+"rarity": 2,
+"kgLow": 0.8,
+"kgHigh": 14.0,
+"cmLow": 40,
+"cmHigh": 130,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "NINE BRAINS. EVERY ONE OF THEM HAS JUDGED YOU.",
+"style": 2,
+"amp": 0.035,
+"pace": 0.9,
+"waves": 1.0,
+"min": {
+"x": -0.3967,
+"y": -0.1204,
+"z": -0.4606
+},
+"max": {
+"x": 0.3967,
+"y": 0.3685,
+"z": 0.4434
+},
+"hook": {
+"x": 0.0,
+"y": 0.032,
+"z": 0.4314
+}
+},
+{
+"id": 98,
+"key": "blue_lobster",
+"name": "BLUE LOBSTER",
+"places": 96,
+"rarity": 3,
+"kgLow": 0.5,
+"kgHigh": 6.0,
+"cmLow": 25,
+"cmHigh": 70,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "ONE IN TWO MILLION. PLEASE STOP BOILING THE OTHERS.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.2402,
+"y": -0.0761,
+"z": -0.4684
+},
+"max": {
+"x": 0.2402,
+"y": 0.111,
+"z": 0.5076
+},
+"hook": {
+"x": 0.0,
+"y": 0.0103,
+"z": 0.4956
+}
+},
+{
+"id": 99,
+"key": "red_crab",
+"name": "RED CRAB",
+"places": 32,
+"rarity": 0,
+"kgLow": 0.1,
+"kgHigh": 1.2,
+"cmLow": 10,
+"cmHigh": 28,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 0,
+"text": "WANTS TO SHAKE HANDS. DO NOT.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.5173,
+"y": -0.0766,
+"z": -0.254
+},
+"max": {
+"x": 0.5173,
+"y": 0.1464,
+"z": 0.4286
+},
+"hook": {
+"x": 0.0,
+"y": 0.0255,
+"z": 0.4166
+}
+},
+{
+"id": 100,
+"key": "moray",
+"name": "SPOTTED MORAY",
+"places": 32,
+"rarity": 2,
+"kgLow": 1.0,
+"kgHigh": 14.0,
+"cmLow": 60,
+"cmHigh": 180,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "WHEN IT OPENS ITS MOUTH THERE IS A SECOND MOUTH. TRUE.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0376,
+"y": -0.0677,
+"z": -0.485
+},
+"max": {
+"x": 0.0376,
+"y": 0.0921,
+"z": 0.4872
+},
+"hook": {
+"x": 0.0,
+"y": 0.0051,
+"z": 0.4752
+}
+},
+{
+"id": 101,
+"key": "barracuda",
+"name": "BARRACUDA",
+"places": 96,
+"rarity": 2,
+"kgLow": 2.0,
+"kgHigh": 24.0,
+"cmLow": 60,
+"cmHigh": 160,
+"hour": 1,
+"sky": 2,
+"bait": 3,
+"fight": 1,
+"text": "THINKS YOUR LURE IS SHINY. THINKS YOUR WATCH IS SHINY.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.0975,
+"y": -0.13,
+"z": -0.51
+},
+"max": {
+"x": 0.0975,
+"y": 0.151,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": -0.0052,
+"z": 0.487
+}
+},
+{
+"id": 102,
+"key": "mahi_mahi",
+"name": "MAHI-MAHI",
+"places": 64,
+"rarity": 2,
+"kgLow": 2.0,
+"kgHigh": 26.0,
+"cmLow": 60,
+"cmHigh": 160,
+"hour": 1,
+"sky": 2,
+"bait": 3,
+"fight": 2,
+"text": "SO NICE THEY NAMED IT TWICE.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1277,
+"y": -0.2053,
+"z": -0.54
+},
+"max": {
+"x": 0.1277,
+"y": 0.2302,
+"z": 0.4993
+},
+"hook": {
+"x": 0.0,
+"y": -0.0078,
+"z": 0.4873
+}
+},
+{
+"id": 103,
+"key": "red_snapper",
+"name": "RED SNAPPER",
+"places": 96,
+"rarity": 1,
+"kgLow": 0.8,
+"kgHigh": 14.0,
+"cmLow": 30,
+"cmHigh": 95,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 3,
+"text": "SNAPPED FIRST, ASKED QUESTIONS LATER.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1802,
+"y": -0.1916,
+"z": -0.51
+},
+"max": {
+"x": 0.1802,
+"y": 0.2537,
+"z": 0.5017
+},
+"hook": {
+"x": 0.0,
+"y": -0.03,
+"z": 0.4897
+}
+},
+{
+"id": 104,
+"key": "bluefin_tuna",
+"name": "BLUEFIN TUNA",
+"places": 64,
+"rarity": 3,
+"kgLow": 40.0,
+"kgHigh": 420.0,
+"cmLow": 130,
+"cmHigh": 290,
+"hour": 1,
+"sky": 0,
+"bait": 3,
+"fight": 1,
+"text": "A TORPEDO WITH OPINIONS.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1747,
+"y": -0.1876,
+"z": -0.52
+},
+"max": {
+"x": 0.1747,
+"y": 0.211,
+"z": 0.5008
+},
+"hook": {
+"x": 0.0,
+"y": 0.0087,
+"z": 0.4888
+}
+},
+{
+"id": 105,
+"key": "swordfish",
+"name": "SWORDFISH",
+"places": 64,
+"rarity": 3,
+"kgLow": 40.0,
+"kgHigh": 320.0,
+"cmLow": 180,
+"cmHigh": 380,
+"hour": 2,
+"sky": 0,
+"bait": 3,
+"fight": 1,
+"text": "BROUGHT A SWORD TO A FISHING FIGHT.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1424,
+"y": -0.18,
+"z": -0.57
+},
+"max": {
+"x": 0.1424,
+"y": 0.2383,
+"z": 0.5024
+},
+"hook": {
+"x": 0.0,
+"y": 0.0117,
+"z": 0.4904
+}
+},
+{
+"id": 106,
+"key": "blue_marlin",
+"name": "BLUE MARLIN",
+"places": 64,
+"rarity": 4,
+"kgLow": 80.0,
+"kgHigh": 620.0,
+"cmLow": 230,
+"cmHigh": 450,
+"hour": 1,
+"sky": 2,
+"bait": 3,
+"fight": 2,
+"text": "PEOPLE WRITE WHOLE BOOKS ABOUT LOSING ONE OF THESE.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.1524,
+"y": -0.2,
+"z": -0.57
+},
+"max": {
+"x": 0.1524,
+"y": 0.3024,
+"z": 0.4904
+},
+"hook": {
+"x": 0.0,
+"y": 0.0118,
+"z": 0.4784
+}
+},
+{
+"id": 107,
+"key": "hammerhead",
+"name": "HAMMERHEAD SHARK",
+"places": 64,
+"rarity": 4,
+"kgLow": 60.0,
+"kgHigh": 420.0,
+"cmLow": 200,
+"cmHigh": 420,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "EVERYTHING LOOKS LIKE A NAIL.",
+"style": 0,
+"amp": 0.045,
+"pace": 0.7,
+"waves": 0.8,
+"min": {
+"x": -0.2397,
+"y": -0.1926,
+"z": -0.53
+},
+"max": {
+"x": 0.2397,
+"y": 0.2711,
+"z": 0.5114
+},
+"hook": {
+"x": 0.0,
+"y": -0.0085,
+"z": 0.4994
+}
+},
+{
+"id": 108,
+"key": "reef_shark",
+"name": "BLACKTIP SHARK",
+"places": 96,
+"rarity": 3,
+"kgLow": 12.0,
+"kgHigh": 120.0,
+"cmLow": 100,
+"cmHigh": 190,
+"hour": 0,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "NOT INTERESTED IN APES. MOSTLY.",
+"style": 0,
+"amp": 0.045,
+"pace": 0.7,
+"waves": 0.8,
+"min": {
+"x": -0.2397,
+"y": -0.1925,
+"z": -0.53
+},
+"max": {
+"x": 0.2397,
+"y": 0.2244,
+"z": 0.4993
+},
+"hook": {
+"x": 0.0,
+"y": -0.0124,
+"z": 0.4873
+}
+},
+{
+"id": 109,
+"key": "manta_ray",
+"name": "MANTA RAY",
+"places": 64,
+"rarity": 4,
+"kgLow": 120.0,
+"kgHigh": 900.0,
+"cmLow": 200,
+"cmHigh": 520,
+"hour": 0,
+"sky": 0,
+"bait": 4,
+"fight": 3,
+"text": "DOES NOT SWIM. FLIES, JUST LOWER THAN BIRDS.",
+"style": 1,
+"amp": 0.16,
+"pace": 0.8,
+"waves": 1.0,
+"min": {
+"x": -0.5474,
+"y": -0.0756,
+"z": -0.4152
+},
+"max": {
+"x": 0.5474,
+"y": 0.0934,
+"z": 0.5914
+},
+"hook": {
+"x": 0.0,
+"y": -0.03,
+"z": 0.5794
+}
+},
+{
+"id": 110,
+"key": "mola",
+"name": "OCEAN SUNFISH",
+"places": 64,
+"rarity": 3,
+"kgLow": 60.0,
+"kgHigh": 900.0,
+"cmLow": 120,
+"cmHigh": 300,
+"hour": 1,
+"sky": 2,
+"bait": 4,
+"fight": 0,
+"text": "SOMEBODY STOPPED DRAWING HALFWAY AND THEY SHIPPED IT ANYWAY.",
+"style": 0,
+"amp": 0.014,
+"pace": 0.9,
+"waves": 0.6,
+"min": {
+"x": -0.1676,
+"y": -0.6,
+"z": -0.5
+},
+"max": {
+"x": 0.1676,
+"y": 0.6192,
+"z": 0.5176
+},
+"hook": {
+"x": 0.0,
+"y": 0.0039,
+"z": 0.5056
+}
+},
+{
+"id": 111,
+"key": "oarfish",
+"name": "OARFISH",
+"places": 64,
+"rarity": 4,
+"kgLow": 30.0,
+"kgHigh": 220.0,
+"cmLow": 300,
+"cmHigh": 800,
+"hour": 2,
+"sky": 1,
+"bait": 4,
+"fight": 3,
+"text": "EVERY SEA SERPENT STORY EVER TOLD IS THIS FISH'S FAULT.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0349,
+"y": -0.033,
+"z": -0.485
+},
+"max": {
+"x": 0.0349,
+"y": 0.1461,
+"z": 0.5003
+},
+"hook": {
+"x": 0.0,
+"y": 0.0075,
+"z": 0.4883
+}
+},
+{
+"id": 112,
+"key": "great_white",
+"name": "GREAT WHITE SHARK",
+"places": 64,
+"rarity": 5,
+"kgLow": 400.0,
+"kgHigh": 2200.0,
+"cmLow": 320,
+"cmHigh": 640,
+"hour": 2,
+"sky": 0,
+"bait": 2,
+"fight": 4,
+"text": "YOU ARE GOING TO NEED A BIGGER LINE.",
+"style": 0,
+"amp": 0.045,
+"pace": 0.7,
+"waves": 0.8,
+"min": {
+"x": -0.251,
+"y": -0.2063,
+"z": -0.52
+},
+"max": {
+"x": 0.251,
+"y": 0.2523,
+"z": 0.4999
+},
+"hook": {
+"x": 0.0,
+"y": -0.0184,
+"z": 0.4879
+}
+},
+{
+"id": 113,
+"key": "flying_fish",
+"name": "FLYING FISH",
+"places": 96,
+"rarity": 1,
+"kgLow": 0.1,
+"kgHigh": 0.6,
+"cmLow": 15,
+"cmHigh": 38,
+"hour": 1,
+"sky": 2,
+"bait": 0,
+"fight": 2,
+"text": "TECHNICALLY IT IS FALLING, WITH STYLE.",
+"style": 0,
+"amp": 0.035,
+"pace": 2.6,
+"waves": 0.8,
+"min": {
+"x": -0.5105,
+"y": -0.2025,
+"z": -0.53
+},
+"max": {
+"x": 0.5105,
+"y": 0.15,
+"z": 0.4927
+},
+"hook": {
+"x": 0.0,
+"y": 0.0004,
+"z": 0.4807
+}
+},
+{
+"id": 114,
+"key": "cardboard_bass",
+"name": "CARDBOARD BASS",
+"places": 131,
+"rarity": 6,
+"kgLow": 0.2,
+"kgHigh": 1.0,
+"cmLow": 30,
+"cmHigh": 60,
+"hour": 0,
+"sky": 1,
+"bait": 5,
+"fight": 0,
+"text": "SOMEBODY MADE THIS. SOMEBODY WAS VERY PROUD.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.1765,
+"y": -0.1972,
+"z": -0.5
+},
+"max": {
+"x": 0.1765,
+"y": 0.2537,
+"z": 0.499
+},
+"hook": {
+"x": 0.0,
+"y": 0.0006,
+"z": 0.487
+}
+},
+{
+"id": 115,
+"key": "bananafish",
+"name": "BANANAFISH",
+"places": 33,
+"rarity": 5,
+"kgLow": 0.1,
+"kgHigh": 0.5,
+"cmLow": 15,
+"cmHigh": 32,
+"hour": 1,
+"sky": 2,
+"bait": 5,
+"fight": 2,
+"text": "RIPE IN THREE DAYS. THEN IT JUST LOOKS AT YOU.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.1823,
+"y": -0.2232,
+"z": -0.3769
+},
+"max": {
+"x": 0.1823,
+"y": 0.1858,
+"z": 0.4986
+},
+"hook": {
+"x": 0.0,
+"y": -0.0239,
+"z": 0.4866
+}
+},
+{
+"id": 116,
+"key": "disco_puffer",
+"name": "DISCO PUFFER",
+"places": 40,
+"rarity": 5,
+"kgLow": 0.3,
+"kgHigh": 3.0,
+"cmLow": 18,
+"cmHigh": 45,
+"hour": 2,
+"sky": 2,
+"bait": 4,
+"fight": 2,
+"text": "THE PARTY NEVER STOPPED. IT JUST GOT WET.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.372,
+"y": -0.2812,
+"z": -0.5095
+},
+"max": {
+"x": 0.372,
+"y": 0.2776,
+"z": 0.5098
+},
+"hook": {
+"x": 0.0,
+"y": -0.0113,
+"z": 0.4978
+}
+},
+{
+"id": 117,
+"key": "ghost_koi",
+"name": "GHOST KOI",
+"places": 129,
+"rarity": 5,
+"kgLow": 0.5,
+"kgHigh": 6.0,
+"cmLow": 30,
+"cmHigh": 85,
+"hour": 2,
+"sky": 1,
+"bait": 4,
+"fight": 1,
+"text": "THIS POND HAS HAD NO KOI FOR ONE HUNDRED YEARS.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.2262,
+"y": -0.229,
+"z": -0.56
+},
+"max": {
+"x": 0.2262,
+"y": 0.2644,
+"z": 0.4991
+},
+"hook": {
+"x": 0.0,
+"y": -0.0175,
+"z": 0.4871
+}
+},
+{
+"id": 118,
+"key": "lava_eel",
+"name": "LAVA EEL",
+"places": 136,
+"rarity": 6,
+"kgLow": 3.0,
+"kgHigh": 30.0,
+"cmLow": 90,
+"cmHigh": 220,
+"hour": 2,
+"sky": 0,
+"bait": 5,
+"fight": 4,
+"text": "SERVE IMMEDIATELY. OR NEVER.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0733,
+"y": -0.0645,
+"z": -0.4853
+},
+"max": {
+"x": 0.0733,
+"y": 0.0908,
+"z": 0.4997
+},
+"hook": {
+"x": 0.0,
+"y": 0.0083,
+"z": 0.4877
+}
+},
+{
+"id": 119,
+"key": "galaxy_whale",
+"name": "GALAXY WHALE",
+"places": 128,
+"rarity": 6,
+"kgLow": 900.0,
+"kgHigh": 4000.0,
+"cmLow": 400,
+"cmHigh": 900,
+"hour": 2,
+"sky": 2,
+"bait": 5,
+"fight": 3,
+"text": "SMALL FOR A GALAXY. LARGE FOR A FISH. NOT A FISH.",
+"style": 5,
+"amp": 0.05,
+"pace": 0.6,
+"waves": 0.8,
+"min": {
+"x": -0.251,
+"y": -0.2452,
+"z": -0.5605
+},
+"max": {
+"x": 0.251,
+"y": 0.1308,
+"z": 0.5009
+},
+"hook": {
+"x": 0.0,
+"y": -0.0117,
+"z": 0.4889
+}
+},
+{
+"id": 120,
+"key": "king_larp",
+"name": "KING LARP",
+"places": 128,
+"rarity": 6,
+"kgLow": 20.0,
+"kgHigh": 60.0,
+"cmLow": 90,
+"cmHigh": 140,
+"hour": 0,
+"sky": 0,
+"bait": 5,
+"fight": 4,
+"text": "FISH? APE? KING. BOW.",
+"style": 0,
+"amp": 0.055,
+"pace": 1.6,
+"waves": 1.0,
+"min": {
+"x": -0.3165,
+"y": -0.2206,
+"z": -0.51
+},
+"max": {
+"x": 0.3165,
+"y": 0.3143,
+"z": 0.5238
+},
+"hook": {
+"x": 0.0,
+"y": -0.0012,
+"z": 0.5118
+}
+},
+{
+"id": 121,
+"key": "robo_piranha",
+"name": "ROBO-PIRANHA",
+"places": 10,
+"rarity": 5,
+"kgLow": 1.0,
+"kgHigh": 6.0,
+"cmLow": 20,
+"cmHigh": 45,
+"hour": 2,
+"sky": 1,
+"bait": 3,
+"fight": 4,
+"text": "FISHING.EXE HAS STOPPED WORKING.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.1851,
+"y": -0.2495,
+"z": -0.49
+},
+"max": {
+"x": 0.1851,
+"y": 0.3229,
+"z": 0.4989
+},
+"hook": {
+"x": 0.0,
+"y": -0.0329,
+"z": 0.4869
+}
+},
+{
+"id": 122,
+"key": "sock_eel",
+"name": "SOCK EEL",
+"places": 7,
+"rarity": 3,
+"kgLow": 0.1,
+"kgHigh": 1.0,
+"cmLow": 40,
+"cmHigh": 90,
+"hour": 0,
+"sky": 1,
+"bait": 1,
+"fight": 0,
+"text": "SO THIS IS WHERE THEY GO.",
+"style": 0,
+"amp": 0.1,
+"pace": 1.1,
+"waves": 1.7,
+"min": {
+"x": -0.0642,
+"y": -0.0627,
+"z": -0.4849
+},
+"max": {
+"x": 0.0642,
+"y": 0.0726,
+"z": 0.5071
+},
+"hook": {
+"x": 0.0,
+"y": 0.012,
+"z": 0.4951
+}
+},
+{
+"id": 123,
+"key": "duckfish",
+"name": "RUBBER DUCKFISH",
+"places": 33,
+"rarity": 2,
+"kgLow": 0.1,
+"kgHigh": 0.8,
+"cmLow": 12,
+"cmHigh": 28,
+"hour": 1,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "SQUEAKS UNDER PRESSURE. SO WOULD YOU.",
+"style": 0,
+"amp": 0.022,
+"pace": 2.2,
+"waves": 0.7,
+"min": {
+"x": -0.3009,
+"y": -0.2626,
+"z": -0.51
+},
+"max": {
+"x": 0.3009,
+"y": 0.2644,
+"z": 0.5033
+},
+"hook": {
+"x": 0.0,
+"y": -0.0046,
+"z": 0.4913
+}
+},
+{
+"id": 130,
+"key": "old_boot",
+"name": "OLD BOOT",
+"places": 47,
+"rarity": 7,
+"kgLow": 0.5,
+"kgHigh": 1.4,
+"cmLow": 28,
+"cmHigh": 34,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "SIZE 44. LEFT FOOT. THE RIGHT ONE IS STILL OUT THERE.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.0991,
+"y": -0.2649,
+"z": -0.1967
+},
+"max": {
+"x": 0.0991,
+"y": 0.3222,
+"z": 0.3414
+},
+"hook": {
+"x": 0.0,
+"y": -0.1974,
+"z": 0.3294
+}
+},
+{
+"id": 131,
+"key": "tin_can",
+"name": "TIN CAN",
+"places": 37,
+"rarity": 7,
+"kgLow": 0.05,
+"kgHigh": 0.2,
+"cmLow": 10,
+"cmHigh": 14,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "BEANS, ONCE. HOPES, ONCE.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.314,
+"y": -0.314,
+"z": -0.46
+},
+"max": {
+"x": 0.314,
+"y": 0.314,
+"z": 0.46
+},
+"hook": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.448
+}
+},
+{
+"id": 132,
+"key": "message_bottle",
+"name": "MESSAGE IN A BOTTLE",
+"places": 97,
+"rarity": 2,
+"kgLow": 0.3,
+"kgHigh": 0.8,
+"cmLow": 24,
+"cmHigh": 32,
+"hour": 0,
+"sky": 0,
+"bait": 0,
+"fight": 0,
+"text": "\"DEAR FINDER, SEND SNACKS.\"",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.1504,
+"y": -0.1505,
+"z": -0.5041
+},
+"max": {
+"x": 0.1504,
+"y": 0.1514,
+"z": 0.5167
+},
+"hook": {
+"x": 0.0,
+"y": -0.01,
+"z": 0.5047
+}
+},
+{
+"id": 133,
+"key": "sunken_chest",
+"name": "SUNKEN CHEST",
+"places": 224,
+"rarity": 3,
+"kgLow": 4.0,
+"kgHigh": 9.0,
+"cmLow": 40,
+"cmHigh": 55,
+"hour": 0,
+"sky": 0,
+"bait": 5,
+"fight": 4,
+"text": "LARPBUX INSIDE. LARPBUX ALWAYS KNOW WHERE THE CHEST IS.",
+"style": 3,
+"amp": 0.0,
+"pace": 1.2,
+"waves": 1.0,
+"min": {
+"x": -0.2749,
+"y": -0.26,
+"z": -0.46
+},
+"max": {
+"x": 0.2749,
+"y": 0.2455,
+"z": 0.46
+},
+"hook": {
+"x": 0.0,
+"y": 0.0396,
+"z": 0.448
+}
+}
+]
+}

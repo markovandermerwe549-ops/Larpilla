@@ -19,7 +19,7 @@ namespace Larpilla.DeveloperTools
     /// </summary>
     public sealed class LocalPair : MonoBehaviour
     {
-        string host, join, room, then; float next, gridAt = -1f, thenAt = -1f, again; bool started, grid; LocalPlayer player;
+        string host, join, room, then, fish; bool fishing; float next, gridAt = -1f, thenAt = -1f, again; bool started, grid; LocalPlayer player;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Begin()
@@ -27,7 +27,7 @@ namespace Larpilla.DeveloperTools
             if (!Debug.isDebugBuild || Application.isEditor) return; string[] a = Environment.GetCommandLineArgs(); string Of(string key) { int i = Array.IndexOf(a, key); return i < 0 ? null : i + 1 < a.Length && !a[i + 1].StartsWith("-") ? a[i + 1] : ""; }
             string host = Of("-larpilla-host"), join = Of("-larpilla-join"), room = Of("-larpilla-room"); if (host == null && join == null && room == null) return;
             string name = Of("-larpilla-name") ?? "PAIR" + System.Diagnostics.Process.GetCurrentProcess().Id % 1000; Services.StayOffline = room == null; Services.LocalNetwork = Of("-larpilla-direct") != null; if (Of("-larpilla-hum") is string hum) Services.TestTone = float.Parse(hum, CultureInfo.InvariantCulture); if (Of("-larpilla-listen") is string for_) tones = for_.Split(',').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray(); Services.Identity = name.ToLowerInvariant();
-            var p = PlayerProfile.Current; PlayerProfile.Frozen = true; p.name = name; p.agreed = Application.version; Application.targetFrameRate = 72; var g = new GameObject("Local Pair"); DontDestroyOnLoad(g); var me = g.AddComponent<LocalPair>(); me.host = host; me.join = join; me.room = room; me.grid = Of("-larpilla-grid") != null; Stroll.Duel = Of("-larpilla-duel") != null; string later = Of("-larpilla-then"); if (later != null) { var part = later.Split(':'); me.thenAt = float.Parse(part[0], CultureInfo.InvariantCulture); me.then = part.Length > 1 ? part[1] : ""; }
+            var p = PlayerProfile.Current; PlayerProfile.Frozen = Savings.Frozen = true; p.name = name; p.agreed = Application.version; Application.targetFrameRate = 72; var g = new GameObject("Local Pair"); DontDestroyOnLoad(g); var me = g.AddComponent<LocalPair>(); me.fish = Of("-larpilla-fish"); me.host = host; me.join = join; me.room = room; me.grid = Of("-larpilla-grid") != null; Stroll.Duel = Of("-larpilla-duel") != null; string later = Of("-larpilla-then"); if (later != null) { var part = later.Split(':'); me.thenAt = float.Parse(part[0], CultureInfo.InvariantCulture); me.then = part.Length > 1 ? part[1] : ""; }
         }
 
         void Update()
@@ -41,10 +41,14 @@ namespace Larpilla.DeveloperTools
             }
             if (join != null && Services.Roster.Players.Count > 0) again = Time.unscaledTime + 25f; else if (join != null && Time.unscaledTime > again) { again = Time.unscaledTime + 25f; Services.Diagnostics.JoinLocal(join.Length > 0 ? join : "127.0.0.1"); } // a slow machine may miss the first try
             if (thenAt > 0f && Time.unscaledTime > thenAt) { thenAt = -1f; if (then.Length > 0) session.JoinPrivate(then); else session.Leave(); }
+            if (fish != null && !fishing && Services.Roster.Players.Count > 0)
+            {   // right|left and where to stand: x,y,z,yaw
+                if (Travel.Here != Room.Places.Lake) { if (!Travel.OnTheWay) Travel.To(Room.Places.Lake); } else { fishing = true; var f = fish.Split(','); float F(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); player.Teleport(new Vector3(F(1), F(2), F(3)), F(4)); player.Drive(new PairFisher(f[0] == "left")); }
+            }
             if (gridAt > 0f && Time.unscaledTime > gridAt) { gridAt = -1f; GridPresenter.Travel(true); }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; var s = new StringBuilder("PAIR|"); string N(float f) => f.ToString("0.000", CultureInfo.InvariantCulture); string V(Vector3 v) => N(v.x) + "," + N(v.y) + "," + N(v.z);
             var people = Services.Roster.Players; s.Append(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).Append('|').Append(PlayerProfile.Current.name).Append('|').Append(people.Count).Append('|').Append(GridView.Local.InGrid ? "GRID" : "HOME").Append(' ').Append(GridView.Inside).Append(' ').Append(string.Join(",", GridView.Players.Select(p => GridView.NameOf(p.Id) + "=" + p.Score + "/" + p.Health))).Append('|').Append(session.Status).Append('|').Append(V(player.Body.HeadPosition)).Append('|');
-            s.Append(string.Join(";", FindObjectsByType<ApeAvatar>(FindObjectsSortMode.None).Where(x => x != player.avatar && x.isActiveAndEnabled).Select(x => (x.transform.parent != null ? x.transform.parent.name : x.name) + ":" + V(x.Pose.Head)))); s.Append("|").Append(Services.Voice.Details.Replace('|', '/')).Append(Listen()); Debug.Log(s.ToString());
+            s.Append(string.Join(";", FindObjectsByType<ApeAvatar>(FindObjectsSortMode.None).Where(x => x != player.avatar && x.isActiveAndEnabled).Select(x => (x.transform.parent != null ? x.transform.parent.name : x.name) + ":" + V(x.Pose.Head)))); if (fish != null) s.Append("|LAKE rods ").Append(FindObjectsByType<Fishing.RodView>(FindObjectsSortMode.None).Count(r => r.isActiveAndEnabled)).Append(" lines ").Append(FindObjectsByType<Fishing.RodView>(FindObjectsSortMode.None).Count(r => r.LineOut)).Append(" fish ").Append(string.Join(" ", Fishing.FishProp.All.Select(x => x.Name.Replace(' ', '_') + ":" + x.Tag.Grams + "@" + V(x.transform.position)))).Append(" mine ").Append(Savings.Career[Economy.Stat.FishCaught] + Savings.Career[Economy.Stat.Junk]).Append(" here ").Append(Table.Client.InPlace(Room.Places.Lake)).Append(" fps ").Append(Mathf.RoundToInt(1f / Mathf.Max(0.001f, Time.smoothDeltaTime))).Append(' ').Append(Fishing.Angler.One != null ? Fishing.Angler.One.State.ToString() : ""); s.Append("|").Append(Services.Voice.Details.Replace('|', '/')).Append(Listen()); Debug.Log(s.ToString());
         }
         static float[] tones = Array.Empty<float>(); Capture.Ear ear; readonly System.Collections.Generic.List<float> sound = new System.Collections.Generic.List<float>();
 

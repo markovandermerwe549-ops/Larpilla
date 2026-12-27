@@ -33,8 +33,8 @@ namespace Larpilla.Tests
         {
             PlayerProfile.Current.agreed = "0.0.1"; yield return Boot(); var p = LocalPlayer.Instance; var me = new Puppet(); p.Drive(me); var terms = UnityEngine.Object.FindAnyObjectByType<TermsPanel>(); yield return Wait(0.8f);
             Assert.IsTrue(terms.Open, "An update must bring the terms back."); Assert.IsTrue(p.Held, "Nobody moves before agreeing."); Vector3 stood = p.Body.HeadPosition; Assert.Less((Named("Button NEXT").position - p.eyes.transform.position).magnitude, 0.75f, "within arm's reach");
-            for (int page = 0; page < 4; page++) { Assert.AreEqual(page, terms.Page); Keep("terms_" + page); yield return me.Press(Named("Button NEXT")); } yield return Wait(0.2f); Keep("terms_4");
-            Assert.AreEqual(4, terms.Page); Assert.AreNotEqual(TermsPanel.Stamp, PlayerProfile.Current.agreed, "Reading is not agreeing."); yield return me.Press(Named("Button NEXT")); yield return Wait(0.5f);
+            for (int page = 0; page < TermsPanel.Count - 1; page++) { Assert.AreEqual(page, terms.Page); Keep("terms_" + page); yield return me.Press(Named("Button NEXT")); } yield return Wait(0.2f); Keep("terms_last");
+            Assert.AreEqual(TermsPanel.Count - 1, terms.Page); Assert.AreNotEqual(TermsPanel.Stamp, PlayerProfile.Current.agreed, "Reading is not agreeing."); yield return me.Press(Named("Button NEXT")); yield return Wait(0.5f);
             Assert.AreEqual(TermsPanel.Stamp, PlayerProfile.Current.agreed); Assert.IsFalse(p.Held); Assert.IsFalse(terms.Open); Assert.Less((p.Body.HeadPosition - stood).magnitude, 0.3f); Assert.IsEmpty(errors, string.Join("\n", errors.Take(5)));
 
             yield return Boot(); yield return Wait(0.6f); Assert.IsFalse(LocalPlayer.Instance.Held, "Once is enough until the next update.");

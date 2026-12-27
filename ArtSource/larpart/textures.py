@@ -198,7 +198,8 @@ URBAN = [asphalt, neon_panel, brick, concrete, steel, plaster, rubber, hazard, p
 # Arrays are 4 x 5 pages of 1024 px. 'signs' is drawn by signs.py.
 LAYERS = {'interior': [f.__name__ for f in INTERIOR] + ['dirt', 'cave', 'neon_panel', 'signs'], 'nature': [f.__name__ for f in NATURE] + ['cardboard', 'concrete', 'fabric', 'signs'], 'urban': [f.__name__ for f in URBAN] + ['wallpaper', 'carpet', 'crystal', 'signs']}
 
-ATLASES = ('interior',)   # the ones a map in the game uses
+LAYERS['lake'] = ['lawn', 'cushion', 'trail', 'beach', 'cliff', 'grotto', 'powder', 'glaze', 'trunk', 'boards', 'decking', 'shingles', 'masonry', 'sheetmetal', 'pebbles', 'canvas', 'leafy', 'crystal', 'rope', 'signs']   # clean.py paints these
+ATLASES = ('lake',)   # the ones packed anew; T_Interior in the project is finished and stays as it is
 def pack(out, dst):
     """Writes each array as a 4-wide, 5-high sheet that Unity slices into a Texture2DArray. Height stays behind: only the baker needs it."""
     for k, names in LAYERS.items():

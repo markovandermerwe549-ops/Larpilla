@@ -6,12 +6,12 @@ using UnityEngine.SceneManagement;
 
 namespace Larpilla.Maps
 {
-    /// <summary>Loads the room behind the titles and the arena when somebody presses GRID, and says honestly how far along it is.</summary>
+    /// <summary>Loads the room behind the titles, and the places you can go to when somebody presses their button, and says honestly how far along it is.</summary>
     public sealed class MapStreamer : MonoBehaviour
     {
         public const string Hub = "Den";
-        /// <summary>Every map in the game: where you wake up, and where you play.</summary>
-        public static readonly string[] All = { "Den", "Grid" };
+        /// <summary>Every map in the game: where you wake up, where you shoot, and where you fish.</summary>
+        public static readonly string[] All = { "Den", "Grid", "Lake" };
         public static MapStreamer Instance { get; private set; }
 
         sealed class Entry { public AsyncOperation Load; public bool Ready, Keep; public float LeftAt; }

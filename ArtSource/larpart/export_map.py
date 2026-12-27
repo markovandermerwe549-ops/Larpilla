@@ -3,8 +3,8 @@ import sys, os, json, time, numpy as np
 from . import bake as B, bl
 from .blend import blends
 # Where each map sits in the shared world, Blender metres. Tunnel mouths line up exactly with the Den's.
-WORLD = {'Den': (0, 0, 0), 'Forest': (2.3, 81, 0), 'Caves': (-13.4, -.9, -7.4), 'City': (27, 26.8, 0), 'Mountains': (25, 15.2, 0), 'Backrooms': (-3.65, -12, 0), 'Playground': (-21, 20.2, 0), 'Grid': (0, 200, 0)}
-CHUNK = {'Den': 11, 'Forest': 17, 'Grid': 13}
+WORLD = {'Den': (0, 0, 0), 'Forest': (2.3, 81, 0), 'Caves': (-13.4, -.9, -7.4), 'City': (27, 26.8, 0), 'Mountains': (25, 15.2, 0), 'Backrooms': (-3.65, -12, 0), 'Playground': (-21, 20.2, 0), 'Grid': (0, 200, 0), 'Lake': (260, 0, 0), 'Plaza': (-220, 0, 0)}
+CHUNK = {'Den': 11, 'Forest': 17, 'Grid': 13, 'Lake': 26, 'Plaza': 20}
 
 def volume(k, threads):
     """Ambient cubes on a grid: six 2 mm triangles per probe, one facing each way, baked like foliage."""
@@ -34,16 +34,27 @@ def weld(P, attrs, tol=2e4):
     """Shares identical corners so Unity gets indexed meshes."""
     n = len(P); key = np.concatenate([np.round(P * tol)] + [np.round(a * 4096) for a in attrs], 1).astype(np.int64); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); return first, inv.reshape(-1, 3)
 
+def overgrown(k, T):
+    """Leaves and blades that would poke through a floor."""
+    bad = np.zeros(len(T), bool)
+    for x, y, z, yaw, w, d, lo, hi in k.flags.get('clear', []): c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw)); q = T - [x, y, z]; u, v = q[..., 0] * c + q[..., 1] * s, -q[..., 0] * s + q[..., 1] * c; bad |= ((np.abs(u) < w / 2) & (np.abs(v) < d / 2) & (q[..., 2] > lo) & (q[..., 2] < hi)).any(1)
+    return bad
+def sound(F):
+    """Blender refuses triangles without area and the same triangle twice. Better to leave them out here than to lose count there."""
+    ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); _, once = np.unique(np.sort(F, 1), axis=0, return_index=True); keep = np.zeros(len(F), bool); keep[once] = True; return F[ok & keep]
+
 def export(k):
     import bpy; d = f'{B.WORK}/{k.name}'; g = dict(np.load(d + '/geo.npz')); W = np.array(WORLD[k.name], float); out = f'{B.ASSETS}/Maps/{k.name}'; os.makedirs(out, exist_ok=True); bl.reset(); ex = k.flags.get('exposure', 1.); C = CHUNK.get(k.name, 16.); mats = {n: bl.mat(f'M_{k.name}_{n}') for n in ('World', 'Foliage', 'Water', 'Collision')}; objs = []; c = g['P'].mean(1); cell = np.floor(c[:, :2] / C).astype(int); vis = 0; U2, L2, BW = blends(k, g); soft = BW.max() > 0   # indoor maps have nothing to blend and carry no extra channels
+    doubled = 0
     for key in np.unique(cell, axis=0):
-        f = (cell == key).all(1); P = g['P'][f].reshape(-1, 3); N = g['N'][f].reshape(-1, 3); uv = g['UV'][f].reshape(-1, 2); lu = g['LU'][f].reshape(-1, 2); L = np.repeat(g['L'][f], 3); E = np.repeat(g['E'][f], 3); G = np.repeat(g['G'][f], 3); t = np.sqrt(np.clip(g['C'][f].reshape(-1, 4)[:, :3] / 2, 0, 1)); more = [U2[f].reshape(-1, 2), np.c_[np.repeat(L2[f], 3), BW[f].reshape(-1)]] if soft else []; first, F = weld(P, [N, uv, lu, np.c_[L, E], t] + more); V = P[first] + W; o = bl.mesh_obj(f'World_{key[0]}_{key[1]}', V, F, uvs={'UVMap': uv[first][F].reshape(-1, 2), 'Lightmap': lu[first][F].reshape(-1, 2), 'Layer': np.c_[L, E][first][F].reshape(-1, 2), **{n_: q_[first][F].reshape(-1, 2) for n_, q_ in zip(('Second', 'Blend'), more)}}, colors=np.c_[t, (G > 0) * 1.][first][F].reshape(-1, 4), mat=mats['World']); assert len(o.data.polygons) == len(F), 'faces were dropped'; o.data.normals_split_custom_set_from_vertices(N[first].astype(np.float32).tolist()); objs.append(o); vis += len(F)
+        f = (cell == key).all(1); P = g['P'][f].reshape(-1, 3); N = g['N'][f].reshape(-1, 3); uv = g['UV'][f].reshape(-1, 2); lu = g['LU'][f].reshape(-1, 2); L = np.repeat(g['L'][f], 3); E = np.repeat(g['E'][f], 3); G = np.repeat(g['G'][f], 3); t = np.sqrt(np.clip(g['C'][f].reshape(-1, 4)[:, :3] / 2, 0, 1)); more = [U2[f].reshape(-1, 2), np.c_[np.repeat(L2[f], 3), BW[f].reshape(-1)]] if soft else []; first, F = weld(P, [N, uv, lu, np.c_[L, E], t] + more); n_all = len(F); F = sound(F); doubled += n_all - len(F); V = P[first] + W; o = bl.mesh_obj(f'World_{key[0]}_{key[1]}', V, F, uvs={'UVMap': uv[first][F].reshape(-1, 2), 'Lightmap': lu[first][F].reshape(-1, 2), 'Layer': np.c_[L, E][first][F].reshape(-1, 2), **{n_: q_[first][F].reshape(-1, 2) for n_, q_ in zip(('Second', 'Blend'), more)}}, colors=np.c_[t, (G > 0) * 1.][first][F].reshape(-1, 4), mat=mats['World']); assert len(o.data.polygons) == len(F), 'faces were dropped'; o.data.normals_split_custom_set_from_vertices(N[first].astype(np.float32).tolist()); objs.append(o); vis += len(F)
+    if doubled: print(k.name, doubled, 'doubled or empty triangles left out')
     ft = 0
     if getattr(k, 'fol', None):
-        a = k.fol.arrays(); l0 = np.load(d + '/fol0.npy'); l1 = np.load(d + '/fol1.npy') if os.path.exists(d + '/fol1.npy') else np.zeros_like(l0); col = np.sqrt(np.clip(a['C'] * l0 * ex / 4, 0, 1)); rat = np.clip(l1.mean(1) / (l0.mean(1) + .02), 0, 3); fc = a['V'][a['F']].mean(1); fcell = np.floor(fc[:, :2] / C).astype(int); r = np.random.default_rng(1)
+        a = k.fol.arrays(); l0 = np.load(d + '/fol0.npy'); l1 = np.load(d + '/fol1.npy') if os.path.exists(d + '/fol1.npy') else np.zeros_like(l0); col = np.sqrt(np.clip(a['C'] * l0 * ex / 4, 0, 1)); rat = np.clip(l1.mean(1) / (l0.mean(1) + .02), 0, 3); a['F'] = a['F'][~overgrown(k, a['V'][a['F']])]; fc = a['V'][a['F']].mean(1); fcell = np.floor(fc[:, :2] / C).astype(int); r = np.random.default_rng(1)
         for key in np.unique(fcell, axis=0): F0 = a['F'][(fcell == key).all(1)]; u, ix = np.unique(F0, return_inverse=True); F = ix.reshape(-1, 3); o = bl.mesh_obj(f'Foliage_{key[0]}_{key[1]}', a['V'][u] + W, F, uvs={'UVMap': np.c_[a['H'][u], rat[u]][F].reshape(-1, 2)}, colors=np.c_[col[u], a['W'][u]][F].reshape(-1, 4), mat=mats['Foliage']); objs.append(o); ft += len(F)
-    for nm, V, F, uv in k.flags.get('water', []):
-        V, F, uv = np.asarray(V, float), np.asarray(F), np.asarray(uv, float); e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); q, cnt = np.unique(e, axis=0, return_counts=True); rim = np.zeros(len(V)); rim[np.unique(q[cnt == 1])] = 1; o = bl.mesh_obj('Water_' + nm, V + W, F, uvs={'UVMap': uv[F].reshape(-1, 2)}, colors=np.c_[np.ones(len(V)), 1 - rim, np.ones((len(V), 2))][F].reshape(-1, 4), mat=mats['Water']); objs.append(o)
+    for nm, V, F, uv, *dd in k.flags.get('water', []):
+        V, F, uv = np.asarray(V, float), np.asarray(F), np.asarray(uv, float); e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); q, cnt = np.unique(e, axis=0, return_counts=True); rim = np.zeros(len(V)); rim[np.unique(q[cnt == 1])] = 1; rim = 1 - np.asarray(dd[0]) if dd else rim; o = bl.mesh_obj('Water_' + nm, V + W, F, uvs={'UVMap': uv[F].reshape(-1, 2)}, colors=np.c_[np.ones(len(V)), 1 - rim, np.ones((len(V), 2))][F].reshape(-1, 4), mat=mats['Water']); objs.append(o)
     fbx(objs, f'{out}/{k.name}.fbx'); [bpy.data.objects.remove(o) for o in objs]; cols = {}; ct = 0
     for T, sf, tag in k.col: cols.setdefault(sf, []).append(T)
     objs = []

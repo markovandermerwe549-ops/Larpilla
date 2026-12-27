@@ -94,7 +94,7 @@ def preview(k, g, cams, out, w=640, h=400, threads=4, pulse=1.0, pano=None):
     def flat(name, V, F, col, alpha=1.):
         o = bl.mesh_obj(name, V, F); a = o.data.color_attributes.new('Tint', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[np.broadcast_to(col, (len(V), 3)), np.ones(len(V))].astype(np.float32).ravel()); m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new; vc = N('ShaderNodeVertexColor'); vc.layer_name = 'Tint'; em = N('ShaderNodeEmission'); L(fogged(nt, vc.outputs[0], fog, k), em.inputs[0]); ou = N('ShaderNodeOutputMaterial'); mxs = N('ShaderNodeMixShader'); mxs.inputs[0].default_value = alpha; tr = N('ShaderNodeBsdfTransparent'); L(tr.outputs[0], mxs.inputs[1]); L(em.outputs[0], mxs.inputs[2]); L(mxs.outputs[0], ou.inputs[0]); o.data.materials.append(m)
     if getattr(k, 'fol', None) and os.path.exists(f'{d}/fol0.npy'): a = k.fol.arrays(); li = np.load(f'{d}/fol0.npy') + (np.load(f'{d}/fol1.npy') * pulse if os.path.exists(f'{d}/fol1.npy') else 0); flat('fol', a['V'], a['F'], a['C'] * li)
-    for nm, V, F, _ in k.flags.get('water', []): flat('w' + nm, V, F, [x / k.flags.get('exposure', 1.) for x in bl.srgb('#2a4f55')], .80)
+    for nm, V, F, *_ in k.flags.get('water', []): flat('w' + nm, V, F, [x / k.flags.get('exposure', 1.) for x in bl.srgb('#2a4f55')], .80)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 6; s.cycles.max_bounces = 1; s.cycles.transparent_max_bounces = 12; s.cycles.use_denoising = False; s.render.resolution_x, s.render.resolution_y = w, h; s.render.threads_mode = 'FIXED'; s.render.threads = threads; s.render.image_settings.file_format = 'OPEN_EXR'; s.view_settings.view_transform = 'Standard'; vl = s.view_layers[0]; vl.use_pass_z = True; ims = []
     if pano is not None:
         bl.camera(pano, np.array(pano) + [0, 1, 0], 20); c = s.camera.data; c.type = 'PANO'; c.panorama_type = 'EQUIRECTANGULAR'; s.cycles.samples = 24; f = f'{d}/v{os.getpid()}.exr'; s.render.filepath = f; bpy.ops.render.render(write_still=True); r = bpy.data.images.load(f, check_existing=False); r.colorspace_settings.name = 'Non-Color'; b = np.empty(w * h * 4, np.float32); r.pixels.foreach_get(b); os.remove(f); return b.reshape(h, w, 4)[::-1, :, :3] * k.flags.get('exposure', 1.)
@@ -113,7 +113,7 @@ def reflect(k, g, threads=4):
     u, v = np.meshgrid((np.arange(W) + .5) / W, (np.arange(H) + .5) / H); lon, th = (.5 - u) * 2 * np.pi, v * np.pi; ux, uy, uz = np.cos(lon) * np.sin(th), np.cos(th), np.sin(lon) * np.sin(th); b = np.stack([-ux, -uz, uy], -1)  # Unity's directions, seen in Blender's axes
     yaw = np.arctan2(b[..., 0], b[..., 1]); px = ((yaw / (2 * np.pi) + .5) * 512 - .5).astype(np.float32); py = (np.arccos(np.clip(b[..., 2], -1, 1)) / np.pi * 256 - .5).astype(np.float32); q = cv2.remap(a, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); q = np.clip(q * .5, 0, 1); q = np.where(q <= .0031308, q * 12.92, 1.055 * q ** (1 / 2.4) - .055); out = f'{ASSETS}/Maps/{k.name}/T_{k.name}_Reflect.png'; cv2.imwrite(out, (q[..., ::-1] * 255 + .5).astype(np.uint8)); print(k.name, 'reflection', q.mean().round(3))
 
-SURF = ['Default', 'Grass', 'Dirt', 'Bark', 'Wood', 'Leaves', 'Stone', 'Moss', 'Metal', 'Concrete', 'Plaster', 'Tile', 'Carpet', 'Fabric', 'Cardboard', 'Plastic', 'Glass', 'Snow', 'Ice', 'Water', 'Crystal', 'Rope', 'Rubber', 'Lava']
+SURF = ['Default', 'Grass', 'Dirt', 'Bark', 'Wood', 'Leaves', 'Stone', 'Moss', 'Metal', 'Concrete', 'Plaster', 'Tile', 'Carpet', 'Fabric', 'Cardboard', 'Plastic', 'Glass', 'Snow', 'Ice', 'Water', 'Crystal', 'Rope', 'Rubber', 'Lava', 'Sand', 'Mud']
 def unity(P): P = np.asarray(P, float); return np.stack([-P[..., 0], P[..., 2], -P[..., 1]], -1)
 def shutters(k):
     """In the game a shutter closes each tunnel until the next map has loaded. The headless maps get a solid one."""
@@ -128,7 +128,7 @@ def collision(k):
 
 def load(name):
     """Builds a map, or reuses the last build if none of the code it depends on has changed."""
-    import hashlib, pickle, glob; m = importlib.import_module(f'larpart.maps.{name.lower()}'); here = os.path.dirname(__file__); dep = [f'{here}/{x}.py' for x in ('kit', 'props', 'nature', 'sdf', 'signs')] + sorted(glob.glob(f'{here}/maps/*.py') if name.lower() != 'forest' else [f'{here}/maps/forest.py']); h = hashlib.sha1(b''.join(open(f, 'rb').read() for f in dep)).hexdigest(); f = f'{WORK}/{name}/kit.pkl'
+    import hashlib, pickle, glob; m = importlib.import_module(f'larpart.maps.{name.lower()}'); here = os.path.dirname(__file__); dep = [f'{here}/{x}.py' for x in ('kit', 'props', 'nature', 'sdf', 'signs')] + sorted(glob.glob(f'{here}/maps/*.py') if name.lower() not in ('forest', 'lake', 'plaza') else [f'{here}/maps/{name.lower()}.py']); h = hashlib.sha1(b''.join(open(f, 'rb').read() for f in dep)).hexdigest(); f = f'{WORK}/{name}/kit.pkl'
     if os.path.exists(f):
         try:
             hh, k = pickle.load(open(f, 'rb'))

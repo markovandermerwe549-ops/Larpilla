@@ -27,7 +27,7 @@ namespace Larpilla.Audio
                 {
                     SurfaceType.Grass => "grass", SurfaceType.Moss => "grass", SurfaceType.Leaves => "leaves", SurfaceType.Dirt => "dirt", SurfaceType.Bark => "wood", SurfaceType.Wood => "plank",
                     SurfaceType.Metal => "metal", SurfaceType.Tile => "tile", SurfaceType.Glass => "glass", SurfaceType.Crystal => "glass", SurfaceType.Carpet => "carpet", SurfaceType.Fabric => "carpet", SurfaceType.Cardboard => "cardboard",
-                    SurfaceType.Plastic => "plastic", SurfaceType.Rubber => "rubber", SurfaceType.Snow => "snow", SurfaceType.Ice => "ice", SurfaceType.Water => "water", SurfaceType.Rope => "rope", SurfaceType.Lava => "lava", _ => "stone"
+                    SurfaceType.Plastic => "plastic", SurfaceType.Rubber => "rubber", SurfaceType.Snow => "snow", SurfaceType.Ice => "ice", SurfaceType.Water => "water", SurfaceType.Rope => "rope", SurfaceType.Lava => "lava", SurfaceType.Sand => "sand", SurfaceType.Mud => "mud", _ => "stone"
                 };
             return n;
         }

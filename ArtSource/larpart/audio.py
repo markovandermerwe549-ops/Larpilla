@@ -167,9 +167,40 @@ def synth():
                 m = ch[(0, 2, 1, 3, 2, 3, 1, 2)[i % 8]] + 12 * (1 + (i % 8 == 3)); x = lp(saw(NOTE(m), .22), 1500 + 1500 * abs(np.sin((bar * 16 + i) / 40 * np.pi)), 2) * env(int(.22 * SR), .002, .07)
                 for e in range(4): put(x, w + (i * .25 + e * .75) * b, (.3, .7, .2, .8)[e], .085 * .45 ** e)
     y[:SR * 4] += y[n:n + SR * 4]; y = y[:n]; y = np.stack([hp(y[:, i], 38) for i in (0, 1)], 1); y = np.tanh(y / np.abs(y).max() * 1.6); os.makedirs(LOOP, exist_ok=True); sf.write(f'{LOOP}/grid.ogg', (y / np.abs(y).max() * .72).astype(np.float32), SR, format='OGG', subtype='VORBIS')
+def fishing():
+    """Tackle, water and money."""
+    click = lambda f=2600, a=1.: a * mix(modes(.05, [f, f * 1.7, f * 2.6], [.006, .004, .002], [.8, .5, .3], .06), tick(2500, 11000, .0015, .6)); rattle = lambda s, r, f=2400: mix(*[at(click(f * R.uniform(.9, 1.1), R.uniform(.5, 1)), i / r + R.uniform(0, .003)) for i in range(int(s * r))])
+    many('reel_click', lambda: mix(click(2900, .9), thump(260, .008, .25)), 4, .5); q = t(1.6); drag = mix(*[at(click(3400 * R.uniform(.95, 1.05), R.uniform(.7, 1)), i / 46) for i in range(int(1.6 * 46))], s=1.6); k = int(.2 * SR); y = drag[:-k].copy(); y[:k] += drag[-k:] * np.linspace(1, 0, k); sf.write(f'{ONE}/reel_drag.wav', norm(y, .5).astype(np.float32), SR, subtype='PCM_16')
+    whip = lambda s, lo, hi: whoosh(s, lo, hi, .35) * 1.2; save('cast', mix(whip(.34, 500, 5200), at(whip(.5, 1800, 7000) * .35, .10), at(rattle(.55, 60, 3600) * .22, .14)), .8); save('cast_soft', mix(whip(.30, 400, 2600) * .7, at(rattle(.18, 40, 3000) * .3, .06)), .55)
+    save('rod_out', mix(whoosh(.26, 300, 2600, .5) * .9, at(click(900, .8), .20), at(thump(180, .03, .5), .20)), .65); save('rod_in', mix(whoosh(.22, 2400, 300, .4) * .8, at(thump(140, .04, .7), .16), at(click(700, .5), .17)), .6); save('equip', mix(click(1100, .8), at(click(1700, .9), .07), at(bell(NOTE(84), .3, .06) * .5, .08)), .6)
+    many('plop', lambda: mix(sweep(R.uniform(300, 380), R.uniform(900, 1200), .07, .05) * 1.1, at(bubble(), .03) * .6, bp(noise(.12), 800, 4500) * env(int(.12 * SR), .002, .025) * .4), 3, .7); many('splash_small', lambda: mix(bp(noise(.5), 500, 5200) * env(int(.5 * SR), .004, .10), thump(110, .05, .6), *[at(bubble(), R.uniform(.02, .32)) * R.uniform(.3, .9) for _ in range(9)]), 3, .8)
+    many('nibble', lambda: mix(sweep(420, 760, .05, .03), at(sweep(500, 900, .05, .03) * .7, .11), at(bubble(), .06) * .5), 2, .6); save('bite', mix(bp(noise(.4), 300, 4200) * env(int(.4 * SR), .003, .09) * 1.3, thump(82, .10, 1.4), at(bell(NOTE(81), .5, .09), .02), at(bell(NOTE(88), .6, .10), .11), *[at(bubble(), R.uniform(.05, .4)) for _ in range(7)]), .9)
+    save('strike', mix(whip(.24, 900, 6400), at(pluck(196, .6, .8, .99) * .8, .10), at(tick(900, 7000, .008, .8), .10)), .8); many('line_creak', lambda: creak(.35, R.uniform(60, 95), R.uniform(700, 1100)), 3, .45); save('line_snap', mix(tick(1200, 12000, .006, 1.6), pluck(740, .5, 1., .985), at(whip(.4, 2600, 9000) * .8, .02), thump(150, .03, .6)), .9)
+    save('bob_ground', mix(HIT['plastic']() * .8, at(HIT['plastic']() * .4, .13)), .6); many('fish_slap', lambda: mix(slap() * .8, bp(noise(.10), 700, 3200) * env(int(.10 * SR), .002, .022) * 1.2, thump(R.uniform(105, 140), .03, .8)), 4, .7)
+    tune_ = lambda ms, gap, g=.6: mix(*[at(mix(pluck(NOTE(m), .9, .6), bell(NOTE(m + 12), .7, .10) * .35) * g, i * gap) for i, m in enumerate(ms)]); save('catch', room(tune_((67, 72, 76, 79), .085), .4, .25), .8); save('catch_big', room(mix(tune_((60, 64, 67, 72, 76, 79, 84), .075), *[at(horn(NOTE(m), .9) * .45, .55) for m in (60, 67, 72, 76)], at(whoosh(1.1, 300, 6000, .5) * .3, .3)), .8, .35), .9); save('catch_junk', room(mix(*[at(horn(NOTE(m), .22) * .7, i * .20) for i, m in enumerate((58, 57, 56, 52))]), .3, .2), .7); save('lost', room(mix(*[at(pluck(NOTE(m), .7, .4) * .8, i * .13) for i, m in enumerate((64, 60, 55))]), .3, .2), .6)
+    save('box_in', mix(thump(120, .05, .8), HIT['plastic']() * .7, at(slap() * .4, .03), at(thump(95, .05, .7), .17), at(HIT['plastic']() * .8, .17)), .7); save('box_out', mix(HIT['plastic']() * .8, at(whoosh(.2, 400, 2400, .4) * .5, .05), at(slap() * .5, .12)), .65); save('scale', mix(HIT['metal']() * .35, at(creak(.4, 18, 800) * .5, .02), at(modes(.8, [420, 980], [.3, .2], [.5, .3]) * .3, .02)), .6)
+    ching = lambda f, d=.18: modes(.9, [f, f * 1.51, f * 2.42, f * 3.37], [d, d * .8, d * .5, d * .3], [1, .7, .5, .3], .01, .0004); many('coin', lambda: mix(ching(R.uniform(2300, 2700), .09), tick(3000, 12000, .001, .5)), 4, .5); save('register', mix(click(900, .9), at(click(1300, .8), .06), at(ching(2093, .30), .13), at(ching(2637, .34) * .8, .15), *[at(ching(R.uniform(2300, 3400), .06) * .3, .20 + i * .035) for i in range(6)]), .8); save('no', mix(horn(NOTE(50), .11) * .8, at(horn(NOTE(46), .20) * .8, .13)), .55)
+    save('level_up', room(mix(*[at(bell(NOTE(m), 1.2, .22) * .6, i * .09) for i, m in enumerate((72, 76, 79, 84, 88))], *[at(horn(NOTE(m), .7) * .4, .42) for m in (60, 64, 67, 72)]), .7, .35), .85); save('achievement', room(mix(*[at(bell(NOTE(m), 1., .18) * .6, i * .10) for i, m in enumerate((79, 83, 86, 91))]), .6, .35), .75)
+    s = 26
+    def sea():
+        y = bp(noise(s), 90, 700, 1) * .22
+        for w in np.arange(0, s - 5.6, 3.1): w = w + R.uniform(0, .9); q = t(5.6); x = bp(noise(5.6), 200, R.uniform(1500, 3400), 1) * np.clip(q / R.uniform(1.4, 2.2), 0, 1) ** 2 * np.exp(-np.clip(q - 2., 0, None) / R.uniform(.8, 1.4)) * R.uniform(.6, 1.); i = int(w * SR); m = min(len(x), len(y) - i); y[i:i + m] += x[:m]
+        return y
+    loop('waves', wide(sea), .7, 3.)
+    def night():
+        y = windy(24, 150, 700, .2, .2) * .10
+        for v in range(5):
+            f, a, w = R.uniform(3600, 5200), R.uniform(.12, .5), R.uniform(0, 1.)
+            while w < 23.4:
+                x = mix(*[at(np.sin(2 * np.pi * f * t(.016)) * np.sin(np.pi * t(.016) / .016), i * .024) for i in range(3)]) * a; i = int(w * SR); y[i:i + len(x)] += x[:len(y) - i]; w += R.uniform(.30, .46) if R.random() < .93 else R.uniform(1.5, 4)
+        return y
+    loop('crickets', wide(night), .55, 2.)
+    many('slap', lambda: room(slap() * 1.1, .15, .15), 3, .8)
+    many('hit_sand', lambda: mix(thump(72, .04, .7), grains(.20, 1300, .003, 1600, 8000, lambda p: (1 - p) ** 1.6) * .9, lp(noise(.09), 800) * env(int(.09 * SR), .002, .022)), 4); many('hit_mud', lambda: mix(thump(66, .06, 1.1), bp(noise(.22), 180, 1100) * env(int(.22 * SR), .006, .05) * 1.4, at(sweep(R.uniform(240, 320), R.uniform(520, 760), .06, .04) * .5, .05), *[at(bubble(), R.uniform(.03, .16)) * .35 for _ in range(4)]), 4)
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if w in ('all', 'one'): oneshots()
     if w in ('all', 'loops'): loops()
     if w in ('all', 'tune'): tune()
     if w in ('all', 'grid'): grid(); synth()
+    if w in ('all', 'fish'): fishing()

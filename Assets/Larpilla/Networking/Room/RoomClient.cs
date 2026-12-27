@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Larpilla.Cosmetics;
+using Larpilla.Fishing;
 using Larpilla.GameModes;
 using Larpilla.Protocol;
 using UnityEngine;
@@ -51,6 +52,18 @@ namespace Larpilla.Room
         public event Action<byte[]> Decreed;
         /// <summary>Somebody spoke: who, the packet's number, and the packet.</summary>
         public event Action<int, int, byte[]> Spoke;
+        /// <summary>Something is at our hook: a nibble, a bite, or it has lost interest.</summary>
+        public event Action<BiteKind> Bitten;
+        /// <summary>The hook is set: what it is, how heavy, and a number so the fight can be repeated.</summary>
+        public event Action<int, int, int> Hooked;
+        /// <summary>Somebody caught something: who, what, and which loose thing it has become.</summary>
+        public event Action<PlayerCard, FishTag, ushort> Caught;
+        public event Action<PlayerCard, RodState> RodSeen;
+        public event Action<PropState, FishTag> FishSpawned;
+        /// <summary>Somebody went to another map.</summary>
+        public event Action<PlayerCard> Moved;
+        /// <summary>How many people are in a map right now, us included.</summary>
+        public int InPlace(byte place) { int n = 0; foreach (var c in cards) if (c != null && c.Place == place) n++; return n; }
 
         public RoomClient(Sender send) { this.send = send; for (int i = 0; i < motion.Length; i++) motion[i] = new SnapshotBuffer(); }
         public SnapshotBuffer MotionOf(int slot) => motion[slot];
@@ -59,11 +72,21 @@ namespace Larpilla.Room
 
         void Out(bool reliable) { BytesOut += w.Length; send(w.Span, reliable); }
         public void SendPose(in RigSnapshot s) { w.Begin(RoomMessage.Pose); s.Write(w.Space(RigSnapshot.Size)); Out(false); }
-        public void Go(bool grid) { w.Begin(RoomMessage.Go).Bool(grid); Out(true); }
+        public void Go(bool grid) => Go(grid ? Places.Grid : Places.Home);
+        /// <summary>To another map. stay: we are there already and only say so, for instance after joining a room.</summary>
+        public void Go(byte place, bool stay = false) { w.Begin(RoomMessage.Go).Byte(place).Bool(stay); Out(true); }
+        public void Cast(Vector3 at, int rod, Bait bait) { w.Begin(RoomMessage.Cast).Vector(at).Byte(rod).Byte((byte)bait); Out(true); }
+        public void Strike() { w.Begin(RoomMessage.Strike); Out(true); }
+        public void Land(Vector3 tip) { w.Begin(RoomMessage.Land).Vector(tip); Out(true); }
+        public void Unhook() { w.Begin(RoomMessage.Unhook); Out(true); }
+        public void ShowRod(in RodState s) { w.Begin(RoomMessage.Rod); s.Write(w); Out(!s.Out); }
+        /// <summary>Puts one of our own fish from the cooler into the world, and takes one out of it.</summary>
+        public void FishOut(in FishTag tag, Vector3 at) { w.Begin(RoomMessage.FishOut); tag.Write(w); w.Vector(at); Out(true); }
+        public void FishGone(ushort id) { w.Begin(RoomMessage.FishGone).UShort(id); Out(true); }
         public void UseHand(bool left) { w.Begin(RoomMessage.Hand).Bool(left); Out(true); }
         public void Shoot(in Shot s) { w.Begin(RoomMessage.Shoot).Vector(s.From).Vector(s.Direction).Byte(s.Victim >= 1 && s.Victim <= RoomHost.Seats ? (int)s.Victim - 1 : 255).Bool(s.Head); Out(true); }
         public void Reload() { w.Begin(RoomMessage.Reload); Out(true); }
-        public void SendLooks(string name, int r, int g, int b, IReadOnlyList<ushort> outfit) { w.Begin(RoomMessage.Looks).Text(name).Byte(r).Byte(g).Byte(b); for (int i = 0; i < Wardrobe.Slots; i++) w.UShort(i < outfit.Count ? outfit[i] : 0); Out(true); }
+        public void SendLooks(string name, int r, int g, int b, IReadOnlyList<ushort> outfit, int level = 1) { w.Begin(RoomMessage.Looks).Text(name).Byte(r).Byte(g).Byte(b).UShort(level); for (int i = 0; i < Wardrobe.Slots; i++) w.UShort(i < outfit.Count ? outfit[i] : 0); Out(true); }
         public void ClaimProp(ushort id, bool leftHand) { w.Begin(RoomMessage.PropClaim).UShort(id).Bool(leftHand); Out(true); }
         public void MoveProp(in PropState s, bool reliable) { w.Begin(RoomMessage.PropMove); s.Write(w); Out(reliable); }
         public void SpawnProp(int kind, Vector3 at) { w.Begin(RoomMessage.PropSpawn).Byte(kind).Vector(at); Out(true); }
@@ -103,7 +126,7 @@ namespace Larpilla.Room
                     for (int i = 0; i < n && !r.Failed; i++) { var c = PlayerCard.Read(ref r); if (c.Slot < cards.Length) cards[c.Slot] = c; }
                     if (r.Failed || slot >= cards.Length || cards[slot] == null) return;
                     Slot = slot; Welcomed?.Invoke();
-                    int count = r.UShort(); for (int i = 0; i < count && !r.Failed; i++) { int kind = r.Byte(); var p = PropState.Read(ref r); if (r.Failed) break; if (kind != 255) PropSpawned?.Invoke(p, kind); else PropChanged?.Invoke(p, true); }
+                    int count = r.UShort(); for (int i = 0; i < count && !r.Failed; i++) { int kind = r.Byte(); var p = PropState.Read(ref r); if (r.Failed) break; if (kind == RoomHost.FishKind) { var tag = FishTag.Read(ref r); if (!r.Failed) FishSpawned?.Invoke(p, tag); } else if (kind != 255) PropSpawned?.Invoke(p, kind); else PropChanged?.Invoke(p, true); }
                     break;
                 }
                 case RoomMessage.Joined: { var c = PlayerCard.Read(ref r); if (r.Failed || c.Slot >= cards.Length) return; cards[c.Slot] = c; motion[c.Slot].Clear(); PlayerJoined?.Invoke(c); break; }
@@ -125,12 +148,17 @@ namespace Larpilla.Room
                 case RoomMessage.Shot: { int s = r.Byte(); var b = new Shot { From = r.Vector(), Direction = r.Vector() }; int v = r.Byte(); b.Victim = v == 255 ? 0ul : (ulong)v + 1; b.Head = r.Bool(); if (!r.Failed && s < cards.Length && cards[s] != null) Fired?.Invoke((ulong)s + 1, b); break; }
                 case RoomMessage.PropOwner: { var p = PropState.Read(ref r); if (!r.Failed) PropChanged?.Invoke(p, true); break; }
                 case RoomMessage.PropMoved: { var p = PropState.Read(ref r); if (!r.Failed) PropChanged?.Invoke(p, false); break; }
-                case RoomMessage.PropSpawned: { int kind = r.Byte(); var p = PropState.Read(ref r); if (!r.Failed) PropSpawned?.Invoke(p, kind); break; }
+                case RoomMessage.PropSpawned: { int kind = r.Byte(); var p = PropState.Read(ref r); if (kind == RoomHost.FishKind) { var tag = FishTag.Read(ref r); if (!r.Failed) FishSpawned?.Invoke(p, tag); } else if (!r.Failed) PropSpawned?.Invoke(p, kind); break; }
                 case RoomMessage.PropsCleared: { int n = r.UShort(); for (int i = 0; i < n; i++) { ushort id = r.UShort(); if (r.Failed) return; PropRemoved?.Invoke(id); } break; }
                 case RoomMessage.Pong: { float rtt = now - r.Float(); if (!r.Failed && rtt >= 0f && rtt < 10f) Ping = Ping <= 0f ? rtt : Mathf.Lerp(Ping, rtt, 0.25f); break; }
                 case RoomMessage.Said: { int s = r.Byte(), no = r.UShort(); var d = r.Blob(RoomHost.MaxSpeech); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) Spoke?.Invoke(s, no, d); break; }
                 case RoomMessage.Challenge: { string c = r.Text(96); WantsPass = r.Bool(); if (!r.Failed) { challenge = c; Challenged?.Invoke(c); } break; }
                 case RoomMessage.Decreed: { int n = r.Byte(); for (int i = 0; i < n; i++) { var d = r.Blob(Decree.MaxBytes); if (r.Failed) return; Decreed?.Invoke(d); } break; }
+                case RoomMessage.Bite: { var b = (BiteKind)r.Byte(); if (!r.Failed) Bitten?.Invoke(b); break; }
+                case RoomMessage.Hooked: { int fish = r.UShort(), grams = (int)Math.Min(r.UInt(), 100000000u), seed = r.UShort(); if (!r.Failed) Hooked?.Invoke(fish, grams, seed); break; }
+                case RoomMessage.Caught: { int s = r.Byte(); ushort id = r.UShort(); var tag = FishTag.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null) Caught?.Invoke(cards[s], tag, id); break; }
+                case RoomMessage.RodSeen: { int s = r.Byte(); var rod = RodState.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) RodSeen?.Invoke(cards[s], rod); break; }
+                case RoomMessage.Moved: { int s = r.Byte(); byte to = r.Byte(); if (!r.Failed && s < cards.Length && cards[s] != null) { cards[s].Place = to; Moved?.Invoke(cards[s]); } break; }
                 case RoomMessage.Place: { Vector3 to = r.Vector(); float yaw = r.Float(); if (!r.Failed) Placed?.Invoke(to, yaw); break; }
             }
         }

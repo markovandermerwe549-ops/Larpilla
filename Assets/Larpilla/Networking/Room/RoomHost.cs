@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using Larpilla.Cosmetics;
+using Larpilla.Fishing;
 using Larpilla.GameModes;
 using Larpilla.Moderation;
 using Larpilla.Protocol;
@@ -34,13 +35,15 @@ namespace Larpilla.Room
     {
         public const int Seats = 16;
         public const int FirstSpawnedProp = 2048;
+        /// <summary>Kind of loose thing that is a fish. A tag saying which one follows it wherever it is announced.</summary>
+        public const byte FishKind = 200; const int FishEach = 6; const float LongestCast = 46f;
 
         public sealed class Seat
         {
             public ulong Client; public PlayerCard Card; public bool HasPose;
             public readonly MovementValidator Check = new MovementValidator();
             internal readonly byte[] raw = new byte[RigSnapshot.Size];
-            internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f; internal int fresh, spawned;
+            internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f, rodAt; internal int fresh, spawned, fish;
             internal readonly int[] shown = new int[Seats]; internal int ordered, told;
         }
 
@@ -51,10 +54,16 @@ namespace Larpilla.Room
         readonly HashSet<string> removed = new HashSet<string>();
         readonly Dictionary<ushort, PropState> props = new Dictionary<ushort, PropState>();
         readonly Dictionary<ushort, (byte kind, string owner)> spawned = new Dictionary<ushort, (byte, string)>();
+        readonly Dictionary<ushort, FishTag> fishes = new Dictionary<ushort, FishTag>();
         readonly NetWriter w = new NetWriter(1400);
         int sentVersion = -1, tick, nextProp = FirstSpawnedProp; float now, poseClock, gridClock, syncClock;
 
         public GridRules Grid { get; } = new GridRules();
+        public Angling Angling { get; }
+        /// <summary>Seconds since midnight UTC: what the sky over the lake goes by.</summary>
+        public Func<float> Clock = () => (float)DateTime.UtcNow.TimeOfDay.TotalSeconds;
+        public WaterMap Waters = WaterMap.Shipped;
+        public int InPlace(byte place) { int n = 0; foreach (var s in seats) if (s != null && s.Card.Place == place) n++; return n; }
         /// <summary>Whether nothing solid stands between two points of the arena. The host's own machine answers, if it has the arena loaded.</summary>
         public Func<Vector3, Vector3, bool> Clear = (a, b) => true;
         public RoomRules Rules => rules;
@@ -68,7 +77,7 @@ namespace Larpilla.Room
 
         public RoomHost(IRoomLink link, RoomRules rules, WorldFacts world, NameFilter names, int seed)
         {
-            this.link = link; this.rules = rules; this.world = world; this.names = names; rng = new System.Random(seed);
+            this.link = link; this.rules = rules; this.world = world; this.names = names; rng = new System.Random(seed); Angling = new Angling(FishBook.Shipped, rng.Next()) { Clock = () => Clock() };
         }
 
         public void Note(string line) { Log.Enqueue($"{now,7:0.0}  {line}"); while (Log.Count > 200) Log.Dequeue(); }
@@ -88,7 +97,7 @@ namespace Larpilla.Room
             bool returning = false; foreach (var s in seats) if (s != null && s.Card.AccountId == t.AccountId && t.AccountId.Length > 0) returning = true;
             if (Count + guests.Count >= Mathf.Min(rules.MaxPlayers, Seats) && !returning) { refusal = "ROOM IS FULL"; return null; }
             refusal = null;
-            return new PlayerCard { AccountId = t.AccountId, Name = CleanName(t.Name, t.AccountId), AskedName = t.Name, PublicKey = t.Key, Told = t.Decree, Desktop = t.Desktop, Host = isHost, FurR = t.FurR, FurG = t.FurG, FurB = t.FurB, Wanted = t.Outfit, Unlocks = rules.TrustClaims ? t.ClaimedUnlocks & ~(1u << (int)UnlockRule.Staff) : 1u };
+            return new PlayerCard { AccountId = t.AccountId, Name = CleanName(t.Name, t.AccountId), AskedName = t.Name, PublicKey = t.Key, Told = t.Decree, Desktop = t.Desktop, Level = t.Level, Host = isHost, FurR = t.FurR, FurG = t.FurG, FurB = t.FurB, Wanted = t.Outfit, Unlocks = rules.TrustClaims ? t.ClaimedUnlocks & ~(1u << (int)UnlockRule.Staff) : 1u };
         }
 
         /// <summary>An approved player has connected. If there is a backend to vouch for them, ask for proof first.</summary>
@@ -148,7 +157,7 @@ namespace Larpilla.Room
             foreach (var s in seats) if (s != null) { s.shown[slot] = 0; if (s != seat) { w.Begin(RoomMessage.Joined); card.Write(w); To(s, true); } }
             w.Begin(RoomMessage.Welcome).Byte(slot).Bool(rules.Private).Text(rules.Code).Text(rules.RoomId).Byte(Count);
             foreach (var s in seats) s?.Card.Write(w);
-            w.UShort(props.Count); foreach (var p in props) { w.Byte(spawned.TryGetValue(p.Key, out var k) ? k.kind : 255); p.Value.Write(w); }
+            w.UShort(props.Count); foreach (var p in props) { byte kind = spawned.TryGetValue(p.Key, out var k) ? k.kind : (byte)255; w.Byte(kind); p.Value.Write(w); if (kind == FishKind) fishes[p.Key].Write(w); }
             To(seat, true); Grid.Join(card.Id); SendGrid(seat); Note($"{card.Name} joined{(card.Rank != Rank.None ? " as " + card.Label : card.Rights != 0 ? " as " + card.Rights : "")}");
             if (rules.Book != null) SendDecrees(seat, rules.Book.ToSpread(rules.UnixNow(), 40));
             return seat;
@@ -158,7 +167,7 @@ namespace Larpilla.Room
         public void Drop(ulong client, string reason = "LEFT")
         {
             guests.RemoveAll(g => g.Client == client); var seat = Find(client); if (seat == null) return;
-            int slot = seat.Card.Slot; seats[slot] = null; Grid.Leave(seat.Card.Id); Note($"{seat.Card.Name} left: {reason}");
+            int slot = seat.Card.Slot; seats[slot] = null; Grid.Leave(seat.Card.Id); Angling.Leave(seat.Card.Id); ClearFish(seat.Card.AccountId, slot); Note($"{seat.Card.Name} left: {reason}");
             foreach (ushort id in new List<ushort>(props.Keys)) if (props[id].Owner == slot) { var p = props[id]; p.Owner = PropState.Nobody; p.Held = false; props[id] = p; SendOwner(p); }
             w.Begin(RoomMessage.Left).Byte(slot).Text(reason); ToAll(true);
         }
@@ -194,20 +203,27 @@ namespace Larpilla.Room
             BytesIn += message.Length;
             var r = new NetReader(message); var kind = (RoomMessage)r.Byte();
             if (kind == RoomMessage.Pose) { TakePose(seat, r.Bytes(RigSnapshot.Size)); return; }
+            if (kind == RoomMessage.Rod) { var rs = RodState.Read(ref r); if (!r.Failed) TakeRod(seat, rs); return; }
             if (kind == RoomMessage.Voice) { int no = r.UShort(); var said = r.Blob(MaxSpeech); if (!r.Failed && said.Length > 0) TakeVoice(seat, no, said); return; }
             seat.tokens = Mathf.Min(40f, seat.tokens + (now - seat.refill) * (kind == RoomMessage.PropMove ? 60f : kind == RoomMessage.Shoot ? 25f : 15f)); seat.refill = now;
             if (seat.tokens < 1f) { Punish(seat, 0.5f, "sending too much"); return; }
             seat.tokens -= kind == RoomMessage.PropMove ? 0.5f : 1f;
             switch (kind)
             {
-                case RoomMessage.Go: bool grid = r.Bool(); if (r.Failed || now - seat.wentAt < 1f) break; seat.wentAt = now; Grid.Go(seat.Card.Id, grid && world.Find(Arena) != null); break;
+                case RoomMessage.Go: byte place = r.Byte(); bool stay = r.Bool(); if (r.Failed || now - seat.wentAt < 1f && !stay) break; seat.wentAt = now; TakeGo(seat, place, stay); break;
+                case RoomMessage.Cast: Vector3 spot = r.Vector(); byte rod = r.Byte(), bait = r.Byte(); if (!r.Failed) TakeCast(seat, spot, rod, bait); break;
+                case RoomMessage.Strike: if (Angling.Strike(seat.Card.Id, out var fish, out int grams)) { w.Begin(RoomMessage.Hooked).UShort(fish.id).UInt((uint)grams).UShort(rng.Next(65536)); To(seat, true); } break;
+                case RoomMessage.Land: Vector3 tip = r.Vector(); if (!r.Failed) TakeLanding(seat, tip); break;
+                case RoomMessage.Unhook: Angling.Reel(seat.Card.Id); break;
+                case RoomMessage.FishOut: { var tag = FishTag.Read(ref r); Vector3 where = r.Vector(); if (!r.Failed) TakeFishOut(seat, tag, where); break; }
+                case RoomMessage.FishGone: ushort gone = r.UShort(); if (!r.Failed && fishes.ContainsKey(gone) && props.TryGetValue(gone, out var it) && (it.Owner == seat.Card.Slot || spawned[gone].owner == seat.Card.AccountId)) RemoveProps(new List<ushort> { gone }); break;
                 case RoomMessage.Hand: bool left = r.Bool(); if (!r.Failed) Grid.UseHand(seat.Card.Id, left); break;
                 case RoomMessage.Shoot: Vector3 from = r.Vector(), way = r.Vector(); byte whom = r.Byte(); bool head = r.Bool(); if (!r.Failed) TakeShot(seat, from, way, whom, head); break;
                 case RoomMessage.Reload: Grid.Reload(seat.Card.Id); break;
                 case RoomMessage.Looks:
-                    string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
+                    string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); ushort level = r.UShort(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
                     if (r.Failed) break;
-                    seat.Card.AskedName = name; seat.Card.Name = CleanName(name, seat.Card.AccountId, seat.Card.Rank == Rank.Owner); seat.Card.FurR = a; seat.Card.FurG = b; seat.Card.FurB = c; if (Dress(seat.Card, outfit) > 0) seat.abuse += 0.5f;
+                    seat.Card.Level = level; seat.Card.AskedName = name; seat.Card.Name = CleanName(name, seat.Card.AccountId, seat.Card.Rank == Rank.Owner); seat.Card.FurR = a; seat.Card.FurG = b; seat.Card.FurB = c; if (Dress(seat.Card, outfit) > 0) seat.abuse += 0.5f;
                     w.Begin(RoomMessage.LooksChanged); seat.Card.Write(w); ToAll(true); break;
                 case RoomMessage.PropClaim: TakeClaim(seat, r.UShort(), r.Bool()); break;
                 case RoomMessage.PropMove: var state = PropState.Read(ref r); if (!r.Failed) TakeMove(seat, state); break;
@@ -238,6 +254,50 @@ namespace Larpilla.Room
             seat.sentTime = s.Time; bytes.CopyTo(seat.raw); seat.HasPose = true; seat.fresh++;
         }
 
+        // ---- places and fishing ------------------------------------------------------------------------------------
+
+        void TakeGo(Seat seat, byte place, bool stay)
+        {
+            if (place >= Places.Maps.Length || world.Find(Places.Maps[place]) == null) return; ulong id = seat.Card.Id; bool inGrid = Grid.TryGet(id, out var e) && e.InGrid; bool changed = seat.Card.Place != place; seat.Card.Place = place; if (place != Places.Lake) Angling.Reel(id);
+            if (place == Places.Grid) { if (!stay) Grid.Go(id, true); } else { if (inGrid) Grid.Go(id, false); else if (!stay) Grid.Moves.Enqueue(id); }
+            if (changed) { w.Begin(RoomMessage.Moved).Byte(seat.Card.Slot).Byte(place); ToAll(true); }
+        }
+
+        void TakeCast(Seat seat, Vector3 at, byte rod, byte bait)
+        {
+            if (!seat.HasPose || (at - seat.Check.Trusted.Head).magnitude > LongestCast) { Punish(seat, 0.5f, "a cast from somewhere else"); return; }
+            var water = Waters.At(at); if (!water.Wet || Mathf.Abs(at.y - water.Level) > 1f) return; var g = Gear.Find(rod); Angling.Cast(seat.Card.Id, at, water.Kind, new Lure { Bait = (Bait)Mathf.Min(bait, 5), Luck = g != null && g.Kind == GearKind.Rod ? g.Luck : 0f });
+        }
+
+        /// <summary>A fish is out of the water. It becomes a thing in the world that anybody can see and carry.</summary>
+        void TakeLanding(Seat seat, Vector3 tip)
+        {
+            if (!seat.HasPose || (tip - seat.Check.Trusted.Head).magnitude > 6f || !Angling.Land(seat.Card.Id, out var fish, out int grams)) return;
+            var tag = new FishTag { Species = (ushort)fish.id, Grams = grams, Key = Guid.NewGuid().ToString("N").Substring(0, 16) }; ushort id = AddFish(seat, tag, tip); w.Begin(RoomMessage.Caught).Byte(seat.Card.Slot).UShort(id); tag.Write(w); ToAll(true); Note($"{seat.Card.Name} caught {fish.name}, {FishBook.Weight(grams)}");
+        }
+        void TakeFishOut(Seat seat, FishTag tag, Vector3 at)
+        {
+            var s = FishBook.Shipped.Find(tag.Species); if (s == null || tag.Grams < s.LeastGrams || tag.Grams > s.MostGrams || !seat.HasPose || (at - seat.Check.Trusted.Head).magnitude > 6f) { Punish(seat, 1f, "a fish that cannot be"); return; }
+            foreach (var f in fishes.Values) if (f.Key == tag.Key) return; AddFish(seat, tag, at);
+        }
+        ushort AddFish(Seat seat, FishTag tag, Vector3 at)
+        {
+            if (seat.fish >= FishEach) foreach (var old in spawned) if (old.Value.kind == FishKind && old.Value.owner == seat.Card.AccountId && !props[old.Key].Held) { RemoveProps(new List<ushort> { old.Key }); break; } // the oldest one lying about makes room
+            seat.fish++; ushort id = (ushort)nextProp; nextProp = nextProp >= 65000 ? FirstSpawnedProp : nextProp + 1; var p = new PropState { Id = id, Owner = seat.Card.Slot, Position = at, Rotation = Quaternion.identity }; props[id] = p; spawned[id] = (FishKind, seat.Card.AccountId); fishes[id] = tag;
+            w.Begin(RoomMessage.PropSpawned).Byte(FishKind); p.Write(w); tag.Write(w); ToAll(true); return id;
+        }
+        void ClearFish(string account, int slot) { var gone = new List<ushort>(); foreach (var s in spawned) if (s.Value.kind == FishKind && s.Value.owner == account) gone.Add(s.Key); if (gone.Count > 0) RemoveProps(gone); }
+        void RemoveProps(List<ushort> gone)
+        {
+            foreach (ushort id in gone) { if (spawned.TryGetValue(id, out var k)) foreach (var s in seats) if (s != null && s.Card.AccountId == k.owner) { if (k.kind == FishKind) s.fish = Mathf.Max(0, s.fish - 1); else s.spawned = Mathf.Max(0, s.spawned - 1); } props.Remove(id); spawned.Remove(id); fishes.Remove(id); }
+            w.Begin(RoomMessage.PropsCleared).UShort(gone.Count); foreach (ushort id in gone) w.UShort(id); ToAll(true);
+        }
+        void TakeRod(Seat seat, RodState rod)
+        {
+            if (!seat.HasPose || now - seat.rodAt < 0.05f && rod.Out) return; seat.rodAt = now; if (rod.LineOut && (rod.Float - seat.Check.Trusted.Head).magnitude > LongestCast + 8f) return;
+            w.Begin(RoomMessage.RodSeen).Byte(seat.Card.Slot); rod.Write(w); foreach (var s in seats) if (s != null && s != seat && s.HasPose && s.Card.Place == seat.Card.Place && (s.Check.Trusted.Head - seat.Check.Trusted.Head).sqrMagnitude < 80f * 80f) To(s, !rod.Out);
+        }
+
         // ---- the Grid ----------------------------------------------------------------------------------------------
 
         public const string Home = "Den", Arena = "Grid";
@@ -259,14 +319,14 @@ namespace Larpilla.Room
         /// <summary>Puts somebody where they belong: far from everybody else in the arena, or back in the room.</summary>
         void Place(ulong id)
         {
-            var seat = ById(id); if (seat == null || !Grid.TryGet(id, out var e)) return; var map = world.Find(e.InGrid ? Arena : Home); if (map == null || map.spawns.Length == 0) return;
+            var seat = ById(id); if (seat == null || !Grid.TryGet(id, out var e)) return; var map = world.Find(e.InGrid ? Arena : seat.Card.Place == Places.Grid ? Home : Places.Maps[seat.Card.Place]); if (map == null || map.spawns.Length == 0) return; if (!e.InGrid && seat.Card.Place == Places.Grid) { seat.Card.Place = Places.Home; }
             int best = 0; float far = -1f;
             for (int i = 0; i < map.spawns.Length; i++)
             {
                 float near = 30f; foreach (var s in seats) if (s != null && s != seat && s.HasPose) near = Mathf.Min(near, (s.Check.Trusted.Head - map.spawns[i]).magnitude);
                 near += (float)rng.NextDouble() * (e.InGrid ? 6f : 30f); if (near > far) { far = near; best = i; }
             }
-            Vector3 at = map.spawns[best]; seat.Check.ExpectTeleport(); w.Begin(RoomMessage.Place).Vector(at).Float(e.InGrid ? Facing(at, map.Centre) : 180f); To(seat, true);
+            Vector3 at = map.spawns[best]; seat.Check.ExpectTeleport(); w.Begin(RoomMessage.Place).Vector(at).Float(e.InGrid ? Facing(at, map.Centre) : map.yaw); To(seat, true);
         }
         /// <summary>Which way to look to see the middle of the map.</summary>
         public static float Facing(Vector3 from, Vector3 to) => Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg;
@@ -285,6 +345,7 @@ namespace Larpilla.Room
             if (rules.Book != null) Enact();
             while (Grid.Events.Count > 0) { var e = Grid.Events.Dequeue(); w.Begin(RoomMessage.GridEvent).Byte((byte)e.Kind).Byte((int)e.Actor).Byte((int)e.Subject).Byte(e.Value); ToAll(true); if (e.Kind == GridEventKind.Won) Note($"{ById(e.Actor)?.Card.Name} won"); }
             while (Grid.Moves.Count > 0) Place(Grid.Moves.Dequeue());
+            Angling.Tick(dt); while (Angling.Bites.Count > 0) { var (id, bite) = Angling.Bites.Dequeue(); var angler = ById(id); if (angler == null) continue; w.Begin(RoomMessage.Bite).Byte((byte)bite); To(angler, true); }
             gridClock += dt; syncClock += dt; if ((Grid.Version != sentVersion && gridClock > 0.08f) || syncClock > 5f) { sentVersion = Grid.Version; gridClock = syncClock = 0f; SendGrid(); }
             foreach (var s in seats) if (s != null) s.abuse = Mathf.Max(0f, s.abuse - dt * 0.05f);
             poseClock += dt; if (poseClock >= 1f / InterestPolicy.FullRate) { poseClock = Mathf.Min(poseClock - 1f / InterestPolicy.FullRate, 0.05f); tick++; SendPoses(); }
@@ -341,11 +402,7 @@ namespace Larpilla.Room
         /// <summary>Removes toys one player spawned, or everybody's when account is null.</summary>
         void ClearSpawned(string account, int slot)
         {
-            var gone = new List<ushort>(); foreach (var s in spawned) if (account == null || s.Value.owner == account) gone.Add(s.Key);
-            if (gone.Count == 0) return;
-            foreach (ushort id in gone) { props.Remove(id); spawned.Remove(id); }
-            foreach (var s in seats) if (s != null && (account == null || s.Card.AccountId == account)) s.spawned = 0;
-            w.Begin(RoomMessage.PropsCleared).UShort(gone.Count); foreach (ushort id in gone) w.UShort(id); ToAll(true);
+            var gone = new List<ushort>(); foreach (var s in spawned) if (s.Value.kind != FishKind && (account == null || s.Value.owner == account)) gone.Add(s.Key); if (gone.Count > 0) RemoveProps(gone);
         }
 
         // ---- moderation --------------------------------------------------------------------------------------------

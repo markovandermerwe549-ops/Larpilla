@@ -1,0 +1,1726 @@
+{
+ "name": "Lake",
+ "origin": {
+  "x": -260.0,
+  "y": 0.0,
+  "z": -0.0
+ },
+ "boundsMin": {
+  "x": -322.7999999999997,
+  "y": -15.34915828704834,
+  "z": -60.899999999999736
+ },
+ "boundsMax": {
+  "x": -195.68458557128906,
+  "y": 60.0,
+  "z": 60.0
+ },
+ "atlas": "lake",
+ "fog": {
+  "r": 0.4851499400560704,
+  "g": 0.6724431569576875,
+  "b": 0.7912979403326302,
+  "a": 1.0
+ },
+ "fogDensity": 0.0027,
+ "fogSun": {
+  "r": 1.0,
+  "g": 0.768151147247507,
+  "b": 0.43415363617474895,
+  "a": 1.0
+ },
+ "sun": {
+  "x": 0.5209123957385919,
+  "y": 0.6912106789608239,
+  "z": 0.5008773035948
+ },
+ "skyTop": {
+  "r": 0.04970656598412723,
+  "g": 0.238397573812271,
+  "b": 0.6724431569576875,
+  "a": 1.0
+ },
+ "skyLow": {
+  "r": 0.7912979403326302,
+  "g": 0.8879231178819663,
+  "b": 0.938685728457888,
+  "a": 1.0
+ },
+ "skyStrength": 1.0,
+ "outdoors": true,
+ "pulse": "steady",
+ "marks": [
+  {
+   "kind": "waterfall",
+   "position": {
+    "x": -223.4,
+    "y": 10.95,
+    "z": -22.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 4.2,
+   "height": 11.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": -224.5,
+    "y": 1.0,
+    "z": -18.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "waterfall",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": -260.0,
+    "y": 2.0,
+    "z": -0.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "forest",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": -316.0,
+    "y": 1.0,
+    "z": 14.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "waves",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "echo",
+   "position": {
+    "x": -213.0,
+    "y": 3.0,
+    "z": -33.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 11.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drips",
+   "position": {
+    "x": -213.0,
+    "y": 8.6,
+    "z": -33.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 6.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 14,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -220.7,
+    "y": 3.55,
+    "z": -17.35
+   },
+   "yaw": 28.0,
+   "map": "",
+   "item": "CRYSTAL CAVE",
+   "width": 2.0,
+   "height": 0.36,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "crown",
+   "position": {
+    "x": -270.1934,
+    "y": 15.75,
+    "z": -2.2287
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -266.7434,
+    "y": 16.15,
+    "z": -0.4787
+   },
+   "yaw": 45.0,
+   "map": "",
+   "item": "TOP OF THE LAKE",
+   "width": 1.4,
+   "height": 0.16,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": -273.9,
+    "y": -11.75,
+    "z": -5.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "golden_banana",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "echo",
+   "position": {
+    "x": -269.0,
+    "y": -10.5,
+    "z": -2.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 8.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -269.0,
+    "y": -10.2,
+    "z": -8.55
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "MOON POOL",
+   "width": 2.0,
+   "height": 0.4,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -248.8531,
+    "y": 4.7,
+    "z": 37.2511
+   },
+   "yaw": 298.0,
+   "map": "",
+   "item": "TACKLE SHOP",
+   "width": 2.0,
+   "height": 0.4,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "rodrack",
+   "position": {
+    "x": -244.334,
+    "y": 1.63,
+    "z": 34.9616
+   },
+   "yaw": 298.0,
+   "map": "",
+   "item": "",
+   "width": 5.2,
+   "height": 2.4,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "baitbar",
+   "position": {
+    "x": -246.0327,
+    "y": 2.19,
+    "z": 33.9394
+   },
+   "yaw": 298.0,
+   "map": "",
+   "item": "",
+   "width": 1.8,
+   "height": 0.6,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "scale",
+   "position": {
+    "x": -271.8122,
+    "y": 1.55,
+    "z": 37.6311
+   },
+   "yaw": 58.0,
+   "map": "",
+   "item": "",
+   "width": 1.2,
+   "height": 1.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishbook",
+   "position": {
+    "x": -271.8963,
+    "y": 3.0,
+    "z": 33.5104
+   },
+   "yaw": 58.0,
+   "map": "",
+   "item": "",
+   "width": 3.2,
+   "height": 2.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishwall",
+   "position": {
+    "x": -273.751,
+    "y": 3.0,
+    "z": 36.4785
+   },
+   "yaw": 58.0,
+   "map": "",
+   "item": "",
+   "width": 3.0,
+   "height": 2.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -268.4127,
+    "y": 4.7,
+    "z": 37.6917
+   },
+   "yaw": 58.0,
+   "map": "",
+   "item": "FISH MARKET",
+   "width": 2.0,
+   "height": 0.42,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "lesson",
+   "position": {
+    "x": -261.9,
+    "y": 2.5402,
+    "z": 29.0
+   },
+   "yaw": 10.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "questboard",
+   "position": {
+    "x": -253.1468,
+    "y": 2.6,
+    "z": 45.4841
+   },
+   "yaw": 202.0,
+   "map": "",
+   "item": "",
+   "width": 2.4,
+   "height": 1.5,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "scoreboard",
+   "position": {
+    "x": -263.3532,
+    "y": 2.6,
+    "z": 45.4841
+   },
+   "yaw": 158.0,
+   "map": "",
+   "item": "",
+   "width": 2.4,
+   "height": 1.7,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "portal",
+   "position": {
+    "x": -258.0,
+    "y": 2.9659,
+    "z": 49.55
+   },
+   "yaw": 180.0,
+   "map": "Den",
+   "item": "",
+   "width": 2.5,
+   "height": 3.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -258.0,
+    "y": 6.5359,
+    "z": 49.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BACK HOME",
+   "width": 2.0,
+   "height": 0.34,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -258.0,
+    "y": 2.14,
+    "z": 44.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -256.0,
+    "y": 2.2,
+    "z": 43.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -260.0,
+    "y": 2.2,
+    "z": 43.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -257.0,
+    "y": 2.1611,
+    "z": 41.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -259.0,
+    "y": 2.1611,
+    "z": 41.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -255.0,
+    "y": 2.2,
+    "z": 40.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -261.0,
+    "y": 2.2,
+    "z": 40.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": -258.0,
+    "y": 2.14,
+    "z": 39.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -258.0,
+    "y": 0.8,
+    "z": 7.2
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -253.5,
+    "y": 0.8,
+    "z": 7.2
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -263.0,
+    "y": 0.8,
+    "z": 7.2
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -255.6,
+    "y": 3.2222,
+    "z": 26.698
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "THE LAKE",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "campfire",
+   "position": {
+    "x": -227.0,
+    "y": 1.82,
+    "z": 22.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -231.049,
+    "y": 3.0765,
+    "z": 17.7151
+   },
+   "yaw": 210.0,
+   "map": "",
+   "item": "CAMP",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -219.1849,
+    "y": 3.0429,
+    "z": -12.351
+   },
+   "yaw": 300.0,
+   "map": "",
+   "item": "THE RIVER",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -221.0,
+    "y": 0.6,
+    "z": -8.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -229.0,
+    "y": 0.6,
+    "z": -10.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "icehole",
+   "position": {
+    "x": -262.2,
+    "y": 9.97,
+    "z": -45.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.56,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -262.2,
+    "y": 9.95,
+    "z": -44.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "icehole",
+   "position": {
+    "x": -269.4,
+    "y": 9.97,
+    "z": -46.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.56,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -269.4,
+    "y": 9.95,
+    "z": -44.8
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "icehole",
+   "position": {
+    "x": -266.4,
+    "y": 9.97,
+    "z": -51.8
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.56,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -266.4,
+    "y": 9.95,
+    "z": -50.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "icehole",
+   "position": {
+    "x": -261.6,
+    "y": 9.97,
+    "z": -50.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.56,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -261.6,
+    "y": 9.95,
+    "z": -49.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -276.5533,
+    "y": 12.4944,
+    "z": -49.3244
+   },
+   "yaw": 62.0,
+   "map": "",
+   "item": "ICE HUT",
+   "width": 2.0,
+   "height": 0.4,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -270.5,
+    "y": 11.2208,
+    "z": -38.902
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "ICE POND",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "slide",
+   "position": {
+    "x": -282.5,
+    "y": 10.9,
+    "z": -41.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "snowfall",
+   "position": {
+    "x": -266.0,
+    "y": 19.0,
+    "z": -47.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 26.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -319.8,
+    "y": 1.2,
+    "z": 12.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -317.6,
+    "y": 1.2,
+    "z": 8.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishspot",
+   "position": {
+    "x": -308.0,
+    "y": 1.2,
+    "z": 10.8
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -298.4965,
+    "y": 2.7323,
+    "z": 14.217
+   },
+   "yaw": 280.0,
+   "map": "",
+   "item": "SEA PIER",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -313.5112,
+    "y": 0.87,
+    "z": 21.1234
+   },
+   "yaw": 356.0,
+   "map": "",
+   "item": "LUCKY BANANA",
+   "width": 2.0,
+   "height": 0.22,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": -302.6849,
+    "y": 1.8326,
+    "z": -12.151
+   },
+   "yaw": 300.0,
+   "map": "",
+   "item": "LIGHTHOUSE",
+   "width": 1.4,
+   "height": 0.23,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": -312.0,
+    "y": -2.2627,
+    "z": 6.8
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "golden_token",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "zipline",
+   "position": {
+    "x": -306.8,
+    "y": 15.9,
+    "z": -16.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "10.493,2.629,17.050",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": -270.493,
+    "y": 17.05,
+    "z": -2.629
+   }
+  },
+  {
+   "kind": "zipline",
+   "position": {
+    "x": -252.0,
+    "y": 11.4977,
+    "z": -36.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "-6.500,-6.200,3.000",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": -253.5,
+    "y": 3.0,
+    "z": 6.2
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": -242.2617,
+    "y": 9.689,
+    "z": 23.6962
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": -286.2477,
+    "y": 5.7244,
+    "z": 7.2201
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": -234.5529,
+    "y": 5.0027,
+    "z": -7.6932
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.2,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": -286.9169,
+    "y": 7.5555,
+    "z": -20.8963
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.2,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -244.0,
+    "y": 3.0135,
+    "z": 28.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.76,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -284.5,
+    "y": 2.7236,
+    "z": 24.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.76,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -218.5,
+    "y": 2.7637,
+    "z": 14.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.7200000000000001,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -282.5,
+    "y": 1.6904,
+    "z": -21.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.7200000000000001,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -232.0,
+    "y": 2.7406,
+    "z": -26.3
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.8400000000000001,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -246.5,
+    "y": 2.964,
+    "z": -25.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.68,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": -294.0,
+    "y": 1.8583,
+    "z": -6.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 7.6,
+   "radius": 0.7200000000000001,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fireflies",
+   "position": {
+    "x": -252.0,
+    "y": 1.6,
+    "z": 14.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 30.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 80,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "butterflies",
+   "position": {
+    "x": -258.0,
+    "y": 1.6,
+    "z": 34.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 26.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 26,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "rain",
+   "position": {
+    "x": -260.0,
+    "y": 14.0,
+    "z": -0.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 30.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  }
+ ]
+}
