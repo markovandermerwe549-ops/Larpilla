@@ -85,3 +85,4 @@ Taken inside the game, version 0.10.2, before there were legs. The players are t
 | [Making art](Assets/Larpilla/Documentation/Art.md) | How the room, apes, sounds and textures are produced |
 | [Status](Assets/Larpilla/Documentation/Status.md) | What is finished, what is checked and how, what is not |
 | [Licences](Assets/Larpilla/Documentation/Licences.md) | Everything here that somebody else made |
+| [Help](SUPPORT.md) and [privacy](PRIVACY.md) | For players |
