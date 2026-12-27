@@ -12,6 +12,8 @@ namespace Larpilla.Locomotion
         public bool LeftReach, RightReach;
         /// <summary>F: a quick poke with the right hand.</summary>
         public bool Poke;
+        /// <summary>Where that hand has to go for the finger to land on something, from the head. Otherwise it goes for whatever the crosshair is on.</summary>
+        public Vector3? PokeAt;
         /// <summary>View direction in rig space (yaw is applied to the rig, so this is mostly pitch).</summary>
         public Vector3 Look;
         /// <summary>Distance from the eyes to whatever the crosshair is on.</summary>
@@ -35,6 +37,9 @@ namespace Larpilla.Locomotion
 
         public LocomotionInput Pose;
         public bool Climbing { get; private set; }
+        /// <summary>A finger is on its way out or back.</summary>
+        public bool Poking => pokeClock >= 0f;
+        Vector3? pokeTo;
 
         public DesktopHandSimulator(ILocomotionWorld world) { this.world = world; }
 
@@ -64,12 +69,12 @@ namespace Larpilla.Locomotion
             float reach = Mathf.Min(intent.AimDistance + 0.06f, 0.98f);
             if (intent.LeftReach) wantL = eye + intent.Look * reach + new Vector3(-0.05f, 0f, 0f);
             if (intent.RightReach) wantR = eye + intent.Look * reach + new Vector3(0.05f, 0f, 0f);
-            if (intent.Poke && pokeClock < 0f) pokeClock = 0f;
+            if (intent.Poke && pokeClock < 0f) { pokeClock = 0f; pokeTo = intent.PokeAt; }
             if (pokeClock >= 0f)
             {
                 pokeClock += dt;
                 float k = Mathf.Sin(Mathf.Clamp01(pokeClock / 0.22f) * Mathf.PI);
-                wantR = Vector3.Lerp(wantR, eye + intent.Look * reach, k);
+                wantR = Vector3.Lerp(wantR, pokeTo ?? eye + intent.Look * reach, k);
                 if (pokeClock > 0.22f) pokeClock = -1f;
             }
 

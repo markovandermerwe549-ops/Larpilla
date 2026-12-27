@@ -48,8 +48,8 @@ The same movement code runs with two simulated arms, so what you test is what sh
 | Reach with the left or right hand | Left or right mouse button |
 | Hold on to something | G while reaching |
 | Twist the hands | Q and E |
-| Poke a button or key | F |
-| Menu, recentre, talk | Tab, R, V |
+| Press a button or key, drag a slider | Put the dot on it and click, or F |
+| Menu, recentre, talk | Tab or Esc, R, V |
 | Developer panel | F1 |
 
 Desktop players are marked as such and kept out of public VR rooms.

@@ -17,12 +17,12 @@ namespace Larpilla.UI
         public float homeYaw;
 
         Transform board; LarpText title, info; readonly List<(UiKit.Button b, Func<string> text)> live = new List<(UiKit.Button, Func<string>)>();
-        bool open; float shown, next;
+        bool open, opening; Vector3 ahead = Vector3.forward; float shown, next;
         public bool IsOpen => open;
 
         void OnEnable() { if (player != null) player.MenuPressed += Toggle; }
         void OnDisable() { if (player != null) player.MenuPressed -= Toggle; }
-        public void Toggle() { if (board == null) Build(); open = !open; Sfx.Play2D(open ? "menu_open" : "menu_close", 0.6f); }
+        public void Toggle() { if (board == null) Build(); open = !open; opening = open; Sfx.Play2D(open ? "menu_open" : "menu_close", 0.6f); }
 
         static GameSettings S => PlayerProfile.Current.settings;
         void Build()
@@ -51,7 +51,7 @@ namespace Larpilla.UI
             shown = Mathf.MoveTowards(shown, open ? 1f : 0f, Time.deltaTime * 7f); board.gameObject.SetActive(shown > 0.01f); if (shown <= 0.01f) return;
             Transform eye = player.eyes.transform; Vector3 at;
             if (player.IsVR) { Vector3 hand = player.Body.Left.Position; at = hand + (eye.position - hand).normalized * 0.05f + Vector3.up * 0.20f; }
-            else { Vector3 f = eye.forward; at = eye.position + f * 0.52f - Vector3.up * 0.02f; }
+            else { if (opening || Vector3.Angle(ahead, eye.forward) > 55f) ahead = eye.forward; opening = false; at = eye.position + ahead * 0.52f - Vector3.up * 0.02f; } // stays put while the mouse looks for a button
             board.position = Vector3.Lerp(board.position, at, shown < 1f ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 14f)); board.rotation = Quaternion.LookRotation(eye.position - board.position, Vector3.up); board.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, shown);
             if (Time.time < next) return;
             next = Time.time + 0.3f; foreach (var (b, text) in live) b.Label.Text = text();

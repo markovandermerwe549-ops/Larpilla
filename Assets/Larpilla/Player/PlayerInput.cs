@@ -1,5 +1,6 @@
 using Larpilla.Locomotion;
 using Larpilla.Protocol;
+using Larpilla.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
@@ -103,8 +104,10 @@ namespace Larpilla.Player
     {
         readonly DesktopHandSimulator arms;
         readonly ILocomotionWorld world;
-        float pitch, leftRoll, rightRoll;
+        float pitch, leftRoll, rightRoll, pressAt; bool busy; PressButton pending; PressSlider dragging;
         public bool CursorFree;
+        /// <summary>Something to press or to drag is under the dot.</summary>
+        public bool OnSomething { get; private set; }
         public bool IsVR => false;
 
         public DesktopPlayerInput(ILocomotionWorld world) { this.world = world; arms = new DesktopHandSimulator(world); }
@@ -125,11 +128,17 @@ namespace Larpilla.Player
             float Axis(bool minus, bool plus) => (plus ? 1f : 0f) - (minus ? 1f : 0f);
             Vector3 dir = body.Yaw * aim;
             bool hit = world.Sweep(body.HeadPosition, 0.02f, dir, 6f, out SweepHit aimHit);
+            // What is under the dot can be clicked. Panels are not solid, so a hand on its own would reach straight through them.
+            float room = hit ? Mathf.Min(aimHit.Distance + 0.08f, 1.15f) : 1.15f, far = 0f; int value = 0; PressButton button = CursorFree ? null : PressButton.Under(body.HeadPosition, dir, room, out far); PressSlider slider = CursorFree || button != null ? null : PressSlider.Under(body.HeadPosition, dir, room, out _, out value);
+            bool click = !CursorFree && mouse.leftButton.wasPressedThisFrame, poke = k.fKey.wasPressedThisFrame || (click && button != null); OnSomething = button != null || slider != null || dragging != null;
+            if (click) { busy = button != null || slider != null; dragging = slider; } if (!mouse.leftButton.isPressed) { if (dragging != null) dragging.Drop(); dragging = null; busy = false; } if (dragging != null && slider == dragging) dragging.Drag(value);
+            if (poke && button != null) { pending = button; pressAt = Time.unscaledTime + 0.09f; } if (pending != null && Time.unscaledTime >= pressAt) { pending.Poke(); pending = null; }
+            Quaternion finger = Quaternion.LookRotation(aim, Vector3.up);
             var intent = new DesktopIntent
             {
                 Move = new Vector2(Axis(k.aKey.isPressed, k.dKey.isPressed), Axis(k.sKey.isPressed, k.wKey.isPressed)),
                 Jump = k.spaceKey.isPressed, Sprint = k.leftShiftKey.isPressed, Crouch = k.leftCtrlKey.isPressed,
-                LeftReach = !CursorFree && mouse.leftButton.isPressed, RightReach = !CursorFree && mouse.rightButton.isPressed, Poke = k.fKey.wasPressedThisFrame,
+                LeftReach = !CursorFree && !busy && mouse.leftButton.isPressed, RightReach = !CursorFree && mouse.rightButton.isPressed, Poke = poke, PokeAt = button != null ? aim * (far + 0.010f) - finger * LocalPlayer.FingerTip : (Vector3?)null,
                 Look = aim, AimDistance = hit ? aimHit.Distance : 6f
             };
             f.Pose = arms.Tick(intent, body, dt);
@@ -139,11 +148,11 @@ namespace Larpilla.Player
                 Vector3 point = reaching ? aim : Vector3.Slerp(out_, Vector3.forward, 0.55f);
                 return Quaternion.LookRotation(point, Vector3.up) * Quaternion.Euler(0f, 0f, roll);
             }
-            f.LeftRotation = Hand(f.Pose.LeftHand, leftRoll, intent.LeftReach); f.RightRotation = Hand(f.Pose.RightHand, rightRoll, intent.RightReach || intent.Poke);
+            f.LeftRotation = Hand(f.Pose.LeftHand, leftRoll, intent.LeftReach); f.RightRotation = Hand(f.Pose.RightHand, rightRoll, intent.RightReach || arms.Poking);
             float relax = intent.Move.sqrMagnitude > 0f ? 0.35f : 0.1f;
             f.LeftFingers = new FingerPose { Index = intent.LeftReach ? 0f : relax, Grip = intent.LeftReach ? 0.7f : relax, Thumb = relax }; f.RightFingers = new FingerPose { Index = intent.RightReach ? 0f : relax, Grip = intent.RightReach ? 0.7f : relax, Thumb = relax };
             f.LeftGrab = intent.LeftReach && k.gKey.isPressed; f.RightGrab = intent.RightReach && k.gKey.isPressed;
-            f.Menu = k.tabKey.wasPressedThisFrame; f.Recenter = k.rKey.wasPressedThisFrame; f.Developer = k.f1Key.wasPressedThisFrame; f.Talk = k.vKey.isPressed;
+            f.Menu = k.tabKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame; f.Recenter = k.rKey.wasPressedThisFrame; f.Developer = k.f1Key.wasPressedThisFrame; f.Talk = k.vKey.isPressed;
             return f;
         }
 

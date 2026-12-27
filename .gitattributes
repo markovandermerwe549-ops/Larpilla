@@ -1,1 +1,2 @@
 Larpilla.apk filter=lfs diff=lfs merge=lfs -text
+Larpilla-PC.zip filter=lfs diff=lfs merge=lfs -text

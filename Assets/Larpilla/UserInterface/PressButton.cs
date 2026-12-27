@@ -38,6 +38,20 @@ namespace Larpilla.UI
         /// <summary>For the developer panel's mouse and for tests.</summary>
         public void Press() { if (interactable) { readyAt = Time.unscaledTime + repeatDelay; Pressed?.Invoke(); } }
 
+        /// <summary>The button a line of sight meets first, seen from the front, and how far along that is.</summary>
+        public static PressButton Under(Vector3 from, Vector3 way, float reach, out float distance)
+        {
+            PressButton best = null; distance = reach;
+            foreach (var b in All)
+            {
+                Vector3 o = b.transform.InverseTransformPoint(from), d = b.transform.InverseTransformPoint(from + way) - o; float t = (b.size.z - o.z) / d.z;
+                if (b.interactable && o.z > 0f && d.z < -0.05f && t > 0f && t < distance && Mathf.Abs(o.x + d.x * t) <= b.size.x * 0.5f && Mathf.Abs(o.y + d.y * t) <= b.size.y * 0.5f) { distance = t; best = b; }
+            }
+            return best;
+        }
+        /// <summary>A finger sent to exactly this button by somebody at a desk. It sounds like any other press and never counts twice.</summary>
+        public void Poke() { if (!interactable || IsDown || Time.unscaledTime < readyAt) return; if (sound.Length > 0) Sfx.Play(sound, transform.position, 0.7f, 1f, 6f); Press(); }
+
         void Update()
         {
             if (frame == Time.frameCount) return; // the first button each frame checks them all

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Larpilla.Audio;
 using Larpilla.Player;
 using UnityEngine;
@@ -21,6 +22,25 @@ namespace Larpilla.UI
         public bool Held => hand >= 0;
 
         const float Near = 0.035f, Behind = -0.10f; int hand = -1, ticked, kept; float deep;
+
+        static readonly List<PressSlider> All = new List<PressSlider>();
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+        /// <summary>The slider a line of sight meets first, how far along, and which value lies there.</summary>
+        public static PressSlider Under(Vector3 from, Vector3 way, float reach, out float distance, out int value)
+        {
+            PressSlider best = null; distance = reach; value = 0;
+            foreach (var s in All)
+            {
+                Vector3 o = s.transform.InverseTransformPoint(from), d = s.transform.InverseTransformPoint(from + way) - o; float t = -o.z / d.z, x = o.x + d.x * t;
+                if (o.z > 0f && d.z < -0.05f && t > 0f && t < distance && Mathf.Abs(x) <= s.length * 0.5f + 0.02f && Mathf.Abs(o.y + d.y * t) <= s.lane * 0.5f) { distance = t; best = s; value = Mathf.RoundToInt(Mathf.Clamp01(-x / s.length + 0.5f) * s.max); }
+            }
+            return best;
+        }
+        /// <summary>Moved with a mouse, by somebody at a desk.</summary>
+        public void Drag(int value) { if (value == Value) return; Set(value); if (Value / 16 != ticked) { ticked = Value / 16; Sfx.Play("key", transform.position, 0.18f, 1.2f + Value / (float)max * 0.6f, 4f); } Changed?.Invoke(Value); }
+        public void Drop() => Released?.Invoke();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => All.Clear();
 
         public void Set(int value) { Value = Mathf.Clamp(value, 0, max); Place(); }
         void Place() { if (knob != null) knob.localPosition = UiKit.At(new Vector3((Value / (float)max - 0.5f) * length, 0f, knob.localPosition.z)); }

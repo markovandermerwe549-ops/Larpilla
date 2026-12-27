@@ -40,8 +40,10 @@ namespace Larpilla.Player
 
         public Quaternion LeftHandRotation => Body.Yaw * Frame.LeftRotation;
         public Quaternion RightHandRotation => Body.Yaw * Frame.RightRotation;
+        /// <summary>From the middle of a hand to the tip of its finger.</summary>
+        public static readonly Vector3 FingerTip = new Vector3(0f, -0.012f, 0.085f);
         /// <summary>Where the index finger points from, for pressing things.</summary>
-        public Vector3 Fingertip(bool left) => (left ? Body.Left.Position : Body.Right.Position) + (left ? LeftHandRotation : RightHandRotation) * new Vector3(0f, -0.012f, 0.085f);
+        public Vector3 Fingertip(bool left) => (left ? Body.Left.Position : Body.Right.Position) + (left ? LeftHandRotation : RightHandRotation) * FingerTip;
 
         public event Action MenuPressed, DeveloperPressed;
         /// <summary>A hand met a surface: which hand, the contact, the speed.</summary>
@@ -68,13 +70,14 @@ namespace Larpilla.Player
             RenderPipelineManager.beginCameraRendering += BeforeCamera;
         }
 
+        UI.DeskAim desk;
         IEnumerator Start()
         {
             // Give the XR loader a moment; fall back to a desk without a restart if there is no headset.
             for (int i = 0; i < 10 && !XRSettings.isDeviceActive; i++) yield return null;
             Input = XRSettings.isDeviceActive ? new XrPlayerInput() : new DesktopPlayerInput(World);
             if (eyes.TryGetComponent(out UnityEngine.InputSystem.XR.TrackedPoseDriver driver)) driver.enabled = Input.IsVR; // it refreshes the head just before drawing, which only a headset needs
-            if (!Input.IsVR) { eyes.fieldOfView = 78f; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (!Input.IsVR) { eyes.fieldOfView = 78f; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; desk = UI.DeskAim.Attach(eyes.transform); }
             Frame = Input.Read(Body, 1f / 72f);
             Body.Teleport(transform.position + Vector3.up * 0.7f, transform.rotation, Frame.Pose);
             lastSafe = Body.HeadPosition;
@@ -124,6 +127,7 @@ namespace Larpilla.Player
             if (Body.BodyImpact > 2.2f) BodyLanded?.Invoke(Body.BodySurface, Body.BodyImpact);
             if (Frame.Menu) MenuPressed?.Invoke();
             if (Frame.Developer) DeveloperPressed?.Invoke();
+            if (desk != null && Input is DesktopPlayerInput d) desk.Show(d.OnSomething, !d.CursorFree);
             KeepInWorld(dt);
             PlayerProfile.SaveIfNeeded();
         }

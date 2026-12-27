@@ -12,6 +12,19 @@ Unity 6000.3 (LTS), URP, OpenXR. Quest 2, 3, 3S and PC VR, plus keyboard and mou
 For Quest 2, 3 and 3S. Turn on developer mode, install the file with SideQuest, and look under *Apps > Unknown sources*.
 If it will not install over an older version, remove the old one first.
 
+## [⬇ Download LARPILLA for PC](https://github.com/markovandermerwe549-ops/Larpilla/raw/main/Larpilla-PC.zip)
+
+For Windows 10 and 11, with a mouse and keyboard. No headset needed. Unzip it, open the `LARPILLA` folder and start `Larpilla.exe`.
+If Windows warns you, click *More info*, then *Run anyway*: the game has no paid certificate.
+
+| | |
+|---|---|
+| Look, walk, run, jump | Mouse, **WASD**, **Shift**, **Space** |
+| Press buttons and keys | Put the dot on them and **click** (or **F**) |
+| Menu | **Tab** or **Esc** |
+
+PC and headset players meet in rooms with a code.
+
 **New in 0.10.2: voice chat**
 
 - Talk to everybody in your room. You hear people from where they stand.
