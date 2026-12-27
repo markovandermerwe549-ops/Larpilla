@@ -13,9 +13,14 @@ Push off the ground with your hands. Grip nothing: touching is holding.
 | Face forward again | Press the right stick |
 | Developer panel | Both sticks pressed (see below) |
 
-Turning, comfort ring, microphone, personal space and volumes are on your wrist.
+Legs, turning, comfort ring, microphone, personal space and volumes are on your wrist.
 
 The first time you play, and after every update, the terms come up. Nobody moves or goes online before pressing **I AGREE**.
+
+## Legs
+
+They clip on. Press **LEGS** on the right side of the mirror, or in the menu, to take them off or put them back. They change
+nothing about how you move: you still get about on your hands.
 
 ## The computer
 

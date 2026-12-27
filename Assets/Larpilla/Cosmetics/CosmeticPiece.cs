@@ -17,6 +17,8 @@ namespace Larpilla.Cosmetics
         public ParticleSystem[] particles = Array.Empty<ParticleSystem>();
         [Tooltip("Sits on or in front of the face, so its wearer must not see it from inside.")] public bool hideFromWearer;
         public Renderer[] renderers = Array.Empty<Renderer>();
+        /// <summary>Only a pair of legs has these. They are fur, not costume: lit and coloured with the body.</summary>
+        public ApeLegs Legs => GetComponent<ApeLegs>();
 
         Quaternion[] rest;
         float phase;
@@ -44,6 +46,7 @@ namespace Larpilla.Cosmetics
                 for (int i = 0; i < bones.Length; i++) if (bones[i] != null && Enum.TryParse(bones[i].name, out ApeBone b) && b < ApeBone.Count) bones[i] = ape.Bone(b);
                 s.bones = bones; s.rootBone = ape.Bone(ApeBone.Hips);
             }
+            if (TryGetComponent(out ApeLegs legs)) legs.Wear(ape);
         }
 
         /// <summary>Parts live on the skeleton now, so they have to be collected again.</summary>

@@ -21,6 +21,8 @@ namespace Larpilla.Cosmetics
 
         static readonly int LeftId = Shader.PropertyToID("_MainTex"), RightId = Shader.PropertyToID("_RightTex"), TintId = Shader.PropertyToID("_Color");
         readonly RenderTexture[] image = new RenderTexture[2];
+        /// <summary>True while any mirror is drawing its picture.</summary>
+        public static bool Rendering { get; private set; }
         Camera cam;
         MaterialPropertyBlock block;
         int turn; float due;
@@ -62,7 +64,7 @@ namespace Larpilla.Cosmetics
             cam.nearClipPlane = near; cam.farClipPlane = near + far;
             cam.projectionMatrix = Matrix4x4.Frustum(p.x - hx, p.x + hx, p.y - hy, p.y + hy, near, near + far); // exactly the glass, from here
             var request = new UniversalRenderPipeline.SingleCameraRequest { destination = image[eye] };
-            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+            if (!RenderPipeline.SupportsRenderRequest(cam, request)) return; Rendering = true; try { RenderPipeline.SubmitRenderRequest(cam, request); } finally { Rendering = false; }
         }
     }
 }

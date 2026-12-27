@@ -32,6 +32,7 @@ for k in keys:
     need(os.path.exists(f'Cosmetics/Models/{k}.json'), f'no model for {k}')
     if not os.path.exists(f'Cosmetics/Models/{k}.json'): continue
     j = json.loads(read(f'Cosmetics/Models/{k}.json')); [need(p['bone'] in bones, f'{k}: no bone {p["bone"]}') for p in j['parts']]; [need(m['name'] in [p['name'] for p in j['parts']], f'{k}: nothing called {m["name"]} to move') for m in j['motions']]; need(not j['parts'] or os.path.exists(f'Cosmetics/Models/{k}.fbx'), f'{k}: no mesh'); need(not j['skins'] or os.path.exists(f'Cosmetics/Models/{k}_skin.fbx'), f'{k}: no garment'); need(j['preset'] in ('', 'fireflies', 'sparkle', 'staff'), f'{k}: preset {j["preset"]}')
+for f in ('Cosmetics/Models/legs_skin.fbx', 'Textures/T_ApeLegs_Albedo.png', 'Textures/T_ApeLegs_Normal.png', 'Resources/Cosmetics/legs.prefab'): need(os.path.exists(f), f'the legs miss {f}')
 extra = {os.path.basename(p)[:-5] for p in glob.glob('Cosmetics/Models/*.json')} - set(keys); need(not extra, f'models nobody can wear: {extra}')
 
 # sounds

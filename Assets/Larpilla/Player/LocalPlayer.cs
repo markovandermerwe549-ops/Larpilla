@@ -135,12 +135,21 @@ namespace Larpilla.Player
         void LateUpdate()
         {
             if (!ready) return;
-            avatar.Show(new RigSnapshot
+            var show = new RigSnapshot
             {
                 Time = Time.time, Head = Body.HeadPosition, HeadRotation = Body.Yaw * Frame.HeadRotation, Velocity = Body.Velocity,
                 Left = Body.Left.Position, Right = Body.Right.Position, LeftRotation = LeftHandRotation, RightRotation = RightHandRotation,
                 LeftFingers = Frame.LeftFingers, RightFingers = Frame.RightFingers, LeftTouching = Body.Left.Touching, RightTouching = Body.Right.Touching, Voice = VoiceLevel, Face = Face
-            }, Time.deltaTime);
+            };
+            Plant(0, Body.Left, ref show.LeftRotation, ref show.Left); Plant(1, Body.Right, ref show.RightRotation, ref show.Right); avatar.Show(show, Time.deltaTime);
+        }
+
+        readonly float[] flat = new float[2]; readonly Vector3[] against = { Vector3.up, Vector3.up };
+        /// <summary>A palm that touches something lies flat on it, however the wrist is turned.</summary>
+        void Plant(int h, in HandContact c, ref Quaternion hand, ref Vector3 at)
+        {
+            float dt = Time.deltaTime; if (c.Touching) against[h] = flat[h] <= 0f ? c.Normal : Vector3.Slerp(against[h], c.Normal, 1f - Mathf.Exp(-dt * 20f)); flat[h] = Mathf.MoveTowards(flat[h], c.Touching ? 1f : 0f, dt * (c.Touching ? 14f : 7f)); if (flat[h] <= 0f) return;
+            float k = Mathf.SmoothStep(0f, 1f, flat[h]); hand = Quaternion.Slerp(hand, HandFrame.Flat(hand, against[h], Body.Yaw * Frame.HeadRotation * Vector3.forward), k); at -= against[h] * (0.012f * k);
         }
 
         void FixedUpdate()

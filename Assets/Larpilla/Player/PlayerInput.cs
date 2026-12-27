@@ -35,7 +35,7 @@ namespace Larpilla.Player
         readonly InputAction headPos, headRot, leftPos, leftRot, rightPos, rightRot, leftTrigger, rightTrigger, leftGrip, rightGrip, leftThumb, rightThumb, leftStick, rightStick, menu, talk, recenter;
         bool snapReady = true, menuHeld, recenterHeld;
         float leftUntil, rightUntil;
-        PlayerFrame last;
+        PlayerFrame last; Quaternion leftHeld = Quaternion.identity, rightHeld = Quaternion.identity;
 
         public bool IsVR => true;
 
@@ -62,7 +62,7 @@ namespace Larpilla.Player
             var f = new PlayerFrame();
             Vector3 head = headPos.ReadValue<Vector3>();
             f.HeadRotation = Valid(headRot.ReadValue<Quaternion>(), last.HeadRotation);
-            f.LeftRotation = Valid(leftRot.ReadValue<Quaternion>(), last.LeftRotation); f.RightRotation = Valid(rightRot.ReadValue<Quaternion>(), last.RightRotation);
+            leftHeld = Valid(leftRot.ReadValue<Quaternion>(), leftHeld); rightHeld = Valid(rightRot.ReadValue<Quaternion>(), rightHeld); f.LeftRotation = HandFrame.FromGrip(leftHeld, true); f.RightRotation = HandFrame.FromGrip(rightHeld, false);
             // A sleeping controller reports the origin. Keep it where it was instead of flinging the hand.
             Vector3 l = leftPos.ReadValue<Vector3>(), r = rightPos.ReadValue<Vector3>();
             f.Pose = new LocomotionInput { Head = head, LeftHand = l == Vector3.zero ? head + new Vector3(-0.22f, -0.4f, 0.25f) : l, RightHand = r == Vector3.zero ? head + new Vector3(0.22f, -0.4f, 0.25f) : r };

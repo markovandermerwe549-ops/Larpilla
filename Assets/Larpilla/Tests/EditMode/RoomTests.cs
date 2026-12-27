@@ -125,6 +125,12 @@ namespace Larpilla.Tests
             net.Peers[2].Client.SendVoice(1, new byte[RoomHost.MaxSpeech + 1]); net.Run(.3f); Assert.AreEqual(2, net.Host.Count, "one oversized packet is ignored, not fatal");
         }
 
+        [Test] public void EverybodySeesWhoHasLegs()
+        {
+            var net = new Net(); net.Join("HOST"); var p = net.Join("WALKER", t => t.Outfit[(int)CosmeticSlot.Legs] = CosmeticCatalog.Legs); net.Run(.3f); Assert.AreEqual(CosmeticCatalog.Legs, net.Peers[0].Client.Cards[1].Outfit[(int)CosmeticSlot.Legs]); Assert.AreEqual(0, p.Client.Cards[0].Outfit[(int)CosmeticSlot.Legs]);
+            p.Client.SendLooks("WALKER", 1, 2, 3, new ushort[Wardrobe.Slots]); net.Run(.3f); Assert.AreEqual(0, net.Peers[0].Client.Cards[1].Outfit[(int)CosmeticSlot.Legs], "taken off");
+        }
+
         [Test] public void TrophiesCannotBeFaked()
         {
             var net = new Net(); net.Join("HOST"); var p = net.Join("LIAR", t => { t.ClaimedUnlocks = uint.MaxValue; t.Outfit[0] = 2; t.Outfit[11] = 122; }); net.Run(.3f); var c = net.Peers[0].Client.Cards[1]; Assert.AreEqual(0, c.Outfit[0], "the real crown"); Assert.AreEqual(0, c.Outfit[11], "staff lights");

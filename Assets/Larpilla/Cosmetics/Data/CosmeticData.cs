@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Larpilla.Cosmetics
 {
-    public enum CosmeticSlot : byte { Head, Eyes, Mask, Ears, Neck, Torso, Back, Shoulder, Hands, Wrist, Held, Aura }
+    public enum CosmeticSlot : byte { Head, Eyes, Mask, Ears, Neck, Torso, Back, Shoulder, Hands, Wrist, Held, Aura, Legs }
 
     /// <summary>How an item is earned. The Prop Dept gives most things away; trophies have to be deserved.</summary>
     public enum UnlockRule : byte { Free, CrowsNest, GoldenBanana, ParkourUnderMinute, InfectionSurvivor, HorrorEscape, Staff }
@@ -27,6 +27,8 @@ namespace Larpilla.Cosmetics
     /// <summary>Every item in the game, in shop order.</summary>
     public static class CosmeticCatalog
     {
+        /// <summary>The ape has none of its own. These clip on, and everybody starts out wearing them.</summary>
+        public const ushort Legs = 130;
         public static readonly CosmeticDef[] All =
         {
             new CosmeticDef(1, "crown_cardboard", "CARDBOARD CROWN", CosmeticSlot.Head),
@@ -76,6 +78,7 @@ namespace Larpilla.Cosmetics
             new CosmeticDef(120, "aura_fireflies", "FIREFLIES", CosmeticSlot.Aura),
             new CosmeticDef(121, "aura_sparkle", "GLITTER", CosmeticSlot.Aura),
             new CosmeticDef(122, "aura_staff", "STAFF LIGHTS", CosmeticSlot.Aura, UnlockRule.Staff),
+            new CosmeticDef(Legs, "legs", "LEGS", CosmeticSlot.Legs),
         };
 
         static readonly Dictionary<ushort, CosmeticDef> ById = Index();
@@ -95,7 +98,7 @@ namespace Larpilla.Cosmetics
     /// <summary>An outfit: at most one item per slot. Everything that changes an outfit goes through here.</summary>
     public sealed class Wardrobe
     {
-        public const int Slots = 12;
+        public const int Slots = 13;
         readonly ushort[] worn = new ushort[Slots];
 
         public event Action<CosmeticSlot> Changed;

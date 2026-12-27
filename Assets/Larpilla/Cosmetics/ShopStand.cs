@@ -67,11 +67,20 @@ namespace Larpilla.Cosmetics
             if (piece != null) Destroy(piece.gameObject);
             var prefab = CosmeticMount.Load(Item.Id); if (prefab == null) return;
             pivot.localRotation = Quaternion.identity; piece = Instantiate(prefab, pivot); piece.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); piece.transform.localScale = Vector3.one;
-            var b = new Bounds(); bool any = false; foreach (var r in piece.renderers) { if (r == null) continue; if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; } }
+            var b = new Bounds(); bool any = false; foreach (var r in piece.renderers) { if (r == null) continue; if (any) b.Encapsulate(Size(r)); else { b = Size(r); any = true; } }
             if (!any) return;
             float k = Mathf.Min(1.4f, ItemSize / Mathf.Max(0.05f, Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z))));
             piece.transform.localScale = Vector3.one * k; piece.transform.localPosition = -pivot.InverseTransformPoint(b.center) * k;
-            var lit = piece.gameObject.AddComponent<ProbeLit>(); lit.renderers = piece.renderers; lit.still = true;
+            var lit = piece.gameObject.AddComponent<ProbeLit>(); lit.renderers = piece.renderers; lit.still = true; if (piece.Legs != null) lit.Block.SetColor("_FurColor", PlayerProfile.Current.Fur);
+        }
+
+        /// <summary>Anything that bends carries an oversized box, so it is never culled by mistake. On a stand its real size counts.</summary>
+        static Bounds Size(Renderer r)
+        {
+            if (!(r is SkinnedMeshRenderer s) || s.sharedMesh == null) return r.bounds;
+            Bounds m = s.sharedMesh.bounds, b = new Bounds(s.transform.TransformPoint(m.center), Vector3.zero);
+            for (int i = 0; i < 8; i++) b.Encapsulate(s.transform.TransformPoint(m.center + Vector3.Scale(m.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+            return b;
         }
 
         void Update() { if (pivot != null) pivot.localRotation = Quaternion.Euler(0f, Time.time * 28f, 0f); }

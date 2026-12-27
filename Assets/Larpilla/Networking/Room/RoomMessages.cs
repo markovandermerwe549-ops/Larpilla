@@ -49,7 +49,7 @@ namespace Larpilla.Room
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 6;
+        public const ushort ProtocolVersion = 7;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";

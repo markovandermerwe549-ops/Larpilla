@@ -27,7 +27,7 @@ namespace Larpilla.EditorTools
     {
         public static void All()
         {
-            Shared(); Settings(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
+            Shared(); Settings(); Remote(); Player(); foreach (var c in CosmeticCatalog.All) if (c.Slot == CosmeticSlot.Legs) Legs(c.Key); else Cosmetic(c.Key); Toys(); Things(); AssetDatabase.SaveAssets();
         }
 
         // ---- materials found by name while the game runs -----------------------------------------------------------
@@ -107,6 +107,17 @@ namespace Larpilla.EditorTools
             piece.motions = info.motions.Select(m => new CosmeticPiece.Motion { target = pivots[m.name], axis = m.axis, speed = m.speed, swing = m.swing }).ToArray();
             if (info.preset.Length > 0) { var aura = Forge.Child(g.transform, "Aura"); var glow = Aura(aura, info.preset); parts.Add(new CosmeticPiece.Part { root = aura.transform, bone = ApeBone.Chest }); piece.particles = new[] { glow }; draw.Add(glow.GetComponent<Renderer>()); }
             piece.parts = parts.ToArray(); piece.renderers = draw.ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
+        }
+
+        /// <summary>Fur, not cloth: the ape's own shader on a skeleton of their own.</summary>
+        static void Legs(string key)
+        {
+            var g = new GameObject(key); var piece = g.AddComponent<CosmeticPiece>(); var legs = g.AddComponent<ApeLegs>(); var body = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Forge.Root + "Cosmetics/Models/" + key + "_skin.fbx"), g.transform); body.name = "Legs"; if (body.TryGetComponent(out Animator idle)) UnityEngine.Object.DestroyImmediate(idle);
+            foreach (var l in body.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(l); // see Ape
+            var all = body.GetComponentsInChildren<Transform>(true); Transform Bone(string n) => all.First(b => b.name == n); legs.bones = new[] { "_L", "_R" }.SelectMany(side => new[] { "Thigh", "Knee", "Shin", "Foot", "Toes" }.Select(n => Bone(n + side))).ToArray(); legs.skins = new[] { "Legs_LOD0", "Legs_LOD1" }.Select(n => Bone(n).GetComponent<SkinnedMeshRenderer>()).ToArray();
+            var fur = Forge.Mat("M_ApeLegs", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_ApeLegs_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_ApeLegs_Normal")); m.SetFloat("_FurGain", 2.6f); });
+            foreach (var s in legs.skins) { s.sharedMaterial = fur; s.rootBone = Bone("Root"); s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; }
+            piece.renderers = legs.skins.Cast<Renderer>().ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
         }
 
         static ParticleSystem Aura(GameObject g, string preset)

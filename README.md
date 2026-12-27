@@ -25,11 +25,19 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 
 PC and headset players meet in rooms with a code.
 
+**New in 0.10.3: legs**
+
+- Your monkey can wear legs now. They clip on, so the monkey underneath is exactly the same. They walk, dangle when you
+  jump, press against the wall when you climb, and stretch out when you sit still. Everybody in the room sees them.
+- **LEGS** on the mirror takes them off and puts them back on. It is in the menu too.
+- Hands sit the way you hold the controllers. They used to be bent back. Palms lie flat on what you touch.
+- Names read the right way round in photos and videos.
+- Everybody needs this version to meet.
+
 **New in 0.10.2: voice chat**
 
 - Talk to everybody in your room. You hear people from where they stand.
 - **MIC** in the menu on your wrist switches between open, hold A to talk, and off. The board in the room mutes and blocks.
-- Everybody needs this version to meet.
 
 **New in 0.10.1: online play is on**
 

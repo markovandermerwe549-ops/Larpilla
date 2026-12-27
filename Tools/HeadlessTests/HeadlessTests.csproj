@@ -15,6 +15,7 @@
     <Compile Include="../../Assets/Larpilla/Computer/Terminal.cs" />
     <Compile Include="../../Assets/Larpilla/Cosmetics/Data/*.cs" />
     <Compile Include="../../Assets/Larpilla/Characters/ApePoser.cs" />
+    <Compile Include="../../Assets/Larpilla/Characters/LegPoser.cs" />
     <Compile Include="../../Assets/Larpilla/Tests/EditMode/**/*.cs" />
     <PackageReference Include="NUnitLite" Version="3.14.0" />
   </ItemGroup>

@@ -135,6 +135,7 @@ namespace Larpilla.EditorTools
             mirror.glass = Forge.Skin(Forge.Child(g.transform, "Glass"), Forge.Pane(m.width, m.height), Forge.Mat("M_Mirror", "Larpilla/Screen", k => { k.SetFloat("_Mirror", 1f); k.EnableKeyword("LARP_MIRROR"); }));
             const float T = 0.09f; void Bar(Vector3 at, float turn, float length) { var b = Forge.Prop("plank", g.transform, "Frame", still: true); b.transform.localPosition = at; b.transform.localRotation = Quaternion.Euler(0f, 0f, turn); b.transform.localScale = new Vector3(length, 1f, 1f); }
             foreach (int s in new[] { -1, 1 }) { Bar(new Vector3(0f, s * (m.height * 0.5f + T * 0.4f), 0.01f), 0f, m.width + T * 2f); Bar(new Vector3(s * (m.width * 0.5f + T * 0.4f), 0f, 0.008f), 90f, m.height + T); }
+            Forge.Child(g.transform, "Legs Switch", new Vector3(-m.width * 0.5f - 0.05f, -0.40f, 0.055f)).AddComponent<LegsSwitch>(); // on the right as you look at it, where an ape can reach
         }
 
         static void Hoop(Job j, MapMark m)

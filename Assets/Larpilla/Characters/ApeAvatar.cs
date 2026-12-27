@@ -14,7 +14,7 @@ namespace Larpilla.Characters
         [Tooltip("Imported Larpilla_Ape instance.")] public Transform model;
         [Tooltip("The same ape in three levels of detail, finest first.")] public SkinnedMeshRenderer[] bodies;
         public SkinnedMeshRenderer eyes;
-        [Tooltip("Lists the body and eye renderers only. Cosmetics light themselves.")] public ProbeLit probes;
+        [Tooltip("Lists the body, the eyes and any clip-on fur. Cosmetics light themselves.")] public ProbeLit probes;
         [Tooltip("This is the wearer's own body: hide the head from their eyes.")] public bool isLocal;
 
         public ApePoser Poser { get; } = new ApePoser();
@@ -85,7 +85,10 @@ namespace Larpilla.Characters
         /// <summary>0 none, 1 infected, 2 frozen, 3 downed.</summary>
         public void SetState(int value) { if (state == value) return; if (value != 0) { state = value; stateAmount = Mathf.Min(stateAmount, 0.2f); } else state = 0; }
 
-        void Push() { foreach (var b in bodies) if (b != null) b.SetPropertyBlock(probes.Block); if (eyes != null) eyes.SetPropertyBlock(probes.Block); }
+        void Push() { foreach (var r in probes.renderers) if (r != null) r.SetPropertyBlock(probes.Block); }
+        /// <summary>Clip-on parts made of the same fur: coloured and lit together with the body from now on.</summary>
+        public void AddFur(Renderer[] more) { Build(); int n = probes.renderers.Length; var all = new Renderer[n + more.Length]; probes.renderers.CopyTo(all, 0); more.CopyTo(all, n); probes.renderers = all; Push(); }
+        public void RemoveFur(Renderer[] worn) => probes.renderers = Array.FindAll(probes.renderers, r => Array.IndexOf(worn, r) < 0);
 
         /// <summary>Draws one moment. Called every frame with a live or interpolated snapshot.</summary>
         public void Show(in RigSnapshot s, float dt)
@@ -116,6 +119,8 @@ namespace Larpilla.Characters
 
         static readonly float[] Reach = { 7f, 18f };
         int detail = -1;
+        /// <summary>0 up close, 2 far away.</summary>
+        public int DetailLevel => Mathf.Max(0, detail);
         /// <summary>Picks a level of detail by distance. A LODGroup cannot: the bones move, not this object.</summary>
         void Detail(Vector3 at)
         {

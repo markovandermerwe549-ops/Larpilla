@@ -18,16 +18,20 @@ namespace Larpilla.Cosmetics
             get
             {
                 if (mine != null) return mine;
-                mine = new Wardrobe(); mine.Import(PlayerProfile.Current.outfit, Unlocks);
+                mine = new Wardrobe(); Restore();
                 Services.Account.Changed += Refresh; return mine;
             }
         }
 
         public static bool Toggle(ushort id) { bool ok = Mine.Toggle(id, Unlocks); if (ok) Store(); return ok; }
-        public static void TakeEverythingOff() { Mine.Clear(); Store(); }
+        /// <summary>Clothes, that is. Legs have a switch of their own.</summary>
+        public static void TakeEverythingOff() { bool legs = HasLegs; Mine.Clear(); if (legs) Mine.Equip(CosmeticCatalog.Legs, Unlocks); Store(); }
+        public static bool HasLegs => Mine.IsWearing(CosmeticCatalog.Legs);
+        /// <summary>Loads the saved outfit. One saved before there were legs has no place for them yet, and gets a pair.</summary>
+        static int Restore() { var saved = PlayerProfile.Current.outfit; int refused = mine.Import(saved, Unlocks); if (saved == null || saved.Length <= (int)CosmeticSlot.Legs) mine.Equip(CosmeticCatalog.Legs, Unlocks); return refused; }
         static void Store() { PlayerProfile.Current.outfit = Mine.Export(); PlayerProfile.Touch(); Changed?.Invoke(); }
         /// <summary>Trophies may arrive after the outfit was loaded.</summary>
-        static void Refresh() { if (mine != null && mine.Import(PlayerProfile.Current.outfit, Unlocks) == 0) Changed?.Invoke(); }
+        static void Refresh() { if (mine != null && Restore() == 0) Changed?.Invoke(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Fresh() { mine = null; Changed = null; }
@@ -84,7 +88,7 @@ namespace Larpilla.Cosmetics
         void Relight()
         {
             if (lit == null) { lit = gameObject.AddComponent<ProbeLit>(); lit.point = avatar.Bone(ApeBone.Chest); }
-            var list = new List<Renderer>(); foreach (var p in worn) if (p != null) foreach (var r in p.renderers) if (r != null) list.Add(r);
+            var list = new List<Renderer>(); foreach (var p in worn) if (p != null && p.Legs == null) foreach (var r in p.renderers) if (r != null) list.Add(r); // legs are lit with the body
             lit.renderers = list.ToArray(); lit.enabled = list.Count > 0;
         }
 

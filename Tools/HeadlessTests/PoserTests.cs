@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using Larpilla.Characters;
 using Larpilla.Locomotion;
@@ -56,13 +57,25 @@ namespace Larpilla.Tests
         [Test] public void FistsClose() { var p = New(); var t = new ApeTargets { Head = Vector3.up, HeadRotation = Quaternion.identity, Left = new Vector3(-.3f, .8f, .4f), Right = new Vector3(.3f, .8f, .4f), LeftRotation = Quaternion.identity, RightRotation = Quaternion.identity, LookAt = Vector3.forward * 5, Ground = -9 }; p.Solve(t, .01f); float open = (p.Position[(int)ApeBone.Middle3_R] - p.Position[(int)ApeBone.Hand_R]).magnitude; t.RightGrip = 1; p.Solve(t, .01f); float shut = (p.Position[(int)ApeBone.Middle3_R] - p.Position[(int)ApeBone.Hand_R]).magnitude; Assert.Less(shut, open * .92f); Assert.Less(p.Position[(int)ApeBone.Middle3_R].y, p.Position[(int)ApeBone.Middle1_R].y - .02f, "fingers curl toward the palm"); }
         [Test] public void LookingStraightUpOrDownDoesNotSpinTheBody() { var p = New(); var t = new ApeTargets { Head = Vector3.up, Left = new Vector3(-.3f, .7f, .2f), Right = new Vector3(.3f, .7f, .2f), LeftRotation = Quaternion.identity, RightRotation = Quaternion.identity, Ground = -9 }; for (float a = -89; a <= 89; a += 1) { t.HeadRotation = Quaternion.Euler(a, 0, 0); t.LookAt = t.Head + t.HeadRotation * Vector3.forward; p.Solve(t, 1 / 72f); Vector3 f = p.Turn[(int)ApeBone.Hips] * Vector3.forward; Assert.Greater(f.z, .8f, "pitch " + a); } }
 
+        sealed class Feeler : IFooting { public MeshWorld World; public bool Find(Vector3 a, Vector3 b, out Vector3 p, out Vector3 n) { bool hit = World.Sweep(a, .004f, (b - a).normalized, (b - a).magnitude, out var h); p = hit ? h.Point : Vector3.zero; n = hit ? h.Normal : Vector3.up; return hit; } }
+
         /// <summary>Writes poses from real play for the art pipeline to render: Tools/HeadlessTests/run.sh --test=...ExportPoses</summary>
         [Test, Explicit] public void ExportPoses()
         {
-            var w = new MeshWorld(); w.AddBox(new Vector3(0, -.5f, 0), new Vector3(300, 1, 300), SurfaceType.Grass); w.AddCylinder(new Vector3(0, 0, 60), .30f, 12, SurfaceType.Bark); var s = new ArmLocomotionSolver(w, new LocomotionTuning()); var d = new DesktopHandSimulator(w); var h = new Vector3(0, 1.55f, 0); s.Teleport(new Vector3(0, .8f, 0), Quaternion.identity, new LocomotionInput { Head = h, LeftHand = h + new Vector3(-.2f, -.4f, .3f), RightHand = h + new Vector3(.2f, -.4f, .3f) }); var p = New(); var shots = new List<object>(); float dt = 1 / 72f;
-            void Snap(string n) { var pos = new List<float[]>(); var rot = new List<float[]>(); for (int b = 0; b < (int)ApeBone.Count; b++) { var v = p.Position[b] - new Vector3(s.HeadPosition.x, 0, s.HeadPosition.z); pos.Add(new[] { v.x, v.y, v.z }); var q = p.Turn[b]; rot.Add(new[] { q.x, q.y, q.z, q.w }); } shots.Add(new { name = n, pos, rot, ground = 0f }); }
-            for (int i = 0; i < 420; i++) { bool jump = i >= 300 && i < 310; s.Step(d.Tick(new DesktopIntent { Move = new Vector2(0, i < 90 ? 0 : 1), Sprint = i > 180, Jump = jump, Look = Vector3.forward, AimDistance = 4 }, s, dt), dt); p.Solve(From(s, 0f), dt); if (i == 80) Snap("idle"); if (i == 262) Snap("run_a"); if (i == 270) Snap("run_b"); if (i == 330) Snap("jump"); }
-            var u = new ArmLocomotionSolver(w, new LocomotionTuning()); u.Teleport(new Vector3(0, .8f, 59.1f), Quaternion.identity, new LocomotionInput { Head = h, LeftHand = h + new Vector3(-.2f, -.4f, .3f), RightHand = h + new Vector3(.2f, -.4f, .3f) }); var d2 = new DesktopHandSimulator(w); p.Reset(); s = u; for (int i = 0; i < 260; i++) { u.Step(d2.Tick(new DesktopIntent { Move = new Vector2(0, 1), Look = new Vector3(0, .6f, .8f), AimDistance = .4f }, u, dt), dt); p.Solve(From(u, -100, .35f), dt); if (i == 170) Snap("climb_a"); if (i == 184) Snap("climb_b"); }
+            var w = new MeshWorld(); w.AddBox(new Vector3(0, -.5f, 0), new Vector3(300, 1, 300), SurfaceType.Grass); w.AddBox(new Vector3(0, 5, 60), new Vector3(8, 14, .6f), SurfaceType.Bark); var h = new Vector3(0, 1.55f, 0); var shots = new List<object>(); float dt = 1 / 72f; var p = New(); var feet = new Feeler { World = w }; var l = LegTests.New();
+            float[] V(Vector3 v) => new[] { v.x, v.y, v.z }; float[] Q(Quaternion q) => new[] { q.x, q.y, q.z, q.w };
+            void Play(Vector3 from, int frames, float ground, Func<int, DesktopIntent> play, params (int at, string name)[] take)
+            {
+                var s = new ArmLocomotionSolver(w, new LocomotionTuning()); var d = new DesktopHandSimulator(w); s.Teleport(from, Quaternion.identity, new LocomotionInput { Head = h, LeftHand = h + new Vector3(-.2f, -.4f, .3f), RightHand = h + new Vector3(.2f, -.4f, .3f) }); p.Reset(); l.Reset(); int hip = (int)ApeBone.Hips;
+                for (int i = 0; i < frames; i++)
+                {
+                    s.Step(d.Tick(play(i), s, dt), dt); p.Solve(From(s, ground, ground < -1 ? .35f : .1f), dt); l.Solve(p.Position[hip], p.Turn[hip], p.Bind[hip], p.Turn[0], s.Velocity, feet, dt);
+                    foreach (var t in take) if (t.at == i) { var o = new Vector3(s.HeadPosition.x, 0, s.HeadPosition.z); shots.Add(new { t.name, pos = p.Position.Select(v => V(v - o)).ToArray(), rot = p.Turn.Select(Q).ToArray(), legs = l.Position.Select(v => V(v - o)).ToArray(), turns = l.Turn.Select(Q).ToArray(), wall = 59.7f - o.z }); }
+                }
+            }
+            Play(new Vector3(0, .8f, 0), 560, 0f, i => new DesktopIntent { Look = Vector3.forward, AimDistance = 4 }, (80, "idle"), (550, "rest"));
+            Play(new Vector3(0, .8f, 0), 460, 0f, i => new DesktopIntent { Move = new Vector2(0, i < 60 ? 0 : 1), Sprint = i > 200, Jump = i >= 340 && i < 350, Look = Vector3.forward, AimDistance = 4 }, (150, "walk_a"), (158, "walk_b"), (290, "run_a"), (298, "run_b"), (352, "jump"), (372, "fall"));
+            Play(new Vector3(0, .8f, 59.1f), 260, -100, i => new DesktopIntent { Move = new Vector2(0, 1), Look = new Vector3(0, .6f, .8f), AimDistance = .4f }, (170, "climb_a"), (184, "climb_b"));
             File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("LARP_CACHE") ?? Path.GetTempPath(), "poses.json"), JsonSerializer.Serialize(new { bones = Enum.GetNames(typeof(ApeBone))[..^1], shots }));
         }
     }

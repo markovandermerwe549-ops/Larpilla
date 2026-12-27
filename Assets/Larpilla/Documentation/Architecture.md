@@ -13,7 +13,7 @@ console program without Unity. Around it sits a thin layer that reads controller
 | `Core` | Settings, profile, surface types, layers, the service interfaces and their offline stand-ins |
 | `Locomotion` | `ArmLocomotionSolver` and its tuning. `DesktopHandSimulator` moves two arms from a keyboard |
 | `Player` | `LocalPlayer` (rig, camera, solver), input for headset and desk, PhysX behind the solver, `ModePresenter` |
-| `Characters` | `ApePoser` (inverse kinematics, no engine) and `ApeAvatar` (bones, face, detail levels) |
+| `Characters` | `ApePoser` (inverse kinematics, no engine) and `ApeAvatar` (bones, face, detail levels). `LegPoser` (steps, dangling, no engine) and `ApeLegs` move the clip-on legs, which the ape itself knows nothing about |
 | `GameModes` | One class per mode on top of `GameMode`. They see players, times and events, nothing else |
 | `Networking` | `Protocol`: poses, interpolation, movement checks. `Room`: host, client, passes, the creature's mind. The rest joins them to Netcode |
 | `Online` | Unity Cloud: accounts, rooms, friends, voice. Define `LARPILLA_OFFLINE` to build without it |

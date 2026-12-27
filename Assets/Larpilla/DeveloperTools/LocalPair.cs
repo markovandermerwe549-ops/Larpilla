@@ -18,7 +18,7 @@ namespace Larpilla.DeveloperTools
     /// </summary>
     public sealed class LocalPair : MonoBehaviour
     {
-        string host, join, room, then; float next, modeAt = -1f, thenAt = -1f; bool started; LocalPlayer player;
+        string host, join, room, then; float next, modeAt = -1f, thenAt = -1f, again; bool started; LocalPlayer player;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Begin()
@@ -35,9 +35,10 @@ namespace Larpilla.DeveloperTools
             if (!started)
             {
                 if (room != null && !session.Available) return; started = true; player.Drive(new Stroll(player.World, host != null ? 38f : -52f)); next = Time.unscaledTime + 0.5f;
-                if (host != null) Services.Diagnostics.HostLocal(); else if (join != null) Services.Diagnostics.JoinLocal(join.Length > 0 ? join : "127.0.0.1"); else if (room.Length > 0) session.JoinPrivate(room); else session.JoinPublic();
+                if (host != null) Services.Diagnostics.HostLocal(); else if (join == null) { if (room.Length > 0) session.JoinPrivate(room); else session.JoinPublic(); }
                 if (host != null && Enum.TryParse(host, true, out GameModeId mode)) { wanted = mode; modeAt = Time.unscaledTime + 6f; }
             }
+            if (join != null && Services.Roster.Players.Count > 0) again = Time.unscaledTime + 25f; else if (join != null && Time.unscaledTime > again) { again = Time.unscaledTime + 25f; Services.Diagnostics.JoinLocal(join.Length > 0 ? join : "127.0.0.1"); } // a slow machine may miss the first try
             if (thenAt > 0f && Time.unscaledTime > thenAt) { thenAt = -1f; if (then.Length > 0) session.JoinPrivate(then); else session.Leave(); }
             if (modeAt > 0f && Time.unscaledTime > modeAt) { modeAt = -1f; ModeView.Choose(wanted); }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; var s = new StringBuilder("PAIR|"); string N(float f) => f.ToString("0.000", CultureInfo.InvariantCulture); string V(Vector3 v) => N(v.x) + "," + N(v.y) + "," + N(v.z);

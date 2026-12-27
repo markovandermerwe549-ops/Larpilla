@@ -23,6 +23,8 @@ Light comes from fixtures you can see, falls off into shadow, and every space ha
 
 **The ape has no legs.** It is a plush toy come alive: a round head, big glossy eyes, a stitched belly, a pompom tail, and two fingers and a thumb on each hand. It sits on a soft, round base, and everything else is done by two long arms.
 
+**Legs are something it wears.** Short, soft, three fat toes to go with the three fingers, and a sewn-on sole like the belly patch. They clip on over the round base, in the same fur, and carry nobody.
+
 **Signal colour.** Red, from the one alarm lamp. Teal marks the way up.
 
 **Rule.** No default grey material, no untextured primitive, no scattered prop without a gameplay reason.
