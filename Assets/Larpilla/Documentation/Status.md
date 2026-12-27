@@ -54,4 +54,4 @@ only while somebody can see its screen or it is filming.
 | Voice | Travels in the room's own connection, packed with Opus. Positional, mute, volume, push-to-talk, noise gate, mouth movement |
 | Modes | Casual, Infection, Tag, Freeze Tag, Hunt, Hide and Seek, Floor Is Lava, Sandbox. Horror and Parkour are in the code but need maps this version does not have, so nobody can pick them |
 | Cosmetics | 36 pieces and the legs on three stands, try-on, mirror |
-| Safety | Mute, block, report, kick, suspensions, bans, name filter, personal space. Reports are stored in Cloud Save; there is no moderation website |
+| Safety | Mute, block, report, kick, suspensions, bans, name filter, personal space. Reports, suspensions and bans need the backend from [Online.md](Online.md) to be deployed, which has not happened yet: until then REPORT only mutes the player for you. There is no moderation website |
