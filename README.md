@@ -27,7 +27,16 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 | Press buttons and keys | Put the dot on them and **click** (or **F**) |
 | Menu | **Tab** or **Esc** |
 
-**The PC version is still 0.10.3.** It has no Grid yet and cannot join players who have 0.11 on their headset.
+**The PC version is still 0.10.3.** It has no Grid yet and cannot join players who have a newer version on their headset.
+
+**New in 0.11.1: the room is whole again, and typing works**
+
+- Parts of the room were missing or came and went, depending on where you looked. Fixed.
+- **You press with the finger you see.** Until now an invisible spot six centimetres beside it did the pressing, so every key and
+  every button missed. The finger stretches out by itself near buttons, and the key under it lights up.
+- The computer and its keys are a quarter bigger. Typing no longer pushes you away from it.
+- Sharper on Quest 2: it no longer pays for shadows it does not show.
+- For the owner: a [panel for your computer](Tools/OwnerPanel/owner_panel.py) that makes owner codes of ten letters.
 
 **New in 0.11.0: the Grid (beta)**
 

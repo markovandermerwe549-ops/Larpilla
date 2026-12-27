@@ -41,7 +41,7 @@ namespace Larpilla.Player
         /// <summary>From the middle of a hand to the tip of its finger.</summary>
         public static readonly Vector3 FingerTip = new Vector3(0f, -0.012f, 0.085f);
         /// <summary>Where the index finger points from, for pressing things.</summary>
-        public Vector3 Fingertip(bool left) => (left ? Body.Left.Position : Body.Right.Position) + (left ? LeftHandRotation : RightHandRotation) * FingerTip;
+        public Vector3 Fingertip(bool left) => avatar.IndexTip(left);
 
         /// <summary>Which way a pistol in this hand points.</summary>
         public Quaternion Aim(bool left) { var q = left ? Frame.LeftAim : Frame.RightAim; return Body.Yaw * (q.x == 0f && q.y == 0f && q.z == 0f && q.w == 0f ? left ? Frame.LeftRotation : Frame.RightRotation : q); }
@@ -122,8 +122,8 @@ namespace Larpilla.Player
             ApplyTuning();
             if (Frame.Turn != 0f) Body.Turn(Frame.Turn);
             if (Frame.Recenter) Recenter();
-            Body.HandsLocked = Held;
-            Body.Step(Frame.Pose, dt);
+            Body.HandsLocked = Held; var pose = Frame.Pose; if (Input.IsVR) for (int h = 0; h < 2; h++) { Vector3 tip = Fingertip(h == 0); near[h] = !Physics.Grabber.Holding(h) && (UI.PressButton.Near(tip) || UI.PressSlider.Close(tip)); } pose.LeftFree |= near[0]; pose.RightFree |= near[1]; // a hand at a panel points; it does not push its owner away
+            Body.Step(pose, dt);
             trackingSpace.SetPositionAndRotation(Body.Origin, Body.Yaw);
             if (!Input.IsVR) eyes.transform.SetLocalPositionAndRotation(Frame.Pose.Head, Frame.HeadRotation);
 
@@ -146,11 +146,15 @@ namespace Larpilla.Player
                 Left = Body.Left.Position, Right = Body.Right.Position, LeftRotation = LeftHandRotation, RightRotation = RightHandRotation,
                 LeftFingers = Frame.LeftFingers, RightFingers = Frame.RightFingers, LeftTouching = Body.Left.Touching, RightTouching = Body.Right.Touching, Voice = VoiceLevel, Face = Face
             };
-            Plant(0, Body.Left, ref show.LeftRotation, ref show.Left); Plant(1, Body.Right, ref show.RightRotation, ref show.Right);
+            Point(0, ref show.LeftFingers); Point(1, ref show.RightFingers); Plant(0, Body.Left, ref show.LeftRotation, ref show.Left); Plant(1, Body.Right, ref show.RightRotation, ref show.Right);
             if (holding[0].on) { show.LeftRotation = holding[0].turn; show.Left += holding[0].shift; show.LeftFingers = holding[0].fingers; holding[0].on = false; }
             if (holding[1].on) { show.RightRotation = holding[1].turn; show.Right += holding[1].shift; show.RightFingers = holding[1].fingers; holding[1].on = false; }
             avatar.Show(show, Time.deltaTime);
         }
+
+        readonly bool[] near = new bool[2]; readonly float[] pointing = new float[2];
+        /// <summary>Next to something to press the index finger stretches out by itself, whatever the other fingers do.</summary>
+        void Point(int h, ref FingerPose f) { pointing[h] = Mathf.MoveTowards(pointing[h], near[h] ? 1f : 0f, Time.deltaTime * 9f); if (pointing[h] > 0f) f = FingerPose.Lerp(f, new FingerPose { Index = 0f, Grip = 1f, Thumb = 1f }, pointing[h]); }
 
         readonly float[] flat = new float[2]; readonly Vector3[] against = { Vector3.up, Vector3.up };
         /// <summary>A palm that touches something lies flat on it, however the wrist is turned.</summary>

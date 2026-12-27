@@ -10,6 +10,7 @@ namespace Larpilla.UI
     /// A knob on a track that follows whichever finger is on it. Local +Z faces the player and the value grows to the
     /// reader's right. No button to hold: touch the track anywhere and slide.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public sealed class PressSlider : MonoBehaviour
     {
         [Tooltip("Travel of the knob and height of the lane a finger may use, in metres.")] public float length = 0.3f, lane = 0.07f;
@@ -45,7 +46,10 @@ namespace Larpilla.UI
         public void Set(int value) { Value = Mathf.Clamp(value, 0, max); Place(); }
         void Place() { if (knob != null) knob.localPosition = UiKit.At(new Vector3((Value / (float)max - 0.5f) * length, 0f, knob.localPosition.z)); }
 
-        void Update()
+        /// <summary>Whether a finger is close enough to some slider to mean it.</summary>
+        public static bool Close(Vector3 tip) { foreach (var s in All) { Vector3 q = s.transform.InverseTransformPoint(tip); if (q.z > -0.20f && q.z < 0.13f && Mathf.Abs(q.y) < s.lane * 0.5f + 0.05f && Mathf.Abs(q.x) < s.length * 0.5f + 0.08f) return true; } return false; }
+
+        void LateUpdate()
         {
             var p = LocalPlayer.Instance; if (p == null || p.Body == null || p.Input is DesktopPlayerInput) return; // a mouse drags it instead
             if (hand >= 0 && !On(p, hand, 1.6f)) { hand = -1; Sfx.Play("click", transform.position, 0.35f, 1.3f, 5f); Released?.Invoke(); }

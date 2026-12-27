@@ -897,7 +897,7 @@ Camera:
   m_AllowMSAA: 1
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
+  m_OcclusionCulling: 0
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
 --- !u!81 &500266458034341549
@@ -973,12 +973,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 1c488c0a-a508-48af-b8a7-cf696435e9a9
+      m_Id: 2ed46909-fab1-4899-a442-df8859d8e9df
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 7e07cf83-4c93-4b4c-9a12-be5469c7d61b
+        m_Id: 334600a6-09c9-4279-8d5a-f745b0e41d11
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -994,12 +994,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 6ba5c6c1-8593-4d16-95e9-2ddf14e23666
+      m_Id: ceeb9332-6aa4-470f-867c-bc7808018f7c
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 18487f4c-057a-41ba-9119-eb6984a449fa
+        m_Id: 57cab730-bb74-49eb-87cf-4406178f4a95
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -1015,12 +1015,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 1d1084f9-d404-406f-8dc2-c592c81aea1d
+      m_Id: 8789f08c-9f7c-4b54-aeae-89e6efad5223
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 9eff7926-63cb-4075-a60c-5db3efc74fae
+        m_Id: 3f50d84d-1c87-495b-bf8d-a65e3c7578c2
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -1034,7 +1034,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 310e52d0-ca06-4985-b901-230b5c0e27de
+    m_Id: db34aa78-80ef-4157-9926-a18bb0f9b484
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1044,7 +1044,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 5333fb41-843f-4f60-a6e9-63c61bfdecc4
+    m_Id: 2fd48fc3-79bc-461b-95ff-ce007bad85cb
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []

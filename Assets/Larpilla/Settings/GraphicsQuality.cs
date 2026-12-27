@@ -36,6 +36,7 @@ namespace Larpilla
             Shadows = q == QualityLevel.High; basis = q == QualityLevel.Low ? 0.85f : q == QualityLevel.Medium ? 1f : Application.isMobilePlatform ? 1.1f : 1.25f; scale = Mathf.Min(scale, basis); if (slow <= 0f) scale = basis;
             QualitySettings.lodBias = q == QualityLevel.Low ? 0.8f : q == QualityLevel.Medium ? 1.1f : 1.6f; QualitySettings.vSyncCount = XRSettings.isDeviceActive ? 0 : 1;
             if (q == QualityLevel.Low) Shader.EnableKeyword("LARP_LOW"); else Shader.DisableKeyword("LARP_LOW");
+            if (Shadows) Shader.EnableKeyword("LARP_SHADOWS"); else Shader.DisableKeyword("LARP_SHADOWS");
             Scale = XRSettings.isDeviceActive ? scale : 1f;
             SubsystemManager.GetSubsystems(displays); foreach (var d in displays) if (d.running) d.foveatedRenderingLevel = s.foveation / 3f;
             float hz = s.refreshRate > 0 ? s.refreshRate : DefaultRate; if (hz > 0f && hz != asked && RequestRefreshRate(hz)) asked = hz;

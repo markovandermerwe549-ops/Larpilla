@@ -39,13 +39,5 @@ namespace Larpilla.EditorTools
             var dust = Forge.Particles(Forge.Child(titles.transform, "Dust", stage + Vector3.up, layer: Layers.Stage), Forge.Glow("M_TitleDust", "T_Glow", new Color(0.25f, 0.55f, 0.5f), 0.3f, 30f), 0, 9f, 7f, 0.035f, 0.03f, 80, Color.white); Forge.Emit(dust, ParticleSystemShapeType.Box, new Vector3(9f, 4f, 9f)); Forge.Wander(dust, 0.25f, 0.3f);
             Forge.Folder(Forge.Scenes); EditorSceneManager.SaveScene(scene, Path);
         }
-
-        /// <summary>One set of occlusion data for all scenes, because Unity only ever uses one at a time.</summary>
-        public static void Occlude()
-        {
-            var first = EditorSceneManager.OpenScene(Path, OpenSceneMode.Single); foreach (string map in MapStreamer.All) EditorSceneManager.OpenScene(Forge.Scenes + map + ".unity", OpenSceneMode.Additive);
-            EditorSceneManager.SetActiveScene(first); StaticOcclusionCulling.smallestOccluder = 3.5f; StaticOcclusionCulling.smallestHole = 0.35f; StaticOcclusionCulling.backfaceThreshold = 100f; if (!StaticOcclusionCulling.Compute()) Debug.LogWarning("Occlusion culling was not baked. The game still runs, it just draws more than it needs to.");
-            EditorSceneManager.SaveOpenScenes(); EditorSceneManager.OpenScene(Path, OpenSceneMode.Single);
-        }
     }
 }

@@ -24,9 +24,9 @@ namespace Larpilla.Tests
         }
         [Test] public void TheOwnersNameNeedsTheOwnerCode()
         {
-            var (t, f) = New(); Type(t, "popvr"); t.Press(TerminalKey.Enter); Assert.AreEqual(TerminalField.Owner, t.Field); StringAssert.Contains("OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName); Type(t, "abc"); Assert.AreEqual("***", t.NameLine, "nobody reads it over your shoulder"); t.Press(TerminalKey.Enter); StringAssert.Contains("16", t.HelpLine);
-            for (int i = 0; i < 3; i++) t.Press(TerminalKey.Delete); Type(t, "WRONGWRONGWRONG1"); t.Press(TerminalKey.Enter); StringAssert.Contains("NOT THE OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName);
-            Type(t, "abcd-2345-efgh-6789-xx"); Assert.AreEqual(16, t.Typed.Length); t.Press(TerminalKey.Enter); Assert.AreEqual("POPVR", f.PlayerName); StringAssert.Contains("BOSS", t.HelpLine); Assert.AreEqual(TerminalField.Name, t.Field); Assert.AreEqual("POPVR", t.NameLine);
+            var (t, f) = New(); Type(t, "popvr"); t.Press(TerminalKey.Enter); Assert.AreEqual(TerminalField.Owner, t.Field); StringAssert.Contains("OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName); Type(t, "abc"); Assert.AreEqual("**C", t.NameLine, "the last letter shows, the rest is nobody's business"); t.Press(TerminalKey.Enter); StringAssert.Contains("10", t.HelpLine);
+            for (int i = 0; i < 3; i++) t.Press(TerminalKey.Delete); Type(t, "WRONGWRONGWRONG1"); t.Press(TerminalKey.Enter); StringAssert.Contains("NO OWNER CODE", t.HelpLine); Assert.AreEqual("MONKEY1", f.PlayerName);
+            Type(t, "SHORTCODE2"); t.Press(TerminalKey.Enter); StringAssert.Contains("NO OWNER CODE", t.HelpLine, "ten letters are enough to be asked"); Type(t, "abcd-2345-efgh-6789-xx"); Assert.AreEqual(16, t.Typed.Length); t.Press(TerminalKey.Enter); Assert.AreEqual("POPVR", f.PlayerName); StringAssert.Contains("BOSS", t.HelpLine); Assert.AreEqual(TerminalField.Name, t.Field); Assert.AreEqual("POPVR", t.NameLine);
         }
         [Test] public void AnybodyElseJustPicksAnotherName() { var (t, f) = New(); t.AskOwner("POPVR"); t.Press(TerminalKey.Name); Assert.AreEqual(TerminalField.Name, t.Field); Type(t, "KIWI"); t.Press(TerminalKey.Enter); Assert.AreEqual("KIWI", f.PlayerName); t.AskOwner("POPVR"); t.Press(TerminalKey.Code); Type(t, "ROOM7"); Assert.AreEqual("ROOM7", t.CodeLine); }
         [Test] public void NamesNeverGrowTooLong() { var (t, _) = New(); Type(t, new string('A', 40)); Assert.AreEqual(NameFilter.MaxLength, t.Typed.Length); }

@@ -12,7 +12,8 @@ float4 _LarpSun;       // xyz direction toward the sun
 half4 _LarpSkyTop, _LarpSkyLow;
 
 // Moving things shade the baked world where the hardware allows it. Off, this costs nothing.
-#if defined(_MAIN_LIGHT_SHADOWS)
+#if defined(LARP_SHADOWS)
+#define _MAIN_LIGHT_SHADOWS 1
 #define _SHADOWS_SOFT 1
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 half _LarpShadow; // how dark a shadow may get in this map

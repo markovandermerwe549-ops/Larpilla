@@ -55,7 +55,8 @@ It stands above their head and on the player board, in every room.
 | CO-OWNER | The same, and admins have to listen as well |
 | BETA TESTER, and roles the owner made up | For show |
 
-The owner types the name **POPVR123567** on the computer. It asks for the owner code, once on every device. Then a board
+The owner types the name **POPVR123567** on the computer. It asks for an owner code, once on every device: ten letters and numbers
+from `Tools/OwnerPanel/owner_panel.py` (see [Online.md](Online.md)), or the long master code itself. Then a board
 appears on the wall between the players and the camera, which nobody else can see: everybody in the room with a **BAN** button,
 a page for each person to give roles, **ROLES** to make your own, and **LIST** to take roles and bans back.
 Nobody else can use that name, or one that looks like it.

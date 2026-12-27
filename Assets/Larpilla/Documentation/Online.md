@@ -52,9 +52,12 @@ These work without any backend. `Networking/Room/Passport.cs`, `Decree.cs` and `
 
 - Every device makes itself a key (Ed25519) the first time it runs. At the door the host asks a random question and the game
   signs it, so nobody can pretend to be somebody else.
-- The owner has a second key, worked out from the **owner code**. The game only knows the public half, in
-  `Resources/OwnerKey.txt`. Make a code of your own with `python3 Tools/make_owner_code.py ~/OWNER_CODE.txt`. Whoever knows the
-  code is the owner. A new code ends the old one and everything that was signed with it.
+- The owner has a second key, worked out from the secret **master code**. The game only knows the public half, in
+  `Resources/OwnerKey.txt`. Make a master code of your own with `python3 Tools/make_owner_code.py ~/OWNER_CODE.txt`. A new one
+  ends the old one and everything that was signed with it.
+- `Tools/OwnerPanel/owner_panel.py` is a window that makes short **owner codes** from the master code, a hundred different ones.
+  `OwnerKey.txt` holds a small locked box for each, with the owner's key inside; the right code opens it. So codes work without
+  internet and without building the game again. Whoever has one of them is the owner. Only a new master code ends them.
 - A role or a ban is a short note about one player, signed by the owner. Players carry their own role with them. Bans are
   passed on from game to game, and every host checks the signature before it lets anybody in. The newest note counts.
 - Orders from mods, admins and co-owners are signed too, and a role never reaches people of the same rank or above.

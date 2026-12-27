@@ -61,7 +61,7 @@ namespace Larpilla.EditorTools
             foreach (var kv in Forge.Meshes(j.Folder + name + ".fbx"))
             {
                 bool leaf = kv.Key.StartsWith("Foliage"), water = kv.Key.StartsWith("Water"); var g = Forge.Child(parent, kv.Key, layer: water ? 4 : 0); var r = Forge.Skin(g, kv.Value, leaf ? leaves : water ? Water(name, kv.Key) : ground);
-                if (water) continue; j.Pulsing.Add(r); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccludeeStatic | (leaf ? 0 : StaticEditorFlags.OccluderStatic)); if (!leaf) { if (any) all.Encapsulate(r.bounds); else { all = r.bounds; any = true; } }
+                if (water) continue; j.Pulsing.Add(r); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ReflectionProbeStatic); if (!leaf) { if (any) all.Encapsulate(r.bounds); else { all = r.bounds; any = true; } }
             }
             // The art pipeline and Unity must agree about axes and scale, or nothing below lands where it should.
             if (!any || !all.Intersects(j.Map.Bounds) || (all.center - j.Map.Bounds.center).magnitude > j.Map.Bounds.extents.magnitude * 0.5f) throw new InvalidOperationException($"{name}: imported meshes span {all}, but the layout expects {j.Map.Bounds}. Check the FBX import settings (scale 1, no axis conversion).");
@@ -106,7 +106,7 @@ namespace Larpilla.EditorTools
         static readonly Dictionary<string, Action<Job, MapMark>> Kinds = new Dictionary<string, Action<Job, MapMark>>
         {
             ["spawn"] = null, ["entry"] = null, ["shop"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, // the last two are placed all at once, from the same facts the host uses
-            ["computer"] = (j, m) => Put(j, m, "Computer"), ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["gridboard"] = (j, m) => { var b = Put(j, m, "GridBoard").GetComponent<GridBoard>(); b.size = Size(m); b.leave = m.index == 1; }, ["target"] = (j, m) => Put(j, m, "PracticeTarget"), ["gridcube"] = (j, m) => Put(j, m, "GridCube"), ["music"] = Music,
+            ["computer"] = (j, m) => Put(j, m, "Computer").transform.localScale = Vector3.one * 1.25f, /* keys as wide as an ape's finger wants them */ ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index < 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["gridboard"] = (j, m) => { var b = Put(j, m, "GridBoard").GetComponent<GridBoard>(); b.size = Size(m); b.leave = m.index == 1; }, ["target"] = (j, m) => Put(j, m, "PracticeTarget"), ["gridcube"] = (j, m) => Put(j, m, "GridCube"), ["music"] = Music,
             ["ownerwall"] = (j, m) => Empty(j, m, "Owner Wall").AddComponent<OwnerWall>().size = Size(m),
             ["scoreboard"] = (j, m) => Put(j, m, "Scoreboard").GetComponent<Scoreboard>().size = Size(m), ["arcade"] = (j, m) => Put(j, m, "ReflexWall").GetComponent<ReflexWall>().size = Size(m),
             ["stand"] = (j, m) => Put(j, m, "ShopStand").GetComponent<ShopStand>().index = m.index, ["campfire"] = (j, m) => Put(j, m, "Campfire"), ["hearth"] = (j, m) => Put(j, m, "Hearth"),

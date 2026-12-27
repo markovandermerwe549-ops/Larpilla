@@ -53,8 +53,8 @@ namespace Larpilla.Tests
 
             for (int ch = 0; ch < 3; ch++)
             {
-                var s = pc.Slider(ch); Transform k = s.transform; Vector3 n = k.forward, right = -k.right; float x = (s.Value / 255f - 0.5f) * s.length; Vector3 from = k.position + right * x; me.Reach(1, from + n * 0.08f, -n, k.up); yield return me.Arrive(1); me.Reach(1, from + n * 0.01f, -n, k.up, 0.8f); yield return me.Arrive(1); Assert.IsTrue(s.Held);
-                foreach (float to in new[] { 1f, 0f, ch == 1 ? 1f : 0f }) { me.Reach(1, k.position + right * ((to - 0.5f) * s.length) + n * 0.01f, -n, k.up, 0.5f); yield return me.Arrive(1); Assert.AreEqual(Mathf.RoundToInt(to * 255f), ch == 0 ? profile.furR : ch == 1 ? profile.furG : profile.furB, 1f, "slider " + "RGB"[ch]); }
+                var s = pc.Slider(ch); Transform k = s.transform; Vector3 n = k.forward, right = -k.right; float x = (s.Value / 255f - 0.5f) * s.length * k.lossyScale.x; Vector3 from = k.position + right * x; me.Reach(1, from + n * 0.08f, -n, k.up); yield return me.Arrive(1); me.Reach(1, from + n * 0.01f, -n, k.up, 0.8f); yield return me.Arrive(1); Assert.IsTrue(s.Held);
+                foreach (float to in new[] { 1f, 0f, ch == 1 ? 1f : 0f }) { me.Reach(1, k.position + right * ((to - 0.5f) * s.length * k.lossyScale.x) + n * 0.01f, -n, k.up, 0.5f); yield return me.Arrive(1); Assert.AreEqual(Mathf.RoundToInt(to * 255f), ch == 0 ? profile.furR : ch == 1 ? profile.furG : profile.furB, 1f, "slider " + "RGB"[ch]); }
                 me.Reach(1, k.position + n * 0.12f, -n, k.up); yield return me.Arrive(1); Assert.IsFalse(s.Held);
             }
             yield return Wait(0.5f); Assert.AreEqual((0, 255, 0), (profile.furR, profile.furG, profile.furB)); Assert.Greater(me.Buzzes, 20, "You can feel it."); Assert.IsEmpty(errors, string.Join("\n", errors.Take(5)));
@@ -68,7 +68,7 @@ namespace Larpilla.Tests
             Keep("camera"); Assert.IsNotNull(pad.Picture, "The screen shows nothing."); Assert.Greater(Brightness(pad.Picture), 12f, "The screen is black.");
 
             // take it by a handle, carry it, let go: it stays where it was left
-            Vector3 handle = home + pad.transform.right * 0.25f; me.Reach(0, handle + face.normalized * 0.30f, -face.normalized, Vector3.up); yield return me.Arrive(0); me.Reach(0, handle + face.normalized * 0.10f, -face.normalized, Vector3.up); yield return me.Arrive(0); me.Grip(0, true); yield return Wait(0.15f); Vector3 grip = p.Body.Left.Position; bool seenGrab = p.Frame.LeftGrab; me.Reach(0, handle + face.normalized * 0.10f + new Vector3(0f, 0.12f, 0f) + face.normalized * 0.10f, -face.normalized, Vector3.up, 1f); yield return me.Arrive(0);
+            Vector3 handle = home + pad.transform.right * 0.25f; me.Grasp(0, handle + face.normalized * 0.30f, -face.normalized, Vector3.up); yield return me.Arrive(0); me.Grasp(0, handle + face.normalized * 0.10f, -face.normalized, Vector3.up); yield return me.Arrive(0); me.Grip(0, true); yield return Wait(0.15f); Vector3 grip = p.Body.Left.Position; bool seenGrab = p.Frame.LeftGrab; me.Grasp(0, handle + face.normalized * 0.10f + new Vector3(0f, 0.12f, 0f) + face.normalized * 0.10f, -face.normalized, Vector3.up, 1f); yield return me.Arrive(0);
             Vector3 carried = pad.transform.position; Assert.Greater((carried - home).magnitude, 0.10f, $"It did not come along. The hand closed at {pad.transform.InverseTransformPoint(grip):0.00} of the pad, holding something else: {Physics.Grabber.Holding(0)}, grab seen: {seenGrab}"); me.Grip(0, false); yield return Wait(0.1f); me.Reach(0, stand + new Vector3(0f, -0.2f, 0f) + p.Body.Yaw * new Vector3(-0.3f, 0f, 0.1f), p.Body.Yaw * Vector3.forward, Vector3.up); yield return Wait(0.4f);
 
             foreach (CameraView v in Enum.GetValues(typeof(CameraView))) { pad.View = v; yield return Wait(0.3f); Assert.Greater(Brightness(pad.Picture), 12f, v + " is black."); } pad.View = CameraView.Selfie;

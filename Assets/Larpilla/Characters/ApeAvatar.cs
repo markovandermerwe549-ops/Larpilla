@@ -147,6 +147,11 @@ namespace Larpilla.Characters
             return state == 3 ? 1f : Mathf.Max(lid, state == 2 ? 0.15f : 0f);
         }
 
+        /// <summary>Where the index finger ends, as it is drawn right now. People press things with the finger they see.</summary>
+        public Vector3 IndexTip(bool left) { int b = (int)(left ? ApeBone.Index3_L : ApeBone.Index3_R); return Poser.Position[b] + Poser.Turn[b] * ((Poser.Bind[b] - Poser.Bind[b - 1]) * FingerEnd); }
+        /// <summary>How far the end of the finger lies beyond its last joint, in steps from the joint before. Measured on the model: 4.8 centimetres.</summary>
+        const float FingerEnd = 1.37f;
+
         /// <summary>The mouth was modelled half open. Twice that is as wide as a face can go, and that is how apes talk.</summary>
         const float Wide = 2f;
         void Express(in RigSnapshot s, float dt)

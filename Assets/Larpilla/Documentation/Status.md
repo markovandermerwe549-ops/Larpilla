@@ -25,6 +25,9 @@
 - **Two headsets have not met yet.** Accounts, rooms and codes were tested against Unity's real servers (above), but the machine used for testing cannot reach Unity's relay, which carries the movement between homes. There the copies talked to each other directly.
 - **Voice has not been heard by a person.** Three copies hummed a different note each, and each was measured to hear the other two and not itself. A real microphone, echo from the headset's speakers, and what it sounds like are untested.
 - **Nobody has heard the sounds.** They were generated and measured (levels, clipping, loop seams), not listened to.
+- **Two bugs that only a headset showed.** Pieces of the room were hidden, and buttons were pressed by a spot beside the visible
+  finger. Both were found in 0.11.0 by a player and measured here: 20% of 420 random views lacked something, and a shaky typist who
+  aims with the visible finger got 98 of 110 keys wrong. Now it is 0 of 420 and 0 of 110. Nobody has tried that in a headset yet.
 - **Movement feel** has been tuned by numbers. It needs hands.
 - **The PC download is still 0.10.3.** At a desk a click on the computer can push you back a little, so that the next click misses its key.
 - **The LIV SDK is not in here.** The camera is the game's own. LIV gives its SDK only to registered developers, per game.

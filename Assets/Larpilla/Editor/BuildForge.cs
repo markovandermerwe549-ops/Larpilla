@@ -22,7 +22,7 @@ namespace Larpilla.EditorTools
         public static void Assemble()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return; if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            var steps = new (string say, Action run)[] { ("Project settings", ProjectForge.All), ("Prefabs", PrefabForge.All), ("Maps", MapForge.All), ("First scene", BootForge.Build), ("Occlusion culling", BootForge.Occlude), ("Scene list", Scenes), ("Final check", () => Audit.Run()) };
+            var steps = new (string say, Action run)[] { ("Project settings", ProjectForge.All), ("Prefabs", PrefabForge.All), ("Maps", MapForge.All), ("First scene", BootForge.Build), ("Scene list", Scenes), ("Final check", () => Audit.Run()) };
             var clock = System.Diagnostics.Stopwatch.StartNew(); Forge.Forget();
             try
             {

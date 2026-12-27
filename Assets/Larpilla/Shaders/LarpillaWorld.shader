@@ -38,7 +38,7 @@ Shader "Larpilla/World"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile _ LARP_LOW
-            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ LARP_SHADOWS // a word of our own: the build throws out the version without Unity's
 
             struct Attributes
             {
