@@ -10,6 +10,7 @@
     <Compile Include="../../Assets/Larpilla/Economy/*.cs" />
     <Compile Include="../../Assets/Larpilla/Fishing/Rules/*.cs" />
     <Compile Include="../../Assets/Larpilla/Training/Rules/*.cs" />
+    <Compile Include="../../Assets/Larpilla/Arcade/Rules/*.cs" />
     <Compile Include="../../Assets/Larpilla/Locomotion/*.cs" Exclude="../../Assets/Larpilla/Locomotion/Unity/**" />
     <Compile Include="../../Assets/Larpilla/GameModes/*.cs" />
     <Compile Include="../../Assets/Larpilla/Networking/Protocol/*.cs" />

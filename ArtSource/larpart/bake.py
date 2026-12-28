@@ -128,7 +128,7 @@ def collision(k):
 
 def load(name):
     """Builds a map, or reuses the last build if none of the code it depends on has changed."""
-    import hashlib, pickle, glob; m = importlib.import_module(f'larpart.maps.{name.lower()}'); here = os.path.dirname(__file__); dep = [f'{here}/{x}.py' for x in ('kit', 'props', 'nature', 'sdf', 'signs')] + sorted(glob.glob(f'{here}/maps/*.py') if name.lower() not in ('forest', 'lake', 'plaza') else [f'{here}/maps/{name.lower()}.py'] + [f'{here}/maps/yard.py'] * (name.lower() == 'plaza')); h = hashlib.sha1(b''.join(open(f, 'rb').read() for f in dep)).hexdigest(); f = f'{WORK}/{name}/kit.pkl'
+    import hashlib, pickle, glob; m = importlib.import_module(f'larpart.maps.{name.lower()}'); here = os.path.dirname(__file__); dep = [f'{here}/{x}.py' for x in ('kit', 'props', 'nature', 'sdf', 'signs')] + sorted(glob.glob(f'{here}/maps/*.py') if name.lower() not in ('forest', 'lake', 'plaza') else [f'{here}/maps/{name.lower()}.py'] + [f'{here}/maps/{x}.py' for x in ('yard', 'arcade')] * (name.lower() == 'plaza')); h = hashlib.sha1(b''.join(open(f, 'rb').read() for f in dep)).hexdigest(); f = f'{WORK}/{name}/kit.pkl'
     if os.path.exists(f):
         try:
             hh, k = pickle.load(open(f, 'rb'))

@@ -138,6 +138,23 @@ namespace Larpilla.Economy
             Count(Stat.Runs); if (res.Record && !res.First) Count(Stat.RunRecords); res.Xp = 8 + pay / 5 + (res.First ? pay : 0) + (res.NewMedal ? pay / 2 * medal : 0); Learn(res.Xp); Touch(); return res;
         }
 
+        // ---- the arcade --------------------------------------------------------------------------------------------
+
+        public ScoreRecord ScoreOf(string machine) { foreach (var r in Save.arcade) if (r.id == machine) return r; return new ScoreRecord { id = machine }; }
+        /// <summary>A finished game on a machine. grade: 0 played, 1 played well, 2 played very well.</summary>
+        public RunResult Played(string machine, string name, int score, int pay, int grade)
+        {
+            int i = Array.FindIndex(Save.arcade, r => r.id == machine); if (i < 0) { Array.Resize(ref Save.arcade, Save.arcade.Length + 1); i = Save.arcade.Length - 1; Save.arcade[i] = new ScoreRecord { id = machine }; }
+            var had = Save.arcade[i]; var res = new RunResult { First = had.times == 0, Before = had.best, Record = score > had.best }; had.times++; if (res.Record) had.best = score; Save.arcade[i] = had; if (pay > 0) res.Bux = Bank.Pay(pay, Why.Game, name); for (int g = 1; g <= grade; g++) res.Bux += Bank.Pay(g * 40, Why.Achievement, name + (g == 2 ? ", A GREAT GAME" : ", A GOOD GAME"), "arcade:" + machine + ":" + g);
+            Count(Stat.Games); if (res.Record && !res.First) Count(Stat.ArcadeRecords); if (grade >= 2) Count(Stat.ArcadeGreats); res.Xp = 5 + pay; Learn(res.Xp); Touch(); return res;
+        }
+        public bool HasToy(int kind) => kind >= 0 && kind < 31 && (Save.toys & 1 << kind) != 0;
+        /// <summary>A toy came down the chute. True when it is one we did not have.</summary>
+        public bool Toy(int kind, string name)
+        {
+            Count(Stat.ToysWon); if (kind < 0 || kind >= 31 || HasToy(kind)) return false; Save.toys |= 1 << kind; int n = 0; for (int i = 0; i < 31; i++) if (HasToy(i)) n++; Bank.Pay(15, Why.Achievement, "NEW TOY: " + name, "toy:" + kind); Reach(Stat.ToyKinds, n); Learn(30); return true;
+        }
+
         /// <summary>A secret place or thing. Only the first time counts.</summary>
         public bool Found(string secret, int bux) { if (Array.IndexOf(Save.secrets, secret) >= 0) return false; Array.Resize(ref Save.secrets, Save.secrets.Length + 1); Save.secrets[Save.secrets.Length - 1] = secret; Bank.Pay(bux, Why.Secret, secret, "secret:" + secret); Count(Stat.Secrets); Learn(100); return true; }
     }

@@ -1,0 +1,46 @@
+{
+ "key": "claw",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "hub",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "finger0",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.02598,
+    "y": 0.0,
+    "z": -0.015
+   }
+  },
+  {
+   "name": "finger1",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.02598,
+    "y": 0.0,
+    "z": -0.015
+   }
+  },
+  {
+   "name": "finger2",
+   "bone": "Root",
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.03
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

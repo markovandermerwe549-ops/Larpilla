@@ -23,7 +23,7 @@ namespace Larpilla.UI
         };
 
         /// <summary>What an update brought, in a few lines. Shown first, once for every version, and on the news board.</summary>
-        public const string News = "THE TRAINING YARD! On the plaza, right beside the gate. Eight moves, eight bells, and a coach who shows you how.\n\nTIMED RUNS! Four of them, with medals, the ghost of your best run, and a board for everybody in the room.\n\nEvery surface now feels different in your hands. And the lawn in front of the Hall no longer has holes.";
+        public const string News = "THE LARPCADE! On the plaza, left of the gate. Hoops, crabs, bricks, an eel, drums, a test for your arms and a claw that does not cheat. No coins needed.\n\nA BAND ON THE ROOF! Drums, a xylophone, a piano and a gong. Everybody hears you play.\n\nThe plaza and the lake are much lighter for your headset. Everybody needs this version to meet.";
         public static string Stamp => Application.version;
         public static bool Accepted => PlayerProfile.Current.agreed == Stamp;
         /// <summary>Raised once, when the player agrees.</summary>

@@ -28,6 +28,9 @@ namespace Larpilla.Audio
         /// <summary>Interface sounds: same loudness wherever you stand.</summary>
         public static void Play2D(string name, float volume = 1f, float pitch = 1f) => Start(name, Vector3.zero, volume, pitch, 0f, 1f);
 
+        /// <summary>A note of an instrument: exactly this pitch, never a little beside it.</summary>
+        public static void Note(string name, Vector3 at, float volume, float pitch, float range = 40f) { volume *= Volume; if (volume < 0.01f) return; var set = Find(name); if (set.Length == 0) return; var s = Next(); s.transform.position = at; s.clip = set[0]; s.volume = Mathf.Clamp01(volume); s.pitch = pitch; s.spatialBlend = 1f; s.minDistance = 1.2f; s.maxDistance = range; s.Play(); }
+
         static void Start(string name, Vector3 at, float volume, float pitch, float spatial, float range)
         {
             volume *= Volume;

@@ -14,7 +14,7 @@
         "Unity.Collections",
         "Unity.Networking.Transport",
         "Larpilla.Economy",
-        "Larpilla.FishingRules", "Larpilla.TrainingRules"
+        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -29,6 +29,26 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 
 **The PC version is still 0.10.3.** It has no Grid, no lake and no plaza, and cannot join players who have a newer version on their headset.
 
+**New in 0.15.0: the Larpcade, and a band on its roof**
+
+![Inside the Larpcade: monkeys at the hoops, the crabs, the drums and the claw](Docs/Previews/Arcade.jpg)
+
+- **The Larpcade** is on the plaza, left of the gate you arrive at. Seven kinds of machines, twelve in all. No coins needed:
+  - **Hot Hoops**: 45 seconds, three balls, and a ring that starts to wander.
+  - **Bonk a Crab**: with your own hands. Helmets need two bonks. Never bonk the chick.
+  - **Test Your Arms**: hit the pad. The bell is at 700, and it is not easy.
+  - **Brick Bonk** and **Hungry Eel**: two old-fashioned screen games with a handle and a stick you really hold.
+  - **Ape Beat**: four drums and two songs made for this game.
+  - **The Claw**: no luck in there. Drop it over the middle of a toy and you have it. Twelve kinds to collect, and a shelf for them.
+- **High scores**: yours, and the best anybody has made in the room you are in. Everybody around sees how a game is going.
+- **A band on the roof**: drums, a xylophone, a piano with two octaves, and a gong. The harder you hit, the louder it is, and everybody
+  near you hears it.
+- LarpBux for every game, more for good ones, 12 new lines of achievements, and two new things to find.
+- **Much lighter for the headset.** From the gate of the plaza it has 100 things to draw instead of 226, and half as many at the lake.
+- Everybody needs this version to meet.
+
+![The band on the roof in the evening, the whole room, and the Larpcade at night](Docs/Previews/ArcadeMore.jpg)
+
 **New in 0.14.0: the training yard, and timed runs**
 
 ![The training yard: towers, monkey bars, a slide, a chimney to jump up in, and a trampoline](Docs/Previews/Yard.jpg)

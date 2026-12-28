@@ -27,6 +27,7 @@ namespace Larpilla.Economy
         FishCaught, Common, Uncommon, Rare, Epic, Legendary, Mythical, Secret, Junk, FromShore, FromDeep, FromRiver, FromCave, FromIce, FromCove, FromSea, FromMoonPool,
         SpeciesFound, Casts, HeaviestGrams, KilosCaught, AtNight, InRain, Released, FishSold, BuxEarned, BuxSpent, LinesSnapped, CleanCatches,
         GridDowns, GridWins, GridGames, CardboardHit, Secrets, MinutesPlayed, Coins, CosmeticsOwned, GearOwned, QuestsDone, Photos, MetresTravelled, ZipLines, HighFives,
-        Bells, BellsKnown, Runs, RunRecords, Medals, GoldMedals, Count
+        Bells, BellsKnown, Runs, RunRecords, Medals, GoldMedals,
+        Games, Baskets, Bonked, ArmBells, ToysWon, ToyKinds, Shrimps, BricksBroken, PerfectNotes, ArcadeRecords, ArcadeGreats, NotesPlayed, Count
     }
 }

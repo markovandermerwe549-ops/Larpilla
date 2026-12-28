@@ -2471,6 +2471,930 @@
    }
   },
   {
+   "kind": "label",
+   "position": {
+    "x": 232.655,
+    "y": 3.82,
+    "z": 22.0
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "LARPCADE",
+   "width": 0.0,
+   "height": 0.76,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 232.98,
+    "y": 3.42,
+    "z": 27.0
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "NO COINS NEEDED",
+   "width": 0.0,
+   "height": 0.27,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": 231.4,
+    "y": 0.45,
+    "z": 28.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 8.4,
+   "radius": 0.85,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": 235.3883,
+    "y": 8.3012,
+    "z": 26.7336
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "plaza_joystick",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 233.65,
+    "y": 0.95,
+    "z": 16.475
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "TO THE BAND",
+   "width": 0.0,
+   "height": 0.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 233.65,
+    "y": 0.95,
+    "z": 16.545
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "TO THE BAND",
+   "width": 0.0,
+   "height": 0.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "arcadeboard",
+   "position": {
+    "x": 241.1,
+    "y": 1.72,
+    "z": 18.314
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 3.76,
+   "height": 1.78,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "toyshelf",
+   "position": {
+    "x": 246.01,
+    "y": 0.82,
+    "z": 28.22
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "",
+   "width": 1.5,
+   "height": 1.26,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 246.13,
+    "y": 2.34,
+    "z": 28.22
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "YOUR TOYS",
+   "width": 0.0,
+   "height": 0.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 233.26,
+    "y": 3.22,
+    "z": 27.0
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "JUST ONE MORE",
+   "width": 0.0,
+   "height": 0.28,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 235.2,
+    "y": 2.5,
+    "z": 29.135
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "PLAY. AGAIN.",
+   "width": 0.0,
+   "height": 0.36,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 240.6,
+    "y": 2.2,
+    "z": 29.42
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "APES WERE HERE",
+   "width": 0.0,
+   "height": 0.34,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": 249.0,
+    "y": 0.55,
+    "z": 31.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "plaza_alley",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 235.8,
+    "y": 3.35,
+    "z": 20.772
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HOT HOOPS",
+   "width": 0.0,
+   "height": 0.27,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 235.8,
+    "y": 0.12,
+    "z": 20.76
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HOOPS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 237.5,
+    "y": 3.35,
+    "z": 20.772
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HOT HOOPS",
+   "width": 0.0,
+   "height": 0.27,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 237.5,
+    "y": 0.12,
+    "z": 20.76
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HOOPS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 245.0,
+    "y": 3.7,
+    "z": 18.432
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "TEST YOUR ARMS",
+   "width": 0.0,
+   "height": 0.2,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 245.0,
+    "y": 0.12,
+    "z": 19.18
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "ARMS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 16,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 245.938,
+    "y": 2.68,
+    "z": 22.0
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "APE BEAT",
+   "width": 0.0,
+   "height": 0.32,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 244.7,
+    "y": 0.12,
+    "z": 22.0
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "BEAT",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 40,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 245.938,
+    "y": 2.68,
+    "z": 24.65
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "APE BEAT",
+   "width": 0.0,
+   "height": 0.32,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 244.7,
+    "y": 0.12,
+    "z": 24.65
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "BEAT",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 41,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 245.198,
+    "y": 2.02,
+    "z": 26.65
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "THE CLAW",
+   "width": 0.0,
+   "height": 0.21,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 245.2,
+    "y": 0.12,
+    "z": 26.65
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "CLAW",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 48,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 243.7,
+    "y": 1.86,
+    "z": 28.958
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BONK A CRAB",
+   "width": 0.0,
+   "height": 0.165,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 243.7,
+    "y": 0.12,
+    "z": 28.21
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BONK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 8,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 242.3,
+    "y": 1.86,
+    "z": 28.958
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BONK A CRAB",
+   "width": 0.0,
+   "height": 0.165,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 242.3,
+    "y": 0.12,
+    "z": 28.21
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BONK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 9,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 240.6,
+    "y": 1.46,
+    "z": 28.64
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BRICK BONK",
+   "width": 0.0,
+   "height": 0.098,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 240.6,
+    "y": 0.12,
+    "z": 28.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BRICKS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 24,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 239.7,
+    "y": 1.46,
+    "z": 28.64
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BRICK BONK",
+   "width": 0.0,
+   "height": 0.098,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 239.7,
+    "y": 0.12,
+    "z": 28.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BRICKS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 25,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 238.4,
+    "y": 1.46,
+    "z": 28.64
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "HUNGRY EEL",
+   "width": 0.0,
+   "height": 0.098,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 238.4,
+    "y": 0.12,
+    "z": 28.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "EEL",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 32,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 237.5,
+    "y": 1.46,
+    "z": 28.64
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "HUNGRY EEL",
+   "width": 0.0,
+   "height": 0.098,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "machine",
+   "position": {
+    "x": 237.5,
+    "y": 0.12,
+    "z": 28.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "EEL",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 33,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "instrument",
+   "position": {
+    "x": 234.95,
+    "y": 4.52,
+    "z": 19.35
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "DRUMS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "instrument",
+   "position": {
+    "x": 234.95,
+    "y": 4.52,
+    "z": 20.85
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "XYLOPHONE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 234.721,
+    "y": 5.22,
+    "z": 22.35
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "LARPWAY",
+   "width": 0.0,
+   "height": 0.07,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "instrument",
+   "position": {
+    "x": 234.95,
+    "y": 4.52,
+    "z": 22.35
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "PIANO",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "instrument",
+   "position": {
+    "x": 237.9,
+    "y": 4.52,
+    "z": 19.3
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "GONG",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
    "kind": "butterflies",
    "position": {
     "x": 220.0,

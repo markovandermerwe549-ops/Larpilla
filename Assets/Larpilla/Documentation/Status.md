@@ -6,12 +6,13 @@
 
 | | |
 |---|---|
-| Movement, rules, rooms, protocol, computer, name filter, wardrobe, money, fishing | 468 automated tests outside Unity. Those that do not need the maps run inside it too |
+| Movement, rules, rooms, protocol, computer, name filter, wardrobe, money, fishing, arcade | 490 automated tests outside Unity. Those that do not need the maps run inside it too |
 | Fishing | A scripted player with two hands did all of it in the running game, once right-handed and once left-handed: took the rod off the back, cast 11 metres, waited, struck, wound the fish in, pressed KEEP, carried it to the scale, sold it, and bought a rod, a reel and bait. Three separate copies of the game fished side by side in one room for a minute and a half and saw each other's rods, lines and fish. 24,000 fish were caught by the rules alone, to see how rare rare is |
 | Money | Every payment has a name and is paid once. Tests try to be paid twice, sell a fish twice, buy without money, turn back the clock, and damage the save file |
 | Costumes | A scripted player put on every one of the 254 pieces in the running game: each has a model, hangs on the body, bends with it, and leaves nothing behind when it comes off. At the wall it tried something on, was refused without money, was asked before paying, paid once, kept an outfit, undressed and put it back on. All 254 were also put on show, one by one: each is whole, in the middle, and turned to its best side |
 | The plaza | A scripted player went there by the board and by the wrist menu, pushed a door, walked through both gates of the Hall and home through the south gate, read the news, and bought something from a stand. The real movement code explored it: nobody got stuck or fell out |
 | The training yard | A robot with arms no faster than a person's did all eight exercises on the real shapes and rang every bell, in 3 to 8 seconds each. A planner found a way through all four timed runs. In the running game a scripted player rang every bell, watched the coach ring every bell, and ran a lap twice, the second time with the ghost of the first. The room's own clock agreed |
+| The Larpcade | A scripted player with two hands played every machine in the running game: threw 24 of 53 balls in, bonked 58 crabs without a miss, hit the pad hard and softly, broke 14 bricks with the handle, fed the eel with the stick, hit 39 of 40 notes and got three toys in three tries. It played every one of the 47 keys, bars, skins and gongs of the band. Without Unity the rules were played thousands of times, also by cheats: scores nobody can make, two players at one machine, people who leave in the middle. Five separate copies of the game met in the arcade and on its roof, and everybody saw how the others were doing |
 | Nobody is thrown | Arms flailing at up to 6.5 m/s for eleven hours of play on the real shapes of all four maps, 3.9 million steps: one push 0.03 m/s too strong, no head or hand deeper than 3 cm in anything. In the same test the movement of 0.13.0 threw people about once a minute, up to 4.5 m/s faster than their arms |
 | No holes | A marble dropped on every quarter of a metre of every map, 420,000 of them: none falls through |
 | The lake | The real movement code explored the real collision mesh: 36,000 of 40,000 places to stand can be reached, nobody got stuck or fell out of the world |
@@ -51,7 +52,7 @@
 | Post-processing, depth or colour copies | none | none | none |
 | Ape, near / middle / far | 13,500 / 5,700 / 2,000 triangles, and 1,700 for the eyes | same | same |
 | The room | about 8,000 triangles in one material | same | same |
-| The plaza | 103,000 triangles, and 49,000 for leaves. Boards, stands and shop windows are only drawn when you are near them | same | same |
+| The plaza | 142,000 triangles, and 52,000 for leaves. 100 things to draw from the gate and about 180 at the worst spot (it was 226 and 341). Boards, machines, stands and shop windows are only drawn when you are near them, and so is writing too small to read | same | same |
 | The lake | 150,000 triangles for the whole world and 111,000 for leaves and grass, in pieces: only what you look at is drawn | same | same |
 
 If frames arrive late the resolution steps down by itself. The mirror draws less often from across the room, and the camera
@@ -66,9 +67,10 @@ only while somebody can see its screen or it is filming.
 | Movement | Pushing, climbing, wall jumps and runs, sliding, surface grip, limits, ropes |
 | Maps | The room where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne. The Grid. The lake and the plaza, with day, night and rain |
 | Training yard | Eight exercises with bells, signs and a coach. Four timed runs with medals, a ghost of your best run, and a board with the fastest in the room |
+| Larpcade | Seven kinds of machines, twelve in all: hoops, crabs, a test for your arms, two screen games, drums with two songs, a claw with 12 kinds of toys. High scores for you and for the room. A band on the roof with drums, xylophone, piano and gong |
 | Hands | 26 kinds of ground, each with its own grip, sound and buzz: how hard, how long, whether it rings on, how rough it is to slide along |
 | Fishing | 123 species in 9 waters, 12 rods, 6 reels, 9 floats, 5 boxes, 6 kinds of bait, a fish book, a market with a scale, a wall of trophies, 30 coins a day |
-| LarpBux and levels | Bank with a ledger, 500 levels, 3 daily and 3 weekly quests, 603 achievements |
+| LarpBux and levels | Bank with a ledger, 500 levels, 3 daily and 3 weekly quests, 711 achievements |
 | Computer | Name, room code, and three colour sliders from 000 to 255. Nothing else |
 | Terms | On the first start and after every update, before anything online |
 | Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |

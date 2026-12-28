@@ -83,6 +83,18 @@ plans the quickest way over places where one can stand, jumps a decent player ca
 medals. Every player has a `Referee`, and so does every seat in a room: the room times everybody from the poses it receives anyway, so
 nobody has to be believed. Your own best times, medals and ghosts are kept on your headset.
 
+## The arcade
+
+`Arcade/Rules` knows nothing of Unity's engine: every game is a small class that is told the time and what the hands did, and says how
+many points there are. The tests play them ten thousand times. `Arcade/` around it moves the parts, and is where hands and ears are.
+
+A machine is played on the headset of whoever stands at it. The room (`RoomHost.TakeMachine`) lets only one player at a time have a
+machine, passes on what that player does so that everybody sees the same balls and crabs, and refuses scores nobody could have made in
+the time they played. The best scores live in the room, your own on your headset. The band sends notes, at most twenty a second.
+
+Models come from `larpart/arcadegear.py`, the building from `larpart/maps/arcade.py`, sounds and both songs from `larpart/audio.py`. The
+songs are written as notes there, so the notes of the game and the drums you hear come from the same list.
+
 ## Day and night
 
 `Skies` works the hour and the weather out of the clock all machines share. The sun was baked into the map once; `DayCycle` dims
@@ -91,7 +103,7 @@ and colours that light, while the lamps, baked separately, stay on.
 ## The maps
 
 There are four: the room where you wake up, `larpart/maps/den.py`, the Grid, `grid.py`, the lake, `lake.py`, and the plaza,
-`plaza.py` with the training yard in `yard.py`. They lie some 200 metres apart in the same world (`export_map.WORLD`). All but the
+`plaza.py` with the training yard in `yard.py` and the arcade in `arcade.py`. They lie some 200 metres apart in the same world (`export_map.WORLD`). All but the
 first are loaded when somebody asks for them. Only the one you are in is drawn.
 
 Light is baked twice: once for lamps that never change, once for the alarm. The

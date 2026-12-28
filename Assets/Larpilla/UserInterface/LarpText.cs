@@ -29,7 +29,13 @@ namespace Larpilla.UI
         void OnEnable() => dirty = true;
         void OnValidate() => dirty = true;
         void OnDestroy() { if (mesh != null) { if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh); } }
-        void LateUpdate() { if (dirty) Build(); }
+        void LateUpdate() { if (dirty) Build(); if (--rest < 0) See(); }
+        int rest; Renderer own; static int turn;
+        /// <summary>Letters smaller than a seventh of a degree cannot be read by anybody, so they are not drawn. Looked at about twice a second.</summary>
+        void See()
+        {
+            rest = 30 + (++turn & 15); var cam = Camera.main; if (cam == null) return; if (own == null) own = GetComponent<Renderer>(); float far = (cam.transform.position - transform.position).magnitude, reach = Mathf.Max(8f, size * transform.lossyScale.y * 400f); if (own.enabled) reach *= 1.06f; if (own.enabled != far < reach) own.enabled = far < reach;
+        }
 
         public void Build()
         {

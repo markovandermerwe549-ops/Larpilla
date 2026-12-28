@@ -203,6 +203,72 @@ def yard():
     save('pad', mix(HIT['plastic']() * .5, at(bell(NOTE(72), .5, .10) * .6, .02), at(bell(NOTE(79), .7, .16) * .6, .10)), .6); q = t(.30); w = np.sin(2 * np.pi * np.cumsum(2350 + 130 * np.sign(np.sin(2 * np.pi * 34 * q))) / SR) * np.minimum(1, q / .008) * np.clip((.30 - q) / .05, 0, 1); save('run_go', mix(w * .5 + bp(noise(.30), 1900, 3000) * .25 * np.clip((.30 - q) / .05, 0, 1), at(slap() * .6, .0)), .6)
     save('ring', mix(whoosh(.32, 500, 4200, .3) * .8, at(bell(NOTE(84), .9, .20) * .7, .03), at(bell(NOTE(91), .8, .14) * .35, .06)), .65)
     save('run_done', room(mix(*[at(bell(NOTE(m), 1.1, .24) * .7, i * .10) for i, m in enumerate((72, 76, 79))], at(horn(NOTE(72), .35) * .35, .22)), .5, .3), .75); save('run_best', room(mix(*[at(bell(NOTE(m), 1.4, .30) * .6, i * .08) for i, m in enumerate((72, 76, 79, 84, 88, 91))], *[at(horn(NOTE(m), .30) * .5, w_) for m, w_ in ((67, .0), (72, .16), (76, .32))], *[at(horn(NOTE(m), .9) * .42, .50) for m in (60, 67, 72, 76, 79)], *[at(slap() * .5, w_) for w_ in (0, .16, .32, .5, .64)]), .7, .3), .9)
+def square(f, s, duty=.5, d=None):
+    """The voice of an old machine. f may be a list: its notes one after the other."""
+    q = t(s); F = np.interp(q, np.linspace(0, s, len(f)), f) if np.ndim(f) else np.full(len(q), float(f)); x = np.where((np.cumsum(F) / SR) % 1 < duty, 1., -1.); return lp(x, 7000) * (np.exp(-q / d) if d else 1) * np.minimum(1, q / .002) * np.clip((s - q) / .008, 0, 1)
+def piano(m, s=2.6):
+    """A string struck by a felt hammer: slightly stretched overtones, the high ones gone first."""
+    f = NOTE(m); q = t(s); x = np.zeros(len(q)); B = .00035 * 2 ** ((m - 60) / 12)
+    for n in range(1, 14):
+        fn = n * f * np.sqrt(1 + B * n * n)
+        if fn > 12000: break
+        d = 1.5 * 2 ** (-(m - 60) / 20) / (1 + .42 * (n - 1)); x += sum(np.sin(2 * np.pi * fn * (1 + e) * q + R.uniform(0, 6)) for e in (-.0004, .0005)) * .5 / n ** 1.15 * (.65 + .35 * np.cos(n * 1.9)) * (.7 * np.exp(-q / d) + .3 * np.exp(-q / (d * .22)))
+    return mix(x * np.minimum(1, q / .0015) * np.clip((s - q) / .25, 0, 1), thump(150, .02, .25), tick(500, 3500, .006, .18))
+def bar(m, s=1.1, d=.30): f = NOTE(m); return mix(modes(s, [f, f * 3.0, f * 6.0, f * 9.2], [d, d * .35, d * .16, d * .08], [1, .38, .16, .06], .001, .0004), tick(1500, 8000, .003, .30))
+def tom(f, s=.45): q = t(s); return mix(np.sin(2 * np.pi * np.cumsum(f * (1 + .55 * np.exp(-q / .03))) / SR) * np.exp(-q / .13) * np.minimum(1, q / .001), tick(400, 3000, .012, .5))
+def arcade():
+    """Machines and the band: hits, beeps, little jingles, and one note of everything that can be played."""
+    save('hoop_in', mix(whoosh(.30, 1800, 7500, .35), at(bell(NOTE(84), .5, .10) * .45, .03), at(bell(NOTE(88), .6, .12) * .45, .10)), .6); many('hoop_rim', lambda: mix(modes(.5, np.array([410, 690, 1130, 1720, 2510]) * R.uniform(.94, 1.06), [.10, .08, .06, .04, .03], [1, .8, .6, .4, .25], .03), tick(800, 6000, .004, .7)), 3, .7)
+    many('bonk', lambda: mix(tom(R.uniform(250, 330), .25) * 1.0, modes(.2, np.array([720, 1180]) * R.uniform(.92, 1.1), [.035, .02], [.8, .4], .03), at(sweep(500, 1400, .09, .05) * .35, .01)), 3, .85); save('bonk_clang', mix(modes(.8, [880, 1430, 2210, 3190, 4120], [.22, .18, .12, .08, .05], [1, .8, .6, .4, .3], .01), tick(1500, 9000, .003, .8)), .75); save('bonk_gold', mix(tom(300, .25), *[at(bell(NOTE(m), .7, .14) * .6, .03 + i * .05) for i, m in enumerate((84, 88, 91, 96))]), .8)
+    save('bonk_chick', mix(tom(200, .2) * .5, at(sweep(3000, 1900, .13, .09) * .7, .02), at(sweep(2600, 1300, .22, .12) * .7, .17)), .7); many('crab_up', lambda: sweep(R.uniform(300, 380), R.uniform(800, 1000), .07, .05), 3, .35)
+    save('arms_hit', mix(thump(62, .13, 1.6), tom(110, .4), tick(200, 2500, .03, .9), at(modes(.7, [180, 291, 433], [.22, .16, .1], [.6, .4, .3], .02), .01)), .95); q = t(1.1); save('arms_rise', lp(np.sin(2 * np.pi * np.cumsum(240 + 900 * (q / 1.1) ** .6) / SR) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 26 * q))) * np.clip((1.1 - q) / .1, 0, 1) * np.minimum(1, q / .02), 3500), .4)
+    for n, f, s_, d in (('bounce', 520, .05, None), ('break', [900, 1500, 700], .10, .06), ('eat', [600, 900, 1350], .13, .10), ('lost', [500, 380, 260, 140], .50, .30)): save('chip_' + n, square(f, s_, .5, d), .4)
+    jing = lambda notes, step, duty=.5: mix(*[at(square(NOTE(m), step * 1.5, duty, step * 1.1), i * step) for i, m in enumerate(notes)]); save('chip_level', jing((72, 76, 79, 84, 79, 84), .075), .45); save('chip_over', jing((67, 64, 60, 55), .16, .25), .45); save('arcade_start', jing((60, 67, 72, 76, 79, 84), .065), .45); save('arcade_end', mix(jing((79, 76, 79, 84), .10), at(square(NOTE(88), .5, .5, .22), .40)), .45); save('arcade_best', mix(jing((72, 76, 79, 84, 88, 91, 96), .07), *[at(square(NOTE(m), .7, .5, .35) * .5, .50) for m in (84, 88, 91)]), .5); save('arcade_tick', square(NOTE(81), .07, .25, .05), .3)
+    q = t(.95); save('claw_down', lp(np.sign(np.sin(2 * np.pi * np.cumsum(96 + 22 * np.sin(q * 7)) / SR)) * .4 + bp(noise(.95), 900, 2600) * .15, 1600) * np.minimum(1, q / .05) * np.clip((.95 - q) / .08, 0, 1), .30); save('claw_shut', mix(clack(1500, 210), at(clack(1900, 260) * .5, .05)), .6); save('claw_win', mix(*[at(bell(NOTE(m), 1., .2) * .6, i * .07) for i, m in enumerate((76, 79, 84, 88))], at(whoosh(.35, 400, 2200), .0)), .65); save('beat_miss', mix(lp(noise(.14), 500) * env(int(.14 * SR), .001, .04), thump(90, .04, .8)), .45)
+    save('drum_kick', mix(thump(52, .16, 1.6), tick(900, 5000, .004, .35)), .95); save('drum_snare', mix(tom(190, .2) * .7, bp(noise(.26), 1300, 9000) * env(int(.26 * SR), .0006, .075) * 1.2), .9); save('drum_tom1', tom(150, .6), .9); save('drum_tom2', tom(108, .7), .9); save('drum_hat', hp(noise(.12), 6500) * env(int(.12 * SR), .0004, .028), .5)
+    n = noise(2.2); save('drum_crash', mix(hp(n, 3200) * env(len(n), .001, .55), modes(2.0, [420, 733, 1190, 1870, 2933, 4210], [.6, .5, .45, .4, .3, .2], [.3, .3, .3, .3, .3, .25], .02)), .7); save('gong', mix(modes(5.0, [92, 151, 214, 297, 402, 538, 771, 1130], [2.2, 1.9, 1.5, 1.2, .9, .7, .4, .25], [1, .8, .8, .6, .5, .4, .3, .2], .004, .02), at(bp(noise(3.), 500, 4500, 1) * np.sin(np.pi * np.minimum(1, t(3.) / 1.1) * .5) ** 2 * np.exp(-t(3.) / .8) * .28, .02), thump(70, .1, .8)), .9)
+    [save(f'xylo_{m}', bar(m), .8) for m in (72, 79, 86, 93)]; [save(f'piano_{m}', piano(m), .85) for m in (60, 66, 72, 78, 84)]
+
+A_ = [[(0, 76), (.5, 79), (1, 81), (2, 79), (2.5, 76), (3, 74)], [(0, 72), (.5, 76), (1, 81), (2, 79), (2.5, 76), (3, 72)], [(0, 69), (.5, 72), (1, 77), (2, 76), (2.5, 72), (3, 69)], [(0, 71), (.5, 74), (1, 79), (2, 77), (2.5, 74), (3, 71)]]
+B_ = [[(0, 81), (1, 84), (2, 81), (2.5, 79), (3, 77)], [(0, 79), (1, 76), (2, 79), (3, 84)], [(0, 77), (.5, 81), (1, 86), (2, 84), (2.5, 81), (3, 77)], [(0, 79), (.5, 81), (1, 83), (1.5, 86), (2, 79), (3, 83)]]
+SONGS = [
+    dict(id='coconut', name='COCONUT BOUNCE', bpm=112, chords=[(48, (60, 64, 67)), (45, (57, 60, 64)), (41, (57, 60, 65)), (43, (55, 59, 62))], lift=[(41, (57, 60, 65)), (48, (60, 64, 67)), (50, (57, 62, 65)), (43, (55, 59, 62))], form='..AABAAB', a=A_, b=B_),
+    dict(id='neon', name='NEON BANANA', bpm=128, chords=[(45, (57, 60, 64)), (41, (57, 60, 65)), (48, (55, 60, 64)), (43, (55, 59, 62))], lift=[(45, (57, 60, 64)), (41, (57, 60, 65)), (48, (55, 60, 64)), (43, (55, 59, 62))], form='..AABBAAB',
+         a=[[(0, 76), (1, 72), (1.5, 74), (2, 76), (3, 81)], [(0, 79), (.5, 77), (1, 76), (2, 72), (3, 74), (3.5, 76)], [(0, 79), (1, 76), (1.5, 79), (2, 84), (3, 83)], [(0, 81), (.5, 79), (1, 74), (2, 79), (2.5, 81), (3, 83)]],
+         b=[[(0, 84), (1, 81), (1.5, 84), (2, 88), (3, 84), (3.5, 83)], [(0, 81), (.5, 84), (1, 81), (2, 77), (2.5, 79), (3, 81), (3.5, 84)], [(0, 79), (.5, 76), (1, 79), (1.5, 84), (2, 88), (3, 86), (3.5, 84)], [(0, 86), (.5, 83), (1, 79), (1.5, 83), (2, 81), (2.5, 83), (3, 86)]]),
+]
+def beat():
+    """Two songs for APE BEAT, and for each the notes that fall: they are the melody, thinned out where the song is still young."""
+    import json; book = []
+    for S in SONGS:
+        b = 60 / S['bpm']; bars = []
+        for c in S['form']: bars += [(None, S['chords'][i % 4]) for i in range(2 if S['form'][0] == '.' and c == '.' else 0)] if c == '.' else [((S['a'], S['b'])[c == 'B'][i], (S['chords'], S['lift'])[c == 'B'][i]) for i in range(4)]
+        bars = bars[2:] + [('end', S['chords'][0])]; n = int((len(bars) * 4 * b + 2.0) * SR); y = np.zeros((n, 2)); neon = S['id'] == 'neon'; saw = lambda f, s: (lambda q: sum(np.sin(2 * np.pi * f * k * q + R.uniform(0, 6)) / k for k in range(1, 20) if f * k < 9000))(t(s)); notes = []
+        def put(x, w, pan=.5, g=1.): i = int(w * SR); m = min(len(x), n - i); y[i:i + m, 0] += x[:m] * g * np.sqrt(1 - pan); y[i:i + m, 1] += x[:m] * g * np.sqrt(pan)
+        hat = lambda d=.02: hp(noise(.09), 7000) * env(int(.09 * SR), .0005, d); clap = lambda: room(bp(noise(.16), 900, 6000) * env(int(.16 * SR), .001, .045), .4, .4)
+        for i, (mel, (low, ch)) in enumerate(bars):
+            w = i * 4 * b; end = mel == 'end'
+            if mel is None: [put(square(NOTE(81 if k == 0 else 76), .06, .5, .04), w + k * b, .5, .22) for k in range(4)]
+            if end: [put(bar(m, 1.6, .5), w, .5, .30) for m in (60, 64, 67, 72, 76)] if not neon else [put(lp(saw(NOTE(m), 1.6), 1800) * np.exp(-t(1.6) / .6), w, .5, .16) for m in (45, 57, 64, 69, 72)]; put(thump(50, .16, 1.4), w, .5, .7); continue
+            for k in range(4): put(thump(54, .11, 1.2), w + k * b, .5, .62) if neon or k % 2 == 0 else None; put(clap(), w + k * b, .5, .16) if k % 2 else None
+            for k in range(8): put(hat(.03 if k % 2 else .014), w + k * b / 2, .62, .07 if k % 2 else .045)
+            if neon:
+                for k in range(8): put(lp(saw(NOTE(low - 12 * (k % 4 != 3)), b * .46), 480 + 240 * (k % 2), 3) * env(int(b * .46 * SR), .004, .15), w + k * b / 2, .5, .34)
+                s = 4 * b; [put(lp(sum(saw(NOTE(m) * (1 + R.normal(0, .002)), s) for m in ch), 900, 3) * np.minimum(1, t(s) / .08) * np.minimum(1, (s - t(s)) / .12) * (1 - .7 * np.exp(-(t(s) % b) / .09)), w, pan, .045) for pan in (.2, .8)]
+                [put(lp(saw(NOTE(ch[(0, 1, 2, 1)[k % 4]] + 12), .18), 2200) * env(int(.18 * SR), .002, .05), w + k * b / 4, (.3, .7)[k % 2], .055) for k in range(16)]
+            else:
+                [put(lp(saw(NOTE(low - 12 + o), .34), 520, 3) * env(int(.34 * SR), .004, .16), w + k * b, .5, .50) for k, o in ((0, 0), (1.5, 12), (2, 7), (3.5, 12))]; [put(bar(m, .7, .16), w + k * b, (.25, .75)[j % 2], .085) for k in (.5, 1.5, 2.5, 3.5) for j, m in enumerate(ch)]; [put(tom(f, .22), w + k * b, .35, .13) for k, f in ((.75, 330), (1.5, 260), (2.75, 330), (3.25, 390), (3.5, 260))]
+            for j, (at_, m) in enumerate(mel or ()):
+                x = bar(m, .9, .26) if not neon else mix(lp(saw(NOTE(m), .36) + saw(NOTE(m) * 1.005, .36), 3200) * env(int(.36 * SR), .004, .16) * .5, bell(NOTE(m), .4, .10) * .3); put(x, w + at_ * b, .5, .42 if not neon else .26); put(x, w + (at_ + .75) * b, .75, .10 if not neon else .07)
+                young = i < 6; notes.append((w + at_ * b, m)) if at_ % 1 == 0 or not young else None
+        lo, hi = min(m for _, m in notes), max(m for _, m in notes); lanes, last = [], (-9., 0)
+        for w, m in notes:
+            l = min(3, int((m - lo) / (hi - lo + 1) * 4))
+            if w - last[0] < .33 and (l > 1) == (last[1] > 1): l = 3 - l   # the other hand has time
+            if w - last[0] < .33 and l == last[1]: l ^= 1
+            lanes.append(int(round(w * 1000)) * 4 + l); last = (w, l)
+        y = np.stack([hp(y[:, i], 36) for i in (0, 1)], 1); y = np.tanh(y / np.abs(y).max() * 1.5); os.makedirs(LOOP, exist_ok=True); y = (y / np.abs(y).max() * .75).astype(np.float32); o = sf.SoundFile(f"{LOOP}/beat_{S['id']}.ogg", 'w', SR, 2, format='OGG', subtype='VORBIS'); [o.write(y[i:i + 4096]) for i in range(0, len(y), 4096)]; o.close(); book.append(dict(id=S['id'], name=S['name'], clip='beat_' + S['id'], bpm=S['bpm'], length=round(len(bars) * 4 * b + 1.2, 2), notes=lanes)); print(S['name'], len(bars), 'bars', round(n / SR, 1), 's', len(lanes), 'notes, lanes', [sum(1 for q in lanes if q % 4 == i) for i in range(4)])
+    json.dump(dict(songs=book), open(paths.ASSETS + '/Resources/Beat.json', 'w'), separators=(',', ':'))
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if w in ('all', 'one'): oneshots()
@@ -211,3 +277,5 @@ if __name__ == '__main__':
     if w in ('all', 'grid'): grid(); synth()
     if w in ('all', 'fish'): fishing()
     if w in ('all', 'yard'): yard()
+    if w in ('all', 'arcade'): arcade()
+    if w in ('all', 'beat'): beat()

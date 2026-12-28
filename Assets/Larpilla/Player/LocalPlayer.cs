@@ -168,12 +168,13 @@ namespace Larpilla.Player
             float k = Mathf.SmoothStep(0f, 1f, flat[h]); hand = Quaternion.Slerp(hand, HandFrame.Flat(hand, against[h], Body.Yaw * Frame.HeadRotation * Vector3.forward), k); at -= against[h] * (0.012f * k);
         }
 
+        /// <summary>Hands push loose things about. Somebody who is put somewhere else has not pushed anything on the way there.</summary>
+        static void Follow(Rigidbody b, Vector3 at) { if (b == null) return; if ((b.position - at).sqrMagnitude > 1f) b.position = at; else b.MovePosition(at); }
+
         void FixedUpdate()
         {
             if (!ready) return;
-            if (leftBody != null) leftBody.MovePosition(Body.Left.Position);
-            if (rightBody != null) rightBody.MovePosition(Body.Right.Position);
-            if (torsoBody != null) torsoBody.MovePosition(Body.TorsoPosition);
+            Follow(leftBody, Body.Left.Position); Follow(rightBody, Body.Right.Position); Follow(torsoBody, Body.TorsoPosition);
         }
 
         readonly HandFeel leftFeel = new HandFeel(), rightFeel = new HandFeel();

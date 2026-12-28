@@ -14,7 +14,7 @@
         "Larpilla.Room",
         "Larpilla.Editor",
         "Larpilla.Economy",
-        "Larpilla.FishingRules", "Larpilla.TrainingRules"
+        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules"
     ],
     "includePlatforms": [
         "Editor"

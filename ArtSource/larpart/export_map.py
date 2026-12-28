@@ -6,6 +6,11 @@ from .blend import blends
 WORLD = {'Den': (0, 0, 0), 'Forest': (2.3, 81, 0), 'Caves': (-13.4, -.9, -7.4), 'City': (27, 26.8, 0), 'Mountains': (25, 15.2, 0), 'Backrooms': (-3.65, -12, 0), 'Playground': (-21, 20.2, 0), 'Grid': (0, 200, 0), 'Lake': (260, 0, 0), 'Plaza': (-220, 0, 0)}
 CHUNK = {'Den': 11, 'Forest': 17, 'Grid': 13, 'Lake': 26, 'Plaza': 20}
 
+def tiles(c, size, thin=300):
+    """Which piece of the map a triangle belongs to: square tiles where there is something, and eight big wedges for the thin rest (far hills)."""
+    cell = np.floor(c[:, :2] / size).astype(int); _, ix, n = np.unique(cell, axis=0, return_inverse=True, return_counts=True); far = n[ix.ravel()] < thin
+    if far.any() and len(n) > 24: cell[far] = np.c_[np.full(far.sum(), 99), np.floor((np.arctan2(c[far, 1], c[far, 0]) / (2 * np.pi) % 1) * 8).astype(int)]
+    return cell
 def volume(k, threads):
     """Ambient cubes on a grid: six 2 mm triangles per probe, one facing each way, baked like foliage."""
     import bpy; d = f'{B.WORK}/{k.name}'; T = np.concatenate([c[0] for c in k.col]); lo, hi = T.min((0, 1)), T.max((0, 1)); st = np.array(k.flags.get('probe_step', (2.2, 2.2, 1.7))); lo = lo + .6; lo[2] = max(lo[2], k.flags.get('probe_floor', -99)) ; hi[2] = min(hi[2], k.flags.get('probe_top', 99)); n = np.maximum(2, np.ceil((hi - lo) / st).astype(int) + 1); G = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * st[i] for i in range(3)], indexing='ij'), -1).reshape(-1, 3); ax = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float); u = np.array([[0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1], [1, 0, 0], [1, 0, 0]], float); w = np.cross(ax, u); s = .004
@@ -44,7 +49,7 @@ def sound(F):
     ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); _, once = np.unique(np.sort(F, 1), axis=0, return_index=True); keep = np.zeros(len(F), bool); keep[once] = True; return F[ok & keep]
 
 def export(k):
-    import bpy; d = f'{B.WORK}/{k.name}'; g = dict(np.load(d + '/geo.npz')); W = np.array(WORLD[k.name], float); out = f'{B.ASSETS}/Maps/{k.name}'; os.makedirs(out, exist_ok=True); bl.reset(); ex = k.flags.get('exposure', 1.); C = CHUNK.get(k.name, 16.); mats = {n: bl.mat(f'M_{k.name}_{n}') for n in ('World', 'Foliage', 'Water', 'Collision')}; objs = []; c = g['P'].mean(1); cell = np.floor(c[:, :2] / C).astype(int); vis = 0; U2, L2, BW = blends(k, g); soft = BW.max() > 0   # indoor maps have nothing to blend and carry no extra channels
+    import bpy; d = f'{B.WORK}/{k.name}'; g = dict(np.load(d + '/geo.npz')); W = np.array(WORLD[k.name], float); out = f'{B.ASSETS}/Maps/{k.name}'; os.makedirs(out, exist_ok=True); bl.reset(); ex = k.flags.get('exposure', 1.); C = CHUNK.get(k.name, 16.); mats = {n: bl.mat(f'M_{k.name}_{n}') for n in ('World', 'Foliage', 'Water', 'Collision')}; objs = []; c = g['P'].mean(1); cell = tiles(c, C); vis = 0; U2, L2, BW = blends(k, g); soft = BW.max() > 0   # indoor maps have nothing to blend and carry no extra channels
     doubled = 0
     for key in np.unique(cell, axis=0):
         f = (cell == key).all(1); P = g['P'][f].reshape(-1, 3); N = g['N'][f].reshape(-1, 3); uv = g['UV'][f].reshape(-1, 2); lu = g['LU'][f].reshape(-1, 2); L = np.repeat(g['L'][f], 3); E = np.repeat(g['E'][f], 3); G = np.repeat(g['G'][f], 3); t = np.sqrt(np.clip(g['C'][f].reshape(-1, 4)[:, :3] / 2, 0, 1)); more = [U2[f].reshape(-1, 2), np.c_[np.repeat(L2[f], 3), BW[f].reshape(-1)]] if soft else []; first, F = weld(P, [N, uv, lu, np.c_[L, E], t] + more); n_all = len(F); F = sound(F); doubled += n_all - len(F); V = P[first] + W; o = bl.mesh_obj(f'World_{key[0]}_{key[1]}', V, F, uvs={'UVMap': uv[first][F].reshape(-1, 2), 'Lightmap': lu[first][F].reshape(-1, 2), 'Layer': np.c_[L, E][first][F].reshape(-1, 2), **{n_: q_[first][F].reshape(-1, 2) for n_, q_ in zip(('Second', 'Blend'), more)}}, colors=np.c_[t, (G > 0) * 1.][first][F].reshape(-1, 4), mat=mats['World']); assert len(o.data.polygons) == len(F), 'faces were dropped'; o.data.normals_split_custom_set_from_vertices(N[first].astype(np.float32).tolist()); objs.append(o); vis += len(F)

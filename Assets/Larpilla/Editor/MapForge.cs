@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Larpilla.Arcade;
 using Larpilla.Arena;
 using Larpilla.Audio;
 using Larpilla.Cosmetics;
@@ -111,7 +112,7 @@ namespace Larpilla.EditorTools
         /// <summary>What to build for each kind of mark. Null: the mark is only information for the rules or the tests.</summary>
         static readonly Dictionary<string, Action<Job, MapMark>> Kinds = new Dictionary<string, Action<Job, MapMark>>
         {
-            ["fishspot"] = null, ["icehole"] = null, ["lesson"] = (j, m) => Near(Empty(j, m, "How To Fish"), 34f).AddComponent<FishingLesson>(), ["portal"] = Arch, ["modegate"] = Mode, ["aquarium"] = Tank, ["runpad"] = null, ["drill"] = (j, m) => { var s = Near(Empty(j, m, "Sign " + m.item), 24f).AddComponent<DrillSign>(); s.move = m.item; s.index = m.index; s.size = Size(m); }, ["bell"] = (j, m) => { var g = Empty(j, m, "Bell " + m.item); var b = g.AddComponent<TrainingBell>(); b.move = m.item; b.index = m.index; b.bell = Forge.Prop("training_bell", g.transform, "Swing").transform; }, ["runboard"] = Runs, ["fountain"] = Fountain, ["swingdoor"] = (j, m) => { var d = Empty(j, m, "Door").AddComponent<SwingDoor>(); d.size = Size(m); d.right = m.index == 1; if (ColorUtility.TryParseHtmlString(m.item, out var c)) d.color = c; }, ["newsboard"] = (j, m) => Near(Empty(j, m, "News"), 18f).AddComponent<NewsBoard>().size = Size(m), ["adboard"] = (j, m) => { var a = Empty(j, m, "Advertisement").AddComponent<AdBoard>(); a.size = Size(m); a.first = m.index; }, ["butterflies"] = Butterflies, ["scale"] = (j, m) => Near(Put(j, m, "FishScale"), 34f), ["questboard"] = (j, m) => Near(Empty(j, m, "Quest Board"), j.Map.name == "Plaza" ? 16f : 26f).AddComponent<QuestBoard>().size = Size(m),
+            ["fishspot"] = null, ["icehole"] = null, ["lesson"] = (j, m) => Near(Empty(j, m, "How To Fish"), 34f).AddComponent<FishingLesson>(), ["portal"] = Arch, ["modegate"] = Mode, ["aquarium"] = Tank, ["runpad"] = null, ["machine"] = Machine, ["instrument"] = (j, m) => Near(Empty(j, m, "Band " + m.item), 40f).AddComponent<BandInstrument>().kind = (Instrument)m.index, ["arcadeboard"] = (j, m) => Near(Empty(j, m, "Arcade Board"), 20f).AddComponent<ArcadeBoard>().size = Size(m), ["toyshelf"] = (j, m) => Near(Empty(j, m, "Toy Shelf"), 12f).AddComponent<ToyShelf>().size = Size(m), ["drill"] = (j, m) => { var s = Near(Empty(j, m, "Sign " + m.item), 24f).AddComponent<DrillSign>(); s.move = m.item; s.index = m.index; s.size = Size(m); }, ["bell"] = (j, m) => { var g = Empty(j, m, "Bell " + m.item); var b = g.AddComponent<TrainingBell>(); b.move = m.item; b.index = m.index; b.bell = Forge.Prop("training_bell", g.transform, "Swing").transform; }, ["runboard"] = Runs, ["fountain"] = Fountain, ["swingdoor"] = (j, m) => { var d = Empty(j, m, "Door").AddComponent<SwingDoor>(); d.size = Size(m); d.right = m.index == 1; if (ColorUtility.TryParseHtmlString(m.item, out var c)) d.color = c; }, ["newsboard"] = (j, m) => Near(Empty(j, m, "News"), 18f).AddComponent<NewsBoard>().size = Size(m), ["adboard"] = (j, m) => { var a = Empty(j, m, "Advertisement").AddComponent<AdBoard>(); a.size = Size(m); a.first = m.index; }, ["butterflies"] = Butterflies, ["scale"] = (j, m) => Near(Put(j, m, "FishScale"), 34f), ["questboard"] = (j, m) => Near(Empty(j, m, "Quest Board"), j.Map.name == "Plaza" ? 16f : 26f).AddComponent<QuestBoard>().size = Size(m),
             ["rodrack"] = (j, m) => Near(Empty(j, m, "Rod Rack"), 20f).AddComponent<RodRack>().size = new Vector2(3.2f, m.height), ["baitbar"] = (j, m) => Near(Empty(j, m, "Tackle Counter"), 20f).AddComponent<TackleCounter>().size = Size(m), ["fishbook"] = (j, m) => Near(Empty(j, m, "Larpopedia")).AddComponent<Larpopedia>().size = Size(m), ["fishwall"] = (j, m) => Near(Empty(j, m, "Trophies")).AddComponent<TrophyWall>().size = Size(m),
             ["spawn"] = null, ["entry"] = null, ["shop"] = null, ["slide"] = null, ["ball"] = null, ["throwable"] = null, // the last two are placed all at once, from the same facts the host uses
             ["computer"] = (j, m) => Put(j, m, "Computer").transform.localScale = Vector3.one * 1.25f, /* keys as wide as an ape's finger wants them */ ["camera"] = (j, m) => Put(j, m, "CameraPad"), ["label"] = (j, m) => Label(Empty(j, m, "Sign " + m.item), m.item, m.height, Inks[Mathf.Clamp(m.index, 0, Inks.Length - 1)], m.index != 4 ? Face.Title : Face.Body), ["radio"] = (j, m) => Put(j, m, "Radio"), ["counter"] = (j, m) => Put(j, m, "ShopCounter"), ["gridboard"] = (j, m) => { var b = Put(j, m, "GridBoard").GetComponent<GridBoard>(); b.size = Size(m); b.leave = m.index == 1; }, ["target"] = (j, m) => Put(j, m, "PracticeTarget"), ["gridcube"] = (j, m) => Put(j, m, "GridCube"), ["music"] = Music,
@@ -128,6 +129,11 @@ namespace Larpilla.EditorTools
         };
 
         static readonly Color[] Inks = { Palette.Teal, Palette.Hazard, Palette.Bone, Palette.Card, Palette.Bone, Palette.Ink };
+        /// <summary>One of the games in the arcade. Its number says which.</summary>
+        static void Machine(Job j, MapMark m)
+        {
+            var g = Near(Empty(j, m, "Machine " + m.item + " " + m.index % Machines.Each), 18f); ArcadeMachine a = Machines.KindOf(m.index) switch { MachineId.Hoops => g.AddComponent<HoopsMachine>(), MachineId.Bonk => g.AddComponent<BonkMachine>(), MachineId.Arms => g.AddComponent<ArmsMachine>(), MachineId.Beat => g.AddComponent<BeatMachine>(), MachineId.Claw => g.AddComponent<ClawMachine>(), _ => g.AddComponent<ScreenMachine>() }; a.index = m.index; if (a is BeatMachine b) b.clips = JsonUtility.FromJson<SongBook>(Forge.Load<TextAsset>(Forge.Resources + "Beat.json").text).songs.Select(s => Forge.Loop(s.clip)).ToArray();
+        }
         static GameObject Near(GameObject g, float range = 26f) { g.AddComponent<NearOnly>().range = range; return g; }
         static Vector2 Size(MapMark m) => new Vector2(m.width, m.height);
         static GameObject Put(Job j, MapMark m, string prefab) => Forge.Use(prefab, j.Things, m.position, m.Rotation);
@@ -144,9 +150,10 @@ namespace Larpilla.EditorTools
         {
             var g = Empty(j, m, "Mirror"); var mirror = g.AddComponent<Mirror>(); mirror.size = Size(m); mirror.layers = ~Layers.Unseen;
             mirror.glass = Forge.Skin(Forge.Child(g.transform, "Glass"), Forge.Pane(m.width, m.height), Forge.Mat("M_Mirror", "Larpilla/Screen", k => { k.SetFloat("_Mirror", 1f); k.EnableKeyword("LARP_MIRROR"); }));
-            const float T = 0.09f; void Bar(Vector3 at, float turn, float length) { var b = Forge.Prop("plank", g.transform, "Frame", still: true); b.transform.localPosition = at; b.transform.localRotation = Quaternion.Euler(0f, 0f, turn); b.transform.localScale = new Vector3(length, 1f, 1f); }
+            const float T = 0.09f; var frame = Forge.Child(g.transform, "Frame"); void Bar(Vector3 at, float turn, float length) { var b = Forge.Prop("plank", frame.transform, "Frame", still: true); b.transform.localPosition = at; b.transform.localRotation = Quaternion.Euler(0f, 0f, turn); b.transform.localScale = new Vector3(length, 1f, 1f); }
             foreach (int s in new[] { -1, 1 }) { Bar(new Vector3(0f, s * (m.height * 0.5f + T * 0.4f), 0.01f), 0f, m.width + T * 2f); Bar(new Vector3(s * (m.width * 0.5f + T * 0.4f), 0f, 0.008f), 90f, m.height + T); }
-            Forge.Child(g.transform, "Legs Switch", new Vector3(-m.width * 0.5f - 0.05f, -0.40f, 0.055f)).AddComponent<LegsSwitch>(); // on the right as you look at it, where an ape can reach
+            Forge.Merge(frame, $"Frame_{Mathf.RoundToInt(m.width * 100)}_{Mathf.RoundToInt(m.height * 100)}");
+            Near(Forge.Child(g.transform, "Legs Switch", new Vector3(-m.width * 0.5f - 0.05f, -0.40f, 0.055f)), 10f).AddComponent<LegsSwitch>(); // on the right as you look at it, where an ape can reach
         }
 
         static void Hoop(Job j, MapMark m)
@@ -169,7 +176,7 @@ namespace Larpilla.EditorTools
             (UnlockRule rule, string line, string model) = what switch
             {
                 "Den" => (UnlockRule.CrowsNest, "YOU MADE IT TO THE TOP! THE REAL CROWN IS YOURS", "crown_gold"), "Forest" => (UnlockRule.CrowsNest, "THE CROW'S NEST! THE REAL CROWN IS YOURS", "crown_gold"), "Lake" => (UnlockRule.CrowsNest, "TOP OF THE LAKE! THE REAL CROWN IS YOURS", "crown_gold"), "City" => (UnlockRule.Free, "KING OF THE ROOFTOPS", "crown_cardboard"), "Mountains" => (UnlockRule.Free, "TOP OF THE WORLD", "crown_gold"),
-                "golden_banana" => (UnlockRule.GoldenBanana, "THE GOLDEN BANANA! THERE IS A NEW BERET IN THE SHOP", "golden_banana"), "plaza_banana" => (UnlockRule.Free, "A BANANA ON A CUSHION. NOBODY SAW YOU", "golden_banana"), "plaza_hat" => (UnlockRule.Free, "YOU ARE STANDING ON A HAT", "token"), "golden_token" => (UnlockRule.Free, "A GOLDEN TOKEN. NO MACHINE TAKES THEM ANY MORE", "token"), "dragon_hoard" => (UnlockRule.Free, "YOU ROBBED A CARDBOARD DRAGON", "chest"), "ice_throne" => (UnlockRule.Free, "LONG MAY YOU REIGN, OR UNTIL IT MELTS", ""),
+                "golden_banana" => (UnlockRule.GoldenBanana, "THE GOLDEN BANANA! THERE IS A NEW BERET IN THE SHOP", "golden_banana"), "plaza_banana" => (UnlockRule.Free, "A BANANA ON A CUSHION. NOBODY SAW YOU", "golden_banana"), "plaza_hat" => (UnlockRule.Free, "YOU ARE STANDING ON A HAT", "token"), "plaza_joystick" => (UnlockRule.Free, "THE BIGGEST JOYSTICK IN TOWN. IT STEERS NOTHING", "token"), "plaza_alley" => (UnlockRule.Free, "SOMEBODY LOST A TOKEN BEHIND THE ARCADE", "token"), "golden_token" => (UnlockRule.Free, "A GOLDEN TOKEN. NO MACHINE TAKES THEM ANY MORE", "token"), "dragon_hoard" => (UnlockRule.Free, "YOU ROBBED A CARDBOARD DRAGON", "chest"), "ice_throne" => (UnlockRule.Free, "LONG MAY YOU REIGN, OR UNTIL IT MELTS", ""),
                 _ => throw new InvalidOperationException("No treasure called " + what)
             };
             t.rule = (int)rule; t.line = line; t.secret = j.Map.name.ToUpperInvariant() + " " + what.Replace('_', ' ').ToUpperInvariant();

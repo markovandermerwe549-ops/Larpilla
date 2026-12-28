@@ -6,6 +6,10 @@ namespace UnityEngine
 {
     public struct Vector2 : IEquatable<Vector2>
     {
+        public static Vector2 ClampMagnitude(Vector2 v, float most) { float m = v.magnitude; return m > most ? v * (most / m) : v; }
+        public static Vector2 Lerp(Vector2 a, Vector2 b, float t) => a + (b - a) * Mathf.Clamp01(t);
+        public Vector2 normalized { get { float m = magnitude; return m > 1e-5f ? this * (1f / m) : zero; } }
+        public static Vector2 operator /(Vector2 a, float k) => new Vector2(a.x / k, a.y / k);
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
         public static Vector2 zero => default; public static Vector2 one => new Vector2(1, 1);

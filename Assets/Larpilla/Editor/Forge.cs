@@ -86,6 +86,13 @@ namespace Larpilla.EditorTools
             var all = g.GetComponentsInChildren<Renderer>(); foreach (var r in all) r.shadowCastingMode = still ? ShadowCastingMode.Off : ShadowCastingMode.On;
             if (lit) { var l = g.AddComponent<ProbeLit>(); l.still = still; l.renderers = all; } return g;
         }
+        /// <summary>Everything under an object that never moves by itself becomes one thing to draw.</summary>
+        public static void Merge(GameObject g, string name)
+        {
+            var parts = g.GetComponentsInChildren<MeshFilter>(); var skin = parts[0].GetComponent<Renderer>().sharedMaterial; if (parts.Any(p => p.GetComponent<Renderer>().sharedMaterial != skin)) throw new InvalidOperationException(name + ": more than one material");
+            var mesh = Keep(name, () => { var m = new Mesh(); m.CombineMeshes(parts.Select(p => new CombineInstance { mesh = p.sharedMesh, transform = g.transform.worldToLocalMatrix * p.transform.localToWorldMatrix }).ToArray(), true, true); m.RecalculateBounds(); return m; });
+            while (g.transform.childCount > 0) UnityEngine.Object.DestroyImmediate(g.transform.GetChild(0).gameObject); var r = Skin(g, mesh, skin); r.shadowCastingMode = ShadowCastingMode.Off; var l = g.AddComponent<ProbeLit>(); l.still = true; l.renderers = new Renderer[] { r };
+        }
         public static AnchorInfo Anchor(string key, string name) => Info(Models + key + ".json").anchors.First(a => a.name == name);
         public static T Tagged<T>(T c, SurfaceType type, bool moves = false) where T : Component { var t = c.GetComponent<SurfaceTag>(); if (t == null) t = c.gameObject.AddComponent<SurfaceTag>(); t.type = type; t.moves = moves; return c; }
         public static BoxCollider Box(GameObject g, Vector3 centre, Vector3 size) { var b = g.AddComponent<BoxCollider>(); b.center = centre; b.size = size; return b; }

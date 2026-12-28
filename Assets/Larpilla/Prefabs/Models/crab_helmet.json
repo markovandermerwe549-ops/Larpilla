@@ -1,0 +1,28 @@
+{
+ "key": "crab_helmet",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "helmet",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.076,
+    "z": -0.004
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

@@ -69,6 +69,26 @@ Press **PLAZA** on the board in the spawn room or in the menu on your wrist. You
   the roofs, and a line from the Hall down to the gate. Two things up there are worth finding.
 - The gate you came in by leads home.
 
+## The Larpcade
+
+Left of the gate you arrive at. Lie on the step in front of a machine. The hands that play do not push you away from it. Whoever starts
+a machine has it until the game is over or they walk off. Everybody else can watch.
+
+| | |
+|---|---|
+| HOT HOOPS | Squeeze to take a ball, which starts the 45 seconds. Swing and let go. 2 points, 3 if it touches nothing, more in a row. After 14 seconds the ring wanders. The last ten seconds count twice |
+| BONK A CRAB | Press START, then hit whatever comes up. 10 points for a crab, 40 for a golden one, 25 for a helmet, which needs two. More if you never miss. The chick costs 30 |
+| TEST YOUR ARMS | Hit the pad from above, as hard as you can. No button. The bell is at 700 |
+| BRICK BONK | START, then hold the handle and slide it |
+| HUNGRY EEL | START, then push the stick with a hand. It never turns back into itself |
+| APE BEAT | Hit the button with a song on it, then the drum a note is about to land on |
+| THE CLAW | Push the stick, look down, hit DROP. Three tries. It holds whatever it closes around the middle of |
+
+**High scores** hang on the north wall: yours, and the best of everybody in the room. Your toys stand on the shelf beside the claw.
+
+**The band** is on the roof, up the stairs on the north side or by the pegs behind the house. Come close and you have mallets in your
+hands; at the piano a finger. A fast blow is loud, a slow one soft. Slide a mallet over the xylophone for all the notes at once.
+
 ## The training yard
 
 Beside the gate you arrive at, on the right. Eight exercises, and a bell at the end of each. Stand at a sign and the coach shows you

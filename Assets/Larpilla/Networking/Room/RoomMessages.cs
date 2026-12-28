@@ -7,9 +7,9 @@ namespace Larpilla.Room
     public enum RoomMessage : byte
     {
         // player to host
-        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice, Decrees, Cast, Strike, Land, Unhook, Rod, FishOut, FishGone,
+        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice, Decrees, Cast, Strike, Land, Unhook, Rod, FishOut, FishGone, Note, Machine,
         // host to player
-        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said, Decreed, Bite, Hooked, Caught, RodSeen, Moved, Ran
+        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said, Decreed, Bite, Hooked, Caught, RodSeen, Moved, Ran, Noted, MachineSeen
     }
 
     public enum ModerateAction : byte { Remove, Pull, Silence }
@@ -63,7 +63,7 @@ namespace Larpilla.Room
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 10;
+        public const ushort ProtocolVersion = 11;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";

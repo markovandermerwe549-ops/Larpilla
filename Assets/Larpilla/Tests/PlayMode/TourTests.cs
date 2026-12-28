@@ -23,13 +23,14 @@ namespace Larpilla.Tests
         /// <summary>What a headset looking this way would have to draw: everything switched on whose box is in view.</summary>
         static void Weigh(string name, Vector3 from, Vector3 to)
         {
-            var planes = GeometryUtility.CalculateFrustumPlanes(Matrix4x4.Perspective(96f, 1.05f, 0.05f, 420f) * Matrix4x4.TRS(from, Quaternion.LookRotation(to - from), new Vector3(1f, 1f, -1f)).inverse); int things = 0; long corners = 0; var kinds = new System.Collections.Generic.Dictionary<string, long>(); var heavy = new System.Collections.Generic.List<(long, string)>();
+            var planes = GeometryUtility.CalculateFrustumPlanes(Matrix4x4.Perspective(96f, 1.05f, 0.05f, 420f) * Matrix4x4.TRS(from, Quaternion.LookRotation(to - from), new Vector3(1f, 1f, -1f)).inverse); int things = 0; long corners = 0; var kinds = new System.Collections.Generic.Dictionary<string, long>(); var groups = new System.Collections.Generic.Dictionary<string, int>(); var heavy = new System.Collections.Generic.List<(long, string)>();
             foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (!r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue; var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null; things++; if (m == null) continue; long n = 0; for (int i = 0; i < m.subMeshCount; i++) n += (long)m.GetIndexCount(i); corners += n;
-                string k = r.sharedMaterial != null ? r.sharedMaterial.name : "?"; kinds.TryGetValue(k, out long had); kinds[k] = had + n / 3; string w = r.name; for (var q = r.transform.parent; q != null && w.Length < 60; q = q.parent) w = q.name + "/" + w; heavy.Add((n / 3, k + " " + w));
+                string k = r.sharedMaterial != null ? r.sharedMaterial.name : "?"; kinds.TryGetValue(k, out long had); kinds[k] = had + n / 3; string w = r.name; for (var q = r.transform.parent; q != null && w.Length < 60; q = q.parent) w = q.name + "/" + w; heavy.Add((n / 3, k + " " + w)); string own = r.transform.parent != null ? r.transform.parent.name : r.name; for (var q = r.transform; q != null; q = q.parent) if (q.parent != null && (q.parent.name == "Things" || q.parent.name == "World" || q.parent.parent == null)) { own = q.name; break; } groups.TryGetValue(own, out int g0); groups[own] = g0 + 1;
             }
             Debug.Log($"LOAD {name}: {things} things, {corners / 3000} thousand triangles: " + string.Join(", ", kinds.OrderByDescending(k => k.Value).Take(6).Select(k => k.Key + " " + k.Value / 1000 + "k")));
+            Debug.Log($"COUNT {name}: " + string.Join(", ", groups.OrderByDescending(g => g.Value).Take(120).Select(g => g.Value + " " + g.Key)));
             Debug.Log($"HEAVY {name}: " + string.Join(" | ", heavy.Where(h => !h.Item2.Contains("_World") && !h.Item2.Contains("_Foliage")).OrderByDescending(h => h.Item1).Take(8).Select(h => h.Item1 + " " + h.Item2)));
         }
 

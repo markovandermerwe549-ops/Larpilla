@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Larpilla.Arcade;
 using Larpilla.Cosmetics;
 using Larpilla.Fishing;
 using Larpilla.GameModes;
@@ -67,7 +68,14 @@ namespace Larpilla.Room
         readonly int[,] best = new int[RoomHost.Seats, 16];
         /// <summary>Somebody's best time on a course since they came into this room. 0 if they have none.</summary>
         public int BestOf(int slot, int course) => slot >= 0 && slot < RoomHost.Seats && course >= 0 && course < 16 ? best[slot, course] : 0;
-        void Forget(int slot) { for (int i = 0; i < 16; i++) best[slot, i] = 0; }
+        void Forget(int slot) { for (int i = 0; i < 16; i++) best[slot, i] = scores[slot, i] = 0; }
+        readonly int[,] scores = new int[RoomHost.Seats, 16];
+        /// <summary>Somebody's best score on a kind of machine since they came into this room.</summary>
+        public int ScoreOf(int slot, MachineId kind) => slot >= 0 && slot < RoomHost.Seats && (int)kind < 16 ? scores[slot, (int)kind] : 0;
+        /// <summary>Something happened at a machine: who, which one, what, and what belongs to it.</summary>
+        public event Action<PlayerCard, int, MachineAct, byte[]> MachineSeen;
+        /// <summary>Somebody else played a note: who, on what, which key, how hard.</summary>
+        public event Action<PlayerCard, Instrument, int, float> Noted;
         /// <summary>How many people are in a map right now, us included.</summary>
         public int InPlace(byte place) { int n = 0; foreach (var c in cards) if (c != null && c.Place == place) n++; return n; }
 
@@ -85,6 +93,11 @@ namespace Larpilla.Room
         public void Strike() { w.Begin(RoomMessage.Strike); Out(true); }
         public void Land(Vector3 tip) { w.Begin(RoomMessage.Land).Vector(tip); Out(true); }
         public void Unhook() { w.Begin(RoomMessage.Unhook); Out(true); }
+        /// <summary>Tells the room what we do at a machine. End carries the score, four bytes.</summary>
+        public void Machine(int index, MachineAct act, ReadOnlySpan<byte> with = default) { w.Begin(RoomMessage.Machine).Byte(index).Byte((byte)act).Blob(with.ToArray()); Out(act != MachineAct.Move); }
+        public void Machine(int index, MachineAct act, int number) { Span<byte> b = stackalloc byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b, number); Machine(index, act, b); }
+        public static int Number(byte[] with) => with != null && with.Length >= 4 ? System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(with) : 0;
+        public void Note(Instrument on, int key, float hard) { w.Begin(RoomMessage.Note).Byte((byte)on).Byte(key).Byte(Mathf.RoundToInt(Mathf.Clamp01(hard) * 255f)); Out(true); }
         public void ShowRod(in RodState s) { w.Begin(RoomMessage.Rod); s.Write(w); Out(!s.Out); }
         /// <summary>Puts one of our own fish from the cooler into the world, and takes one out of it.</summary>
         public void FishOut(in FishTag tag, Vector3 at) { w.Begin(RoomMessage.FishOut); tag.Write(w); w.Vector(at); Out(true); }
@@ -127,7 +140,7 @@ namespace Larpilla.Room
             {
                 case RoomMessage.Welcome:
                 {
-                    Array.Clear(cards, 0, cards.Length); Array.Clear(best, 0, best.Length); foreach (var m in motion) m.Clear();
+                    Array.Clear(cards, 0, cards.Length); Array.Clear(best, 0, best.Length); Array.Clear(scores, 0, scores.Length); foreach (var m in motion) m.Clear();
                     int slot = r.Byte(); Private = r.Bool(); Code = r.Text(16); RoomId = r.Text(96); int n = r.Byte();
                     for (int i = 0; i < n && !r.Failed; i++) { var c = PlayerCard.Read(ref r); if (c.Slot < cards.Length) cards[c.Slot] = c; }
                     if (r.Failed || slot >= cards.Length || cards[slot] == null) return;
@@ -165,6 +178,12 @@ namespace Larpilla.Room
                 case RoomMessage.Caught: { int s = r.Byte(); ushort id = r.UShort(); var tag = FishTag.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null) Caught?.Invoke(cards[s], tag, id); break; }
                 case RoomMessage.RodSeen: { int s = r.Byte(); var rod = RodState.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) RodSeen?.Invoke(cards[s], rod); break; }
                 case RoomMessage.Moved: { int s = r.Byte(); byte to = r.Byte(); if (!r.Failed && s < cards.Length && cards[s] != null) { cards[s].Place = to; Moved?.Invoke(cards[s]); } break; }
+                case RoomMessage.Noted: { int s = r.Byte(); var on = (Instrument)r.Byte(); int key = r.Byte(); float hard = r.Byte() / 255f; if (!r.Failed && s < cards.Length && cards[s] != null && key < Machines.Keys(on)) Noted?.Invoke(cards[s], on, key, hard); break; }
+                case RoomMessage.MachineSeen:
+                {
+                    int s = r.Byte(), index = r.Byte(); var act = (MachineAct)r.Byte(); var with = r.Blob(RoomHost.MostAtMachine); if (r.Failed || s >= cards.Length || cards[s] == null || !Machines.Exists(index)) break;
+                    if (act == MachineAct.End) { int got = Number(with), k = (int)Machines.KindOf(index); if (got > scores[s, k]) scores[s, k] = got; } MachineSeen?.Invoke(cards[s], index, act, with); break;
+                }
                 case RoomMessage.Ran: { int s = r.Byte(), course = r.Byte(), ms = (int)Math.Min(r.UInt(), 3600000u); bool fresh = r.Bool(); if (r.Failed || s >= cards.Length || cards[s] == null || course >= 16 || ms <= 0) break; if (best[s, course] == 0 || ms < best[s, course]) best[s, course] = ms; if (fresh) Ran?.Invoke(cards[s], course, ms); break; }
                 case RoomMessage.Place: { Vector3 to = r.Vector(); float yaw = r.Float(); if (!r.Failed) Placed?.Invoke(to, yaw); break; }
             }

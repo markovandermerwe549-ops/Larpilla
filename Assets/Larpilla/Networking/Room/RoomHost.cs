@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using Larpilla.Arcade;
 using Larpilla.Cosmetics;
 using Larpilla.Fishing;
 using Larpilla.GameModes;
@@ -47,6 +48,7 @@ namespace Larpilla.Room
             internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f, rodAt; internal int fresh, spawned, fish;
             internal readonly int[] shown = new int[Seats]; internal int ordered, told;
             internal Referee Run; internal float awayAt; internal int[] best = Array.Empty<int>();
+            internal readonly int[] scores = new int[Machines.Count]; internal float band = 30f, bandAt, play = 30f, playAt;
         }
 
         sealed class Guest { public ulong Client; public PlayerCard Card; public string Challenge; public float Until; }
@@ -163,7 +165,7 @@ namespace Larpilla.Room
             foreach (var s in seats) s?.Card.Write(w);
             w.UShort(props.Count); foreach (var p in props) { byte kind = spawned.TryGetValue(p.Key, out var k) ? k.kind : (byte)255; w.Byte(kind); p.Value.Write(w); if (kind == FishKind) fishes[p.Key].Write(w); }
             To(seat, true); Grid.Join(card.Id); SendGrid(seat); Note($"{card.Name} joined{(card.Rank != Rank.None ? " as " + card.Label : card.Rights != 0 ? " as " + card.Rights : "")}");
-            foreach (var s in seats) if (s != null) for (int i = 0; i < s.best.Length; i++) if (s.best[i] > 0) SendRun(s, i, s.best[i], false, seat);
+            foreach (var s in seats) if (s != null) { for (int i = 0; i < s.best.Length; i++) if (s.best[i] > 0) SendRun(s, i, s.best[i], false, seat); for (int i = 0; i < s.scores.Length; i++) if (s.scores[i] > 0) SendScore(s, i, seat); }
             if (rules.Book != null) SendDecrees(seat, rules.Book.ToSpread(rules.UnixNow(), 40));
             return seat;
         }
@@ -209,6 +211,8 @@ namespace Larpilla.Room
             var r = new NetReader(message); var kind = (RoomMessage)r.Byte();
             if (kind == RoomMessage.Pose) { TakePose(seat, r.Bytes(RigSnapshot.Size)); return; }
             if (kind == RoomMessage.Rod) { var rs = RodState.Read(ref r); if (!r.Failed) TakeRod(seat, rs); return; }
+            if (kind == RoomMessage.Note) { var on = (Instrument)r.Byte(); int key = r.Byte(), hard = r.Byte(); if (!r.Failed) TakeNote(seat, on, key, hard); return; }
+            if (kind == RoomMessage.Machine) { int index = r.Byte(); var act = (MachineAct)r.Byte(); var with = r.Blob(MostAtMachine); if (r.Failed || !Machines.Exists(index)) Punish(seat, 2f, "malformed Machine"); else TakeMachine(seat, index, act, with); return; }
             if (kind == RoomMessage.Voice) { int no = r.UShort(); var said = r.Blob(MaxSpeech); if (!r.Failed && said.Length > 0) TakeVoice(seat, no, said); return; }
             seat.tokens = Mathf.Min(40f, seat.tokens + (now - seat.refill) * (kind == RoomMessage.PropMove ? 60f : kind == RoomMessage.Shoot ? 25f : 15f)); seat.refill = now;
             if (seat.tokens < 1f) { Punish(seat, 0.5f, "sending too much"); return; }
@@ -267,6 +271,39 @@ namespace Larpilla.Room
             SendRun(seat, c.Index, ms, true, null); Note($"{seat.Card.Name} ran {c.name} in {CourseBook.Clock(ms)}");
         }
         void SendRun(Seat who, int course, int millis, bool now, Seat only) { w.Begin(RoomMessage.Ran).Byte(who.Card.Slot).Byte(course).UInt((uint)millis).Bool(now); if (only != null) To(only, true); else ToAll(true); }
+
+        // ---- the arcade and the band ---------------------------------------------------------------------------------
+
+        /// <summary>The most a machine may have to say at once.</summary>
+        public const int MostAtMachine = 96; const float Forgotten = 8f, Around70 = 70f;
+        sealed class Booth { public int Owner = -1; public float Since, Heard; }
+        readonly Dictionary<int, Booth> booths = new Dictionary<int, Booth>();
+
+        void Around(Seat seat, bool reliable, float far) { foreach (var s in seats) if (s != null && s != seat && s.HasPose && s.Card.Place == seat.Card.Place && (s.Check.Trusted.Head - seat.Check.Trusted.Head).sqrMagnitude < far * far) To(s, reliable); }
+        /// <summary>A key was struck. More than two hands can play is dropped without a word.</summary>
+        void TakeNote(Seat seat, Instrument on, int key, int hard)
+        {
+            seat.band = Mathf.Min(30f, seat.band + (now - seat.bandAt) * 20f); seat.bandAt = now; if (seat.band < 1f || seat.Card.Place != Places.Plaza || seat.Card.Silenced || key >= Machines.Keys(on)) return; seat.band -= 1f; w.Begin(RoomMessage.Noted).Byte(seat.Card.Slot).Byte((byte)on).Byte(key).Byte(hard); Around(seat, true, Around70);
+        }
+        /// <summary>One machine, one player. Whoever plays tells the others what to show. The room only believes a score that can be true.</summary>
+        void TakeMachine(Seat seat, int index, MachineAct act, byte[] with)
+        {
+            seat.play = Mathf.Min(40f, seat.play + (now - seat.playAt) * 24f); seat.playAt = now; if (seat.play < 1f || seat.Card.Place != Places.Plaza) return; seat.play -= 1f; if (!booths.TryGetValue(index, out var b)) booths[index] = b = new Booth(); int me = seat.Card.Slot;
+            if (act == MachineAct.Begin)
+            {
+                if (b.Owner >= 0 && b.Owner != me && seats[b.Owner] != null && seats[b.Owner].Card.Place == Places.Plaza && now - b.Heard < Forgotten) { SendMachine(b.Owner, index, MachineAct.Busy, Array.Empty<byte>()); To(seat, true); return; } b.Owner = me; b.Since = b.Heard = now;
+            }
+            else if (b.Owner != me || act == MachineAct.Busy) return; b.Heard = now;
+            if (act == MachineAct.End)
+            {
+                int score = RoomClient.Number(with); var kind = Machines.KindOf(index); b.Owner = -1; if (!Machines.Believable(kind, score, now - b.Since)) { Note($"{seat.Card.Name}: {score} at {Machines.Of(kind).Name} after {now - b.Since:0} s is hard to believe"); with = new byte[4]; }
+                else if (score > seat.scores[(int)kind]) { seat.scores[(int)kind] = score; Note($"{seat.Card.Name} made {score} at {Machines.Of(kind).Name}"); }
+            }
+            SendMachine(me, index, act, with); if (act == MachineAct.End) ToAll(true); else Around(seat, act != MachineAct.Move, Around70);
+        }
+        void SendMachine(int slot, int index, MachineAct act, byte[] with) => w.Begin(RoomMessage.MachineSeen).Byte(slot).Byte(index).Byte((byte)act).Blob(with);
+        /// <summary>For somebody who has just come in: what others have managed so far.</summary>
+        void SendScore(Seat who, int kind, Seat only) { var b = new byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b, who.scores[kind]); SendMachine(who.Card.Slot, Machines.Index((MachineId)kind, Machines.Each - 1), MachineAct.End, b); To(only, true); }
 
         // ---- places and fishing ------------------------------------------------------------------------------------
 

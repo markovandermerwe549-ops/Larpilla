@@ -1,0 +1,28 @@
+{
+ "key": "arcade_stick",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "stick",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "boot",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}
