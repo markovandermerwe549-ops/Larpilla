@@ -6,6 +6,7 @@ using Larpilla.Fishing;
 using Larpilla.GameModes;
 using Larpilla.Moderation;
 using Larpilla.Protocol;
+using Larpilla.Training;
 using UnityEngine;
 
 namespace Larpilla.Room
@@ -45,6 +46,7 @@ namespace Larpilla.Room
             internal readonly byte[] raw = new byte[RigSnapshot.Size];
             internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f, rodAt; internal int fresh, spawned, fish;
             internal readonly int[] shown = new int[Seats]; internal int ordered, told;
+            internal Referee Run; internal float awayAt; internal int[] best = Array.Empty<int>();
         }
 
         sealed class Guest { public ulong Client; public PlayerCard Card; public string Challenge; public float Until; }
@@ -63,6 +65,8 @@ namespace Larpilla.Room
         /// <summary>Seconds since midnight UTC: what the sky over the lake goes by.</summary>
         public Func<float> Clock = () => (float)DateTime.UtcNow.TimeOfDay.TotalSeconds;
         public WaterMap Waters = WaterMap.Shipped;
+        /// <summary>The timed runs. The room watches everybody and keeps the time itself; nobody has to be believed.</summary>
+        public CourseBook Courses = CourseBook.Shipped;
         public int InPlace(byte place) { int n = 0; foreach (var s in seats) if (s != null && s.Card.Place == place) n++; return n; }
         /// <summary>Whether nothing solid stands between two points of the arena. The host's own machine answers, if it has the arena loaded.</summary>
         public Func<Vector3, Vector3, bool> Clear = (a, b) => true;
@@ -159,6 +163,7 @@ namespace Larpilla.Room
             foreach (var s in seats) s?.Card.Write(w);
             w.UShort(props.Count); foreach (var p in props) { byte kind = spawned.TryGetValue(p.Key, out var k) ? k.kind : (byte)255; w.Byte(kind); p.Value.Write(w); if (kind == FishKind) fishes[p.Key].Write(w); }
             To(seat, true); Grid.Join(card.Id); SendGrid(seat); Note($"{card.Name} joined{(card.Rank != Rank.None ? " as " + card.Label : card.Rights != 0 ? " as " + card.Rights : "")}");
+            foreach (var s in seats) if (s != null) for (int i = 0; i < s.best.Length; i++) if (s.best[i] > 0) SendRun(s, i, s.best[i], false, seat);
             if (rules.Book != null) SendDecrees(seat, rules.Book.ToSpread(rules.UnixNow(), 40));
             return seat;
         }
@@ -251,8 +256,17 @@ namespace Larpilla.Room
                 return;
             }
             if (s.Time <= seat.sentTime && seat.sentTime - s.Time < 2f) return;
-            seat.sentTime = s.Time; bytes.CopyTo(seat.raw); seat.HasPose = true; seat.fresh++;
+            seat.sentTime = s.Time; bytes.CopyTo(seat.raw); seat.HasPose = true; seat.fresh++; if (seat.Card.Place == Places.Plaza && Courses.All.Length > 0) Stopwatch(seat, s);
         }
+
+        void Stopwatch(Seat seat, in RigSnapshot s)
+        {
+            seat.Run ??= new Referee(Courses); var news = seat.Run.Watch(s.Head, s.Time); if (news == RunNews.Away) seat.awayAt = now; if (news != RunNews.Finish) return;
+            var c = seat.Run.Done; int ms = seat.Run.Millis, ours = Mathf.RoundToInt((now - seat.awayAt) * 1000f); if (ours - ms > 900) ms = ours; // their clock runs slow, ours does not
+            if (ms < c.Impossible) { Note($"{seat.Card.Name}: {c.name} in {CourseBook.Clock(ms)} is not possible"); return; } if (seat.best.Length != Courses.All.Length) seat.best = new int[Courses.All.Length]; if (seat.best[c.Index] == 0 || ms < seat.best[c.Index]) seat.best[c.Index] = ms;
+            SendRun(seat, c.Index, ms, true, null); Note($"{seat.Card.Name} ran {c.name} in {CourseBook.Clock(ms)}");
+        }
+        void SendRun(Seat who, int course, int millis, bool now, Seat only) { w.Begin(RoomMessage.Ran).Byte(who.Card.Slot).Byte(course).UInt((uint)millis).Bool(now); if (only != null) To(only, true); else ToAll(true); }
 
         // ---- places and fishing ------------------------------------------------------------------------------------
 

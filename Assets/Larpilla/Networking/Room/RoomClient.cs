@@ -62,6 +62,12 @@ namespace Larpilla.Room
         public event Action<PropState, FishTag> FishSpawned;
         /// <summary>Somebody went to another map.</summary>
         public event Action<PlayerCard> Moved;
+        /// <summary>Somebody finished a timed run just now: who, which one, and milliseconds by the room's own clock.</summary>
+        public event Action<PlayerCard, int, int> Ran;
+        readonly int[,] best = new int[RoomHost.Seats, 16];
+        /// <summary>Somebody's best time on a course since they came into this room. 0 if they have none.</summary>
+        public int BestOf(int slot, int course) => slot >= 0 && slot < RoomHost.Seats && course >= 0 && course < 16 ? best[slot, course] : 0;
+        void Forget(int slot) { for (int i = 0; i < 16; i++) best[slot, i] = 0; }
         /// <summary>How many people are in a map right now, us included.</summary>
         public int InPlace(byte place) { int n = 0; foreach (var c in cards) if (c != null && c.Place == place) n++; return n; }
 
@@ -121,7 +127,7 @@ namespace Larpilla.Room
             {
                 case RoomMessage.Welcome:
                 {
-                    Array.Clear(cards, 0, cards.Length); foreach (var m in motion) m.Clear();
+                    Array.Clear(cards, 0, cards.Length); Array.Clear(best, 0, best.Length); foreach (var m in motion) m.Clear();
                     int slot = r.Byte(); Private = r.Bool(); Code = r.Text(16); RoomId = r.Text(96); int n = r.Byte();
                     for (int i = 0; i < n && !r.Failed; i++) { var c = PlayerCard.Read(ref r); if (c.Slot < cards.Length) cards[c.Slot] = c; }
                     if (r.Failed || slot >= cards.Length || cards[slot] == null) return;
@@ -129,9 +135,9 @@ namespace Larpilla.Room
                     int count = r.UShort(); for (int i = 0; i < count && !r.Failed; i++) { int kind = r.Byte(); var p = PropState.Read(ref r); if (r.Failed) break; if (kind == RoomHost.FishKind) { var tag = FishTag.Read(ref r); if (!r.Failed) FishSpawned?.Invoke(p, tag); } else if (kind != 255) PropSpawned?.Invoke(p, kind); else PropChanged?.Invoke(p, true); }
                     break;
                 }
-                case RoomMessage.Joined: { var c = PlayerCard.Read(ref r); if (r.Failed || c.Slot >= cards.Length) return; cards[c.Slot] = c; motion[c.Slot].Clear(); PlayerJoined?.Invoke(c); break; }
+                case RoomMessage.Joined: { var c = PlayerCard.Read(ref r); if (r.Failed || c.Slot >= cards.Length) return; cards[c.Slot] = c; motion[c.Slot].Clear(); Forget(c.Slot); PlayerJoined?.Invoke(c); break; }
                 case RoomMessage.LooksChanged: { var c = PlayerCard.Read(ref r); if (r.Failed || c.Slot >= cards.Length || cards[c.Slot] == null) return; cards[c.Slot] = c; LooksChanged?.Invoke(c); break; }
-                case RoomMessage.Left: { int s = r.Byte(); string why = r.Text(64); if (s >= cards.Length || cards[s] == null) return; var c = cards[s]; cards[s] = null; motion[s].Clear(); PlayerLeft?.Invoke(c, why); break; }
+                case RoomMessage.Left: { int s = r.Byte(); string why = r.Text(64); if (s >= cards.Length || cards[s] == null) return; var c = cards[s]; cards[s] = null; motion[s].Clear(); Forget(s); PlayerLeft?.Invoke(c, why); break; }
                 case RoomMessage.Poses:
                 {
                     int n = r.Byte();
@@ -159,6 +165,7 @@ namespace Larpilla.Room
                 case RoomMessage.Caught: { int s = r.Byte(); ushort id = r.UShort(); var tag = FishTag.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null) Caught?.Invoke(cards[s], tag, id); break; }
                 case RoomMessage.RodSeen: { int s = r.Byte(); var rod = RodState.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) RodSeen?.Invoke(cards[s], rod); break; }
                 case RoomMessage.Moved: { int s = r.Byte(); byte to = r.Byte(); if (!r.Failed && s < cards.Length && cards[s] != null) { cards[s].Place = to; Moved?.Invoke(cards[s]); } break; }
+                case RoomMessage.Ran: { int s = r.Byte(), course = r.Byte(), ms = (int)Math.Min(r.UInt(), 3600000u); bool fresh = r.Bool(); if (r.Failed || s >= cards.Length || cards[s] == null || course >= 16 || ms <= 0) break; if (best[s, course] == 0 || ms < best[s, course]) best[s, course] = ms; if (fresh) Ran?.Invoke(cards[s], course, ms); break; }
                 case RoomMessage.Place: { Vector3 to = r.Vector(); float yaw = r.Float(); if (!r.Failed) Placed?.Invoke(to, yaw); break; }
             }
         }

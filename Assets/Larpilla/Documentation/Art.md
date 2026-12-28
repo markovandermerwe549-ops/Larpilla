@@ -34,5 +34,5 @@ a scene of your own.
 
 ## Other parts
 
-`ape*.py` the character, `legs.py` the legs it can wear (`python -m larpart.legs`), `icon.py` the app's icon, `cover.py` the store covers, `cosmetics.py`, `costumes*.py` the big wardrobe (`python -m larpart.costume_shop export|preview|table`: the last one writes the game's catalogue, prices included), `fish.py`, `fishgear.py`, `clean.py` the painted surfaces, `gameprops.py`, `audio.py`, `textures.py`, `fxtex.py`, `signs.py`. Each has an
+`ape*.py` the character, `legs.py` the legs it can wear (`python -m larpart.legs`), `icon.py` the app's icon, `cover.py` the store covers, `cosmetics.py`, `coach.py` packs the films of the coach, `yardgear.py` the bell, `costumes*.py` the big wardrobe (`python -m larpart.costume_shop export|preview|table`: the last one writes the game's catalogue, prices included), `fish.py`, `fishgear.py`, `clean.py` the painted surfaces, `gameprops.py`, `audio.py`, `textures.py`, `fxtex.py`, `signs.py`. Each has an
 `export` command, most a `preview`.

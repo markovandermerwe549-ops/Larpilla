@@ -197,6 +197,12 @@ def fishing():
     loop('crickets', wide(night), .55, 2.)
     many('slap', lambda: room(slap() * 1.1, .15, .15), 3, .8)
     many('hit_sand', lambda: mix(thump(72, .04, .7), grains(.20, 1300, .003, 1600, 8000, lambda p: (1 - p) ** 1.6) * .9, lp(noise(.09), 800) * env(int(.09 * SR), .002, .022)), 4); many('hit_mud', lambda: mix(thump(66, .06, 1.1), bp(noise(.22), 180, 1100) * env(int(.22 * SR), .006, .05) * 1.4, at(sweep(R.uniform(240, 320), R.uniform(520, 760), .06, .04) * .5, .05), *[at(bubble(), R.uniform(.03, .16)) * .35 for _ in range(4)]), 4)
+def yard():
+    """The training yard: a brass bell, pads, rings and two little fanfares."""
+    f = NOTE(72); save('bell', room(mix(modes(2.4, [f * .5, f, f * 1.19, f * 1.5, f * 2.0, f * 2.74, f * 3.76, f * 5.1], [.75, .85, .50, .38, .48, .24, .14, .07], [.22, 1., .30, .28, .75, .38, .22, .12], .002, .0004), tick(2200, 11000, .002, .5), modes(.05, [1700, 2900], [.006, .004], [.5, .3], .02)), .5, .16), .85)
+    save('pad', mix(HIT['plastic']() * .5, at(bell(NOTE(72), .5, .10) * .6, .02), at(bell(NOTE(79), .7, .16) * .6, .10)), .6); q = t(.30); w = np.sin(2 * np.pi * np.cumsum(2350 + 130 * np.sign(np.sin(2 * np.pi * 34 * q))) / SR) * np.minimum(1, q / .008) * np.clip((.30 - q) / .05, 0, 1); save('run_go', mix(w * .5 + bp(noise(.30), 1900, 3000) * .25 * np.clip((.30 - q) / .05, 0, 1), at(slap() * .6, .0)), .6)
+    save('ring', mix(whoosh(.32, 500, 4200, .3) * .8, at(bell(NOTE(84), .9, .20) * .7, .03), at(bell(NOTE(91), .8, .14) * .35, .06)), .65)
+    save('run_done', room(mix(*[at(bell(NOTE(m), 1.1, .24) * .7, i * .10) for i, m in enumerate((72, 76, 79))], at(horn(NOTE(72), .35) * .35, .22)), .5, .3), .75); save('run_best', room(mix(*[at(bell(NOTE(m), 1.4, .30) * .6, i * .08) for i, m in enumerate((72, 76, 79, 84, 88, 91))], *[at(horn(NOTE(m), .30) * .5, w_) for m, w_ in ((67, .0), (72, .16), (76, .32))], *[at(horn(NOTE(m), .9) * .42, .50) for m in (60, 67, 72, 76, 79)], *[at(slap() * .5, w_) for w_ in (0, .16, .32, .5, .64)]), .7, .3), .9)
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if w in ('all', 'one'): oneshots()
@@ -204,3 +210,4 @@ if __name__ == '__main__':
     if w in ('all', 'tune'): tune()
     if w in ('all', 'grid'): grid(); synth()
     if w in ('all', 'fish'): fishing()
+    if w in ('all', 'yard'): yard()

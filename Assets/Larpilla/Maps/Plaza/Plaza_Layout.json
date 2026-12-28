@@ -1921,6 +1921,556 @@
    }
   },
   {
+   "kind": "label",
+   "position": {
+    "x": 209.764,
+    "y": 2.655,
+    "z": 20.4
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "TRAINING YARD",
+   "width": 0.0,
+   "height": 0.4,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 209.636,
+    "y": 2.655,
+    "z": 20.4
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "SEE YOU SOON",
+   "width": 0.0,
+   "height": 0.36,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": 198.0,
+    "y": 0.475,
+    "z": 28.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 8.7,
+   "radius": 1.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "runpad",
+   "position": {
+    "x": 215.3,
+    "y": 0.11,
+    "z": 19.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "runpad",
+   "position": {
+    "x": 213.8,
+    "y": 0.11,
+    "z": 19.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "runpad",
+   "position": {
+    "x": 212.3,
+    "y": 0.11,
+    "z": 19.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "runpad",
+   "position": {
+    "x": 210.8,
+    "y": 0.11,
+    "z": 19.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "runboard",
+   "position": {
+    "x": 213.05,
+    "y": 1.55,
+    "z": 22.695
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 3.6,
+   "height": 1.86,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 215.52,
+    "y": 1.58,
+    "z": 15.206
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "TRAINING YARD",
+   "width": 0.0,
+   "height": 0.17,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 207.8,
+    "y": 1.155,
+    "z": 17.084
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "WALK",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 196.8,
+    "y": 1.42,
+    "z": 18.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "WALK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 196.0,
+    "y": 1.155,
+    "z": 17.084
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "JUMP",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 189.4,
+    "y": 3.2,
+    "z": 18.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "JUMP",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 189.684,
+    "y": 1.155,
+    "z": 21.0
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "CLIMB",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 191.4,
+    "y": 5.02,
+    "z": 20.95
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "CLIMB",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 193.45,
+    "y": 4.14,
+    "z": 21.966
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "SWING",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 203.02,
+    "y": 4.72,
+    "z": 23.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "SWING",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 206.216,
+    "y": 1.155,
+    "z": 28.4
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "CHIMNEY",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 204.4,
+    "y": 4.72,
+    "z": 26.35
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "CHIMNEY",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 193.684,
+    "y": 1.155,
+    "z": 32.4
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "WALL RUN",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 203.1,
+    "y": 2.75,
+    "z": 32.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "WALL RUN",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 190.25,
+    "y": 4.14,
+    "z": 24.716
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "SLIDE",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 6,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 191.4,
+    "y": 2.3,
+    "z": 32.95
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "SLIDE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 6,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "drill",
+   "position": {
+    "x": 195.366,
+    "y": 1.155,
+    "z": 30.2
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "BOUNCE",
+   "width": 1.04,
+   "height": 0.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 7,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "bell",
+   "position": {
+    "x": 198.0,
+    "y": 5.35,
+    "z": 28.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BOUNCE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 7,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
    "kind": "butterflies",
    "position": {
     "x": 220.0,

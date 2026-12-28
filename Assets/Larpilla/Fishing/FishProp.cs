@@ -18,7 +18,9 @@ namespace Larpilla.Fishing
         /// <summary>Came off our own hook, or out of our own box.</summary>
         public bool Ours { get => ours; internal set { if (ours == value) return; ours = value; if (value) Savings.Career.Loose(new CoolFish { id = Tag.Species, grams = Tag.Grams, key = Tag.Key }); else Savings.Career.Tidy(Tag.Key); } } bool ours;
         public string Name => Kind.name; public int Price => Kind.Price(Tag.Grams);
-        float born, wetFor, slapAt; bool leaving;
+        float born, wetFor, slapAt, calm; bool leaving;
+        /// <summary>It lies still for a moment, on a scale for instance.</summary>
+        public void Calm(float seconds) => calm = Mathf.Max(calm, Time.time + seconds);
 
         static readonly Dictionary<ushort, FishProp> Out = new Dictionary<ushort, FishProp>(); public static IEnumerable<FishProp> All => Out.Values;
         public static FishProp Find(ushort id) => Out.TryGetValue(id, out var f) ? f : null;
@@ -27,7 +29,7 @@ namespace Larpilla.Fishing
         {
             if (Out.TryGetValue(s.Id, out var had)) return had; var kind = FishBook.Shipped.Find(tag.Species); if (kind == null) return null; var g = new GameObject(kind.name) { layer = Layers.Loose }; g.SetActive(false); g.transform.SetPositionAndRotation(s.Position, s.Rotation);
             float k = kind.Scale(tag.Grams); var body = g.AddComponent<Rigidbody>(); body.mass = Mathf.Clamp(tag.Grams * 0.001f, 0.2f, 14f); body.angularDamping = 0.6f; body.interpolation = RigidbodyInterpolation.Interpolate; body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            var t = g.AddComponent<Throwable>(); t.sound = "fish_slap"; t.id = s.Id; var f = g.AddComponent<FishProp>(); f.Kind = kind; f.Tag = tag; f.Thing = t; f.born = Time.time; f.View = FishView.Make(g.transform, Layers.Loose); f.View.transform.localScale = Vector3.one * k; f.View.Show(kind); f.View.Panic = kind.IsJunk ? 0f : 1f; f.View.Face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var t = g.AddComponent<Throwable>(); t.sound = "fish_slap"; t.id = s.Id; var f = g.AddComponent<FishProp>(); f.Kind = kind; f.Tag = tag; f.Thing = t; f.born = Time.time; f.Calm(0.6f); f.View = FishView.Make(g.transform, Layers.Loose); f.View.transform.localScale = Vector3.one * k; f.View.Show(kind); f.View.Panic = kind.IsJunk ? 0f : 1f; f.View.Face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             Vector3 size = (kind.max - kind.min) * k; var box = g.AddComponent<BoxCollider>(); box.center = (kind.max + kind.min) * (0.5f * k); box.size = Vector3.Max(new Vector3(size.x * 0.62f, size.y * 0.72f, size.z * 0.90f), Vector3.one * 0.03f); box.sharedMaterial = Resources.Load<PhysicsMaterial>("PM_Fish");
             // small ones are held by the tail end of the fist, big ones by the middle with the arm stretched out
             t.hold = new Vector3(0f, -0.03f - size.x * 0.25f, Mathf.Clamp(size.z * 0.16f, 0.02f, 0.30f)); g.SetActive(true); Out[s.Id] = f; if (s.Owner != PropState.Nobody && Table.Client != null && s.Owner != Table.Client.Slot) t.LoseTo(); return f;
@@ -53,7 +55,7 @@ namespace Larpilla.Fishing
             if (Thing.Remote || leaving) return; float age = Time.time - born; View.Panic = Kind.IsJunk ? 0f : Thing.HeldHere ? Mathf.PingPong(Time.time * 0.31f, 0.9f) * Mathf.Clamp01(1.4f - age * 0.02f) : Mathf.Clamp01(1.3f - age / 40f);
             bool wet = WaterMap.Shipped.IsWet(transform.position); wetFor = wet ? wetFor + Time.deltaTime : 0f; if (wetFor > 0.25f && !Thing.HeldHere && !Kind.IsJunk) { LetGo(); return; }
             // out of the water it hops about until it tires
-            if (!Thing.HeldHere && !Thing.Body.isKinematic && View.Panic > 0.25f && Time.time > slapAt) { slapAt = Time.time + Random.Range(0.5f, 1.6f); if (Thing.Body.linearVelocity.sqrMagnitude < 0.6f && Kind.style != 3) { Thing.Body.AddForce(new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(1.2f, 2.3f), Random.Range(-0.7f, 0.7f)) * View.Panic, ForceMode.VelocityChange); Thing.Body.AddTorque(Random.insideUnitSphere * 3f, ForceMode.VelocityChange); Sfx.Play("fish_slap", transform.position, 0.4f * View.Panic, 1.1f); } }
+            if (!Thing.HeldHere && !Thing.Body.isKinematic && View.Panic > 0.25f && Time.time > slapAt && Time.time > calm) { slapAt = Time.time + Random.Range(0.5f, 1.6f); if (Thing.Body.linearVelocity.sqrMagnitude < 0.6f && Kind.style != 3) { Thing.Body.AddForce(new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(1.2f, 2.3f), Random.Range(-0.7f, 0.7f)) * View.Panic, ForceMode.VelocityChange); Thing.Body.AddTorque(Random.insideUnitSphere * 3f, ForceMode.VelocityChange); Sfx.Play("fish_slap", transform.position, 0.4f * View.Panic, 1.1f); } }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Out.Clear();

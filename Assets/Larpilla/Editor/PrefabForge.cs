@@ -14,6 +14,7 @@ using Larpilla.Maps;
 using Larpilla.Networking;
 using Larpilla.Physics;
 using Larpilla.Player;
+using Larpilla.Training;
 using Larpilla.UI;
 using Unity.Collections;
 using UnityEditor;
@@ -254,7 +255,7 @@ namespace Larpilla.EditorTools
                 Transform On(string part) => At(g.transform, part, Forge.Anchor("campad", part)); Forge.Prop("campad", g.transform, "Body"); var c = g.AddComponent<Capture.CameraPad>(); c.screen = On("screen"); c.controls = On("controls"); c.back = On("back"); c.front = On("front"); c.lamps = g.GetComponentsInChildren<Renderer>().Where(r => r.name == "lamp").ToArray();
             });
             Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("GridBoard", g => g.AddComponent<GridBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>());
-            Make("CostumeBoard", g => g.AddComponent<CostumeBoard>()); Make("Mannequin", g => { var m = g.AddComponent<Mannequin>(); m.ape = Ape(g.transform, false); m.clothes = m.ape.GetComponent<CosmeticMount>(); });
+            Make("CostumeBoard", g => g.AddComponent<CostumeBoard>()); Make("Coach", g => { var c = g.AddComponent<Coach>(); c.ape = Ape(g.transform, false); c.clothes = c.ape.GetComponent<CosmeticMount>(); c.films = Forge.Load<TextAsset>(Forge.Resources + "Coach.bytes"); }); Make("Mannequin", g => { var m = g.AddComponent<Mannequin>(); m.ape = Ape(g.transform, false); m.clothes = m.ape.GetComponent<CosmeticMount>(); });
             Make("ShopStand", g => { var s = g.AddComponent<ShopStand>(); s.pivot = Forge.Child(g.transform, "Display", new Vector3(0f, 0.32f, 0f)).transform; });
             Make("Radio", g => { Forge.Prop("radio", g.transform, "Box", still: true); Forge.Speaker(g, Forge.Loop("den_radio"), 0.6f, 1f, 1.2f, 14f, true); var v = g.AddComponent<VolumeFollower>(); v.music = true; v.loudness = 0.6f; });
             Make("Swing", g => { Forge.Prop("swing", g.transform, "Seat"); g.AddComponent<Pendulum>().length = 5.2f; Forge.Box(g, new Vector3(0f, -5.2f, 0f), new Vector3(0.62f, 0.06f, 0.30f)); foreach (float x in new[] { -0.27f, 0.27f }) { var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(x, -2.6f, 0f); c.height = 5.2f; c.radius = 0.028f; } Forge.Tagged(g.transform, SurfaceType.Rope, true); });

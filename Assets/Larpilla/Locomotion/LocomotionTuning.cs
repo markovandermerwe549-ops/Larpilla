@@ -19,6 +19,8 @@ namespace Larpilla.Locomotion
         [Tooltip("A hand this close to the surface it was holding still counts as holding it.")] public float contactSkin = 0.004f;
         [Tooltip("A held hand snaps back to the controller beyond this distance if nothing is in the way.")] public float unstickDistance = 0.45f;
 
+        [Tooltip("When a hand is stuck short of its controller, the body makes room at this speed. It never turns into a jump.")] public float roomSpeed = 1.5f;
+
         [Header("Launch")]
         public float gravity = 9.81f;
         [Tooltip("Time over which hand speed is averaged. Longer is smoother, shorter is twitchier.")] public float velocityWindow = 0.085f;

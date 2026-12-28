@@ -35,6 +35,8 @@ namespace Larpilla.Locomotion
         public SurfaceType Surface;
         public int BodyId;
         internal Vector3 bodyLocal;
+        /// <summary>How far the controller was beyond the hand when the last step ended, because the body could not follow or the rig was turned.</summary>
+        internal Vector3 gap;
     }
 
     /// <summary>
@@ -90,15 +92,14 @@ namespace Larpilla.Locomotion
             torsoWorld = headPosition + Vector3.down * Tuning.torsoDrop;
             lastInput = input;
             leftSpeed = rightSpeed = 0f;
-            Left = new HandContact { Position = HandTarget(input.LeftHand, headPosition) };
-            Right = new HandContact { Position = HandTarget(input.RightHand, headPosition) };
             // Hands start on the head's side of any wall the controllers happen to be behind.
-            Left.Position = SweepTo(headPosition, Left.Position, Tuning.handRadius, out _);
-            Right.Position = SweepTo(headPosition, Right.Position, Tuning.handRadius, out _);
+            Left = default; Right = default;
+            Bring(ref Left, input.LeftHand);
+            Bring(ref Right, input.RightHand);
             ready = true;
         }
 
-        /// <summary>Turns the rig about the head, carrying the hands with it.</summary>
+        /// <summary>Turns the rig about the head.</summary>
         public void Turn(float degrees)
         {
             var turn = Quaternion.AngleAxis(degrees, Vector3.up);
@@ -107,14 +108,26 @@ namespace Larpilla.Locomotion
             Yaw = turn * Yaw;
             Velocity = turn * Velocity;
             for (int i = 0; i < historyCount; i++) historyMove[i] = turn * historyMove[i];
-            Release(ref Left, turn, pivot);
-            Release(ref Right, turn, pivot);
+            Carry(ref Left, lastInput.LeftHand);
+            Carry(ref Right, lastInput.RightHand);
         }
 
-        void Release(ref HandContact hand, Quaternion turn, Vector3 pivot)
+        /// <summary>A hand that holds on keeps its hold through a small turn, and the body comes round. After a big one it is where its controller is.</summary>
+        void Carry(ref HandContact hand, Vector3 local)
         {
-            Vector3 to = pivot + turn * (hand.Position - pivot);
-            hand.Position = SweepTo(pivot, to, Tuning.handRadius, out _);
+            const float Small = 0.12f;
+            Vector3 to = HandTarget(local, headWorld), gap = to - hand.Position;
+            if (!hand.Touching || (to - hand.Target).sqrMagnitude > Small * Small || gap.sqrMagnitude > Tuning.unstickDistance * Tuning.unstickDistance) { Bring(ref hand, local); return; }
+            hand.Target = to;
+            hand.gap = gap;
+        }
+
+        /// <summary>Puts a hand where its controller is, or as near as the walls allow.</summary>
+        void Bring(ref HandContact hand, Vector3 local)
+        {
+            hand.Target = HandTarget(local, headWorld);
+            hand.Position = SweepTo(headWorld, hand.Target, Tuning.handRadius, out _);
+            hand.gap = hand.Target - hand.Position;
             hand.Touching = false;
         }
 
@@ -175,26 +188,47 @@ namespace Larpilla.Locomotion
             Velocity += g * dt;
             Vector3 head = Origin + drift + Yaw * input.Head;
 
-            Vector3 pushL = Vector3.zero, pushR = Vector3.zero;
+            Vector3 pushL = Vector3.zero, pushR = Vector3.zero, roomL = Vector3.zero, roomR = Vector3.zero;
             bool holdL = false, holdR = false;
             if (!HandsLocked)
             {
-                if (!input.LeftFree) holdL = Grip(ref Left, HandTarget(input.LeftHand, head, drift), dt, out pushL);
-                if (!input.RightFree) holdR = Grip(ref Right, HandTarget(input.RightHand, head, drift), dt, out pushR);
+                if (!input.LeftFree) holdL = Grip(ref Left, HandTarget(input.LeftHand, head, drift), dt, out pushL, out roomL);
+                if (!input.RightFree) holdR = Grip(ref Right, HandTarget(input.RightHand, head, drift), dt, out pushR, out roomR);
             }
-            Vector3 push = holdL && holdR ? (pushL + pushR) * 0.5f : pushL + pushR;
+            Vector3 aloneL = Outward(pushL, Left.Normal, 0f), aloneR = Outward(pushR, Right.Normal, 0f), push = aloneL + aloneR, room = roomL + roomR;
+            if (holdL && holdR)
+            {   // two hands share the work. Hugging a trunk, one of them may pull as hard as the other one pushes
+                push = (Outward(pushL, Left.Normal, -Vector3.Dot(aloneR, Left.Normal)) + Outward(pushR, Right.Normal, -Vector3.Dot(aloneL, Right.Normal))) * 0.5f;
+                room *= 0.5f;
+            }
+            room = Vector3.ClampMagnitude(room, t.roomSpeed * dt);
+            Vector3 wanted = Origin + drift + push + room;
 
-            Origin += drift + push;
-            MoveBody(input, dt, holdL || holdR);
+            Origin = wanted;
+            Vector3 dug = MoveBody(input, dt, holdL || holdR);
 
             // The body may have been stopped short, so settle the hands against where it ended up.
             Vector3 finalHead = headWorld;
             if (input.LeftFree) Show(ref Left, HandTarget(input.LeftHand, finalHead)); else Settle(ref Left, HandTarget(input.LeftHand, finalHead), finalHead, holdL);
             if (input.RightFree) Show(ref Right, HandTarget(input.RightHand, finalHead)); else Settle(ref Right, HandTarget(input.RightHand, finalHead), finalHead, holdR);
 
-            Remember(Origin - start, dt);
+            Remember(Origin - dug - start - Given(room, wanted - (Origin - dug)), dt);
             if (holdL || holdR) Velocity = LaunchVelocity(holdL, holdR);
             Velocity = Vector3.ClampMagnitude(Velocity, t.terminalSpeed);
+        }
+
+        /// <summary>Surfaces push, they never suck a hand in, unless something holds against it.</summary>
+        static Vector3 Outward(Vector3 push, Vector3 normal, float support)
+        {
+            float pull = -Vector3.Dot(push, normal) - Mathf.Max(0f, support);
+            return pull > 0f ? push + normal * pull : push;
+        }
+
+        /// <summary>How much of the room asked for the body really made, when it was stopped this much short of where it wanted to be.</summary>
+        static Vector3 Given(Vector3 room, Vector3 missing)
+        {
+            float len = room.magnitude;
+            return len < 1e-6f ? Vector3.zero : room * (Mathf.Clamp(len - Vector3.Dot(missing, room) / len, 0f, len) / len);
         }
 
         Vector3 HandTarget(Vector3 local, Vector3 head) => HandTarget(local, head, Vector3.zero);
@@ -212,12 +246,16 @@ namespace Larpilla.Locomotion
             if (hand.Touching && hand.BodyId != 0 && world.TryGetBodyPoint(hand.BodyId, hand.bodyLocal, out Vector3 now)) hand.Position = now;
         }
 
-        /// <summary>Moves a hand toward its target. If a surface stops it, push is how far the body must give way.</summary>
-        bool Grip(ref HandContact hand, Vector3 target, float dt, out Vector3 push)
+        /// <summary>
+        /// Moves a hand toward its target. If a surface stops it, push is how far the body must give way for what the arm did in
+        /// this step. What was left over from before (the body was stuck, or the rig was turned with a hand at a wall) is room to be
+        /// made: the body does it without haste, and it never counts as speed. Otherwise it would be thrown.
+        /// </summary>
+        bool Grip(ref HandContact hand, Vector3 target, float dt, out Vector3 push, out Vector3 room)
         {
             LocomotionTuning t = Tuning;
             hand.Target = target;
-            push = Vector3.zero;
+            push = room = Vector3.zero;
             Vector3 travel = target - hand.Position;
             // Keep a light hold on the last surface, otherwise a hand dragged along a wall flickers on and off it.
             Vector3 lean = hand.Touching ? hand.Normal * -t.contactSkin : Vector3.zero;
@@ -235,13 +273,14 @@ namespace Larpilla.Locomotion
             {
                 Vector3 before = contact;
                 contact = SweepTo(contact, contact + along * slip, t.handRadius, out _);
-                hand.SlideSpeed = (contact - before).magnitude / dt;
+                float slid = (contact - before).magnitude, all = along.magnitude;
+                hand.SlideSpeed = slid / dt;
+                if (all > 1e-6f) hand.gap -= (hand.gap - hit.Normal * Vector3.Dot(hand.gap, hit.Normal)) * Mathf.Min(1f, slid / all); // it slid after its controller
             }
             else hand.SlideSpeed = 0f;
 
-            push = contact - target;
-            float pull = Vector3.Dot(push, hit.Normal);
-            if (pull < 0f) push -= hit.Normal * pull; // surfaces push, they never suck a hand in
+            push = contact - target + hand.gap;
+            room = -hand.gap;
 
             if (!hand.Touching)
             {
@@ -255,7 +294,7 @@ namespace Larpilla.Locomotion
             return true;
         }
 
-        static void Show(ref HandContact hand, Vector3 at) { hand.Position = hand.Target = at; hand.Touching = false; hand.SlideSpeed = 0f; }
+        static void Show(ref HandContact hand, Vector3 at) { hand.Position = hand.Target = at; hand.gap = Vector3.zero; hand.Touching = false; hand.SlideSpeed = 0f; }
 
         void Settle(ref HandContact hand, Vector3 target, Vector3 head, bool held)
         {
@@ -274,13 +313,14 @@ namespace Larpilla.Locomotion
                 if (len > 1e-4f && !world.Sweep(head, Tuning.handRadius, arm / len, len, out _)) { end = target; held = false; }
             }
             hand.Position = end;
+            hand.gap = target - end;
             hand.Touching = held;
             if (!held) hand.SlideSpeed = 0f;
             if (held && hand.BodyId != 0) hand.bodyLocal = world.ToBodyLocal(hand.BodyId, end);
         }
 
-        /// <summary>Carries the head and torso to the new origin, sliding along whatever is in the way.</summary>
-        void MoveBody(in LocomotionInput input, float dt, bool holding)
+        /// <summary>Carries the head and torso to the new origin, sliding along whatever is in the way. Returns how far they had to be dug out of something.</summary>
+        Vector3 MoveBody(in LocomotionInput input, float dt, bool holding)
         {
             LocomotionTuning t = Tuning;
             BodyGrounded = false;
@@ -295,10 +335,12 @@ namespace Larpilla.Locomotion
                 Origin += fix;
                 if (!moved) break;
             }
+            Vector3 before = Origin;
             headWorld = Origin + headOffset;
-            if (world.Depenetrate(ref headWorld, t.headRadius * 0.98f)) { Origin = headWorld - headOffset; historyCount = 0; }
+            if (world.Depenetrate(ref headWorld, t.headRadius * 0.98f)) Origin = headWorld - headOffset;
             torsoWorld = Origin + torsoOffset;
             if (world.Depenetrate(ref torsoWorld, t.torsoRadius * 0.98f)) { Origin = torsoWorld - torsoOffset; headWorld = Origin + headOffset; }
+            return Origin - before;
         }
 
         bool Slide(ref Vector3 center, Vector3 target, float radius, float dt, bool holding)
@@ -323,13 +365,14 @@ namespace Larpilla.Locomotion
         void Bump(in SweepHit hit, float dt, bool holding)
         {
             SurfaceGrip grip = SurfaceGrip.Of(hit.Surface);
-            float into = -Vector3.Dot(Velocity, hit.Normal);
+            float into = -Vector3.Dot(Velocity, hit.Normal), bounce = 0f;
             if (into > 0f)
             {
                 if (into > BodyImpact) { BodyImpact = into; BodySurface = hit.Surface; }
-                float bounce = into > 1.5f ? grip.Bounce : 0f;
+                bounce = into > 1.5f ? grip.Bounce : 0f;
                 Velocity += hit.Normal * (into * (1f + bounce));
             }
+            Forget(hit.Normal, bounce);
             if (hit.Normal.y < 0.6f) return;
             BodyGrounded = true;
             BodySurface = hit.Surface;
@@ -357,6 +400,19 @@ namespace Larpilla.Locomotion
             historyTime[historyHead] = dt;
             historyHead = (historyHead + 1) % HistorySize;
             historyCount = Mathf.Min(historyCount + 1, HistorySize);
+        }
+
+        /// <summary>
+        /// The way into something that stopped the body is over, and must not come back as speed when a hand touches down next. What
+        /// bounced off is remembered as going the other way.
+        /// </summary>
+        void Forget(Vector3 normal, float bounce)
+        {
+            for (int i = 0; i < historyCount; i++)
+            {
+                float into = Vector3.Dot(historyMove[i], normal);
+                if (into < 0f) historyMove[i] -= normal * (into * (1f + bounce));
+            }
         }
 
         /// <summary>Average of what the body really did over the window, so one noisy frame can never launch anyone.</summary>

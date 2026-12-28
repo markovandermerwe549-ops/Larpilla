@@ -25,7 +25,8 @@ namespace Larpilla.Tests
         /// <summary>The closest cardboard ape that stands in plain sight.</summary>
         public static PracticeTarget Nearest()
         {
-            Vector3 eye = LocalPlayer.Instance.eyes.transform.position; return Object.FindObjectsByType<PracticeTarget>(FindObjectsSortMode.None).Where(t => t.Up && Shooter.Trace(eye, (t.transform.position + Vector3.up * 0.35f - eye).normalized, GridRules.Range).Target == t).OrderBy(t => (t.transform.position - eye).sqrMagnitude).FirstOrDefault();
+            Vector3 eye = LocalPlayer.Instance.eyes.transform.position, hand = LocalPlayer.Instance.Body.Right.Position; bool Sees(Vector3 from, PracticeTarget t) => Shooter.Trace(from, (t.transform.position + Vector3.up * 0.35f - from).normalized, GridRules.Range).Target == t; // the gun is lower than the eye, and there may be something in its way
+            return Object.FindObjectsByType<PracticeTarget>(FindObjectsSortMode.None).Where(t => t.Up && Sees(eye, t) && Sees(hand, t)).OrderBy(t => (t.transform.position - eye).sqrMagnitude).FirstOrDefault();
         }
 
         [UnityTest, Timeout(200000)]

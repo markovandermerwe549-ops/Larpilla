@@ -1,0 +1,39 @@
+{
+ "key": "cap_graduate",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tassel",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.15,
+    "y": 0.974,
+    "z": 0.11
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tassel",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.4
+   },
+   "speed": 2.1,
+   "swing": 14.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

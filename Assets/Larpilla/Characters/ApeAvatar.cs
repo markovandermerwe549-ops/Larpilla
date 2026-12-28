@@ -17,6 +17,8 @@ namespace Larpilla.Characters
         [Tooltip("Lists the body, the eyes and any clip-on fur. Cosmetics light themselves.")] public ProbeLit probes;
         [Tooltip("This is the wearer's own body: hide the head from their eyes.")] public bool isLocal;
 
+        /// <summary>Every ape there is to see right now: ourselves, friends, the coach, the ones in shop windows.</summary>
+        public static readonly System.Collections.Generic.List<ApeAvatar> Everyone = new System.Collections.Generic.List<ApeAvatar>();
         public ApePoser Poser { get; } = new ApePoser();
         public RigSnapshot Pose { get; private set; }
         /// <summary>Anything the eyes should rest on. Cleared when it goes out of view.</summary>
@@ -42,7 +44,8 @@ namespace Larpilla.Characters
             piece.SetParent(bones[(int)b], false); piece.localRotation = back; piece.localPosition = back * -Poser.Bind[(int)b]; piece.localScale = Vector3.one;
         }
 
-        void Awake() => Build();
+        void Awake() => Build(); void OnEnable() => Everyone.Add(this); void OnDisable() => Everyone.Remove(this);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Everyone.Clear();
 
         void Build()
         {

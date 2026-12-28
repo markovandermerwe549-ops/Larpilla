@@ -6,6 +6,8 @@ namespace Larpilla.Economy
     public enum CheerKind : byte { Money, Level, Achievement, QuestDone, Title, Costume }
     /// <summary>Good news to show the player.</summary>
     public struct Cheer { public CheerKind Kind; public string Text, Note; public int Bux, Xp; }
+    /// <summary>How a timed run went. Before is the old best time, 0 if there was none.</summary>
+    public struct RunResult { public bool First, Record, NewMedal; public int Before, Bux, Xp; }
     public struct CatchNews { public bool First, Record; public int Xp; }
 
     /// <summary>
@@ -116,6 +118,25 @@ namespace Larpilla.Economy
         public void Tidy(string key) { int i = Array.FindIndex(Save.loose, x => x.key == key); if (i < 0) return; var l = new List<CoolFish>(Save.loose); l.RemoveAt(i); Save.loose = l.ToArray(); Touch(); }
         /// <summary>Money for a fish. The fish's own name is the key: it can be sold once, by one player, whatever goes wrong.</summary>
         public int Sell(string key, int price, string name) { int got = Bank.Pay(price, Why.Sale, name, "sold:" + key); if (got > 0) Count(Stat.FishSold); return got; }
+
+        // ---- the training yard -------------------------------------------------------------------------------------
+
+        public bool Knows(int bell) => bell >= 0 && bell < 31 && (Save.bells & 1 << bell) != 0;
+        /// <summary>A bell. Ringing always counts, but a move is learned only once.</summary>
+        public bool Ring(int bell, string move)
+        {
+            Count(Stat.Bells); if (bell < 0 || bell >= 31 || Knows(bell)) return false; Save.bells |= 1 << bell; int n = 0; for (int i = 0; i < 31; i++) if (Knows(i)) n++; Bank.Pay(30, Why.Achievement, "LEARNED: " + move, "bell:" + bell); Reach(Stat.BellsKnown, n); Learn(60); return true;
+        }
+
+        public RunRecord RunOf(string course) { foreach (var r in Save.runs) if (r.id == course) return r; return new RunRecord { id = course }; }
+        /// <summary>A timed run from its pad to its last ring. Finishing pays a little every time, and once each for the first time and every better medal.</summary>
+        public RunResult Ran(string course, string name, int millis, int medal, int pay)
+        {
+            int i = Array.FindIndex(Save.runs, r => r.id == course); if (i < 0) { Array.Resize(ref Save.runs, Save.runs.Length + 1); i = Save.runs.Length - 1; Save.runs[i] = new RunRecord { id = course }; }
+            var had = Save.runs[i]; var res = new RunResult { First = had.times == 0, Before = had.best, Record = had.best == 0 || millis < had.best, NewMedal = medal > had.medal }; var mine = had; mine.times++; if (res.Record) mine.best = millis; if (res.NewMedal) mine.medal = medal; Save.runs[i] = mine;
+            res.Bux = Bank.Pay(Math.Max(3, pay / 10), Why.Game, name); if (res.First) res.Bux += Bank.Pay(pay, Why.Achievement, name + ", THE FIRST TIME", "run:" + course); for (int m = had.medal + 1; m <= medal; m++) { res.Bux += Bank.Pay(m == 3 ? pay * 2 : m == 2 ? pay : pay / 2, Why.Achievement, name + ", " + (m == 3 ? "GOLD" : m == 2 ? "SILVER" : "BRONZE"), "run:" + course + ":" + m); Count(Stat.Medals); if (m == 3) Count(Stat.GoldMedals); }
+            Count(Stat.Runs); if (res.Record && !res.First) Count(Stat.RunRecords); res.Xp = 8 + pay / 5 + (res.First ? pay : 0) + (res.NewMedal ? pay / 2 * medal : 0); Learn(res.Xp); Touch(); return res;
+        }
 
         /// <summary>A secret place or thing. Only the first time counts.</summary>
         public bool Found(string secret, int bux) { if (Array.IndexOf(Save.secrets, secret) >= 0) return false; Array.Resize(ref Save.secrets, Save.secrets.Length + 1); Save.secrets[Save.secrets.Length - 1] = secret; Bank.Pay(bux, Why.Secret, secret, "secret:" + secret); Count(Stat.Secrets); Learn(100); return true; }

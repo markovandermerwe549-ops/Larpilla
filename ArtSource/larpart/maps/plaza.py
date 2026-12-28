@@ -3,7 +3,7 @@
 North   the Game Mode Hall: a gate for every mode that can really be played, boards, balconies, a gallery under the roof
 West    HAT HOUSE and THREADS        East    WINGS & THINGS and PET PALS
 Middle  the square: a fountain with a golden ape, benches, a small cafe
-South   the gate you came in by
+South   the gate you came in by, and beside it the training yard (yard.py)
 Ways round: awnings and crates to the roofs, planks and ropes from roof to roof, a line from the Hall down to the gate.
 """
 import numpy as np
@@ -11,28 +11,29 @@ from ..kit import Kit, rot, unit, lin
 from ..textures import LAYERS
 from .. import props as P, nature as N
 from .lake import frame, facing, clear, bunting, puff, flower, LEAF, slab, pine_far, ss
+from . import yard
 TEAL, RED, SUN, CREAM, NAVY, GOLD, WOOD, DARK = '#17a596', '#d8432f', '#f2b632', '#fff3dc', '#2f5f9a', '#f0b429', '#a56a3a', '#2f3a44'
 NC = dict(collide=False)
 HALL = np.array([0., 24.]); HW, HD, HH, HZ = 27., 15., 7.4, .54       # the Hall: width, depth, height of its walls, height of its floor
 SHOPS = [((-19.6, 6.6), 90, 'HAT HOUSE', '#e8604a', '#ffe9c8', RED, 'HEAD EYES', 1, 'tiles'), ((-19.6, -8.2), 90, 'THREADS', '#5aa0d8', '#fdf3e4', NAVY, 'TORSO NECK HANDS WRIST', 6, 'boards'), ((19.6, 6.6), -90, 'WINGS & THINGS', '#8a6ad0', '#f6ecff', '#7a4ad0', 'BACK HELD AURA', 7, 'boards'), ((19.6, -8.2), -90, 'PET PALS', '#58b86a', '#f0ffe6', '#2f9a4a', 'SHOULDER MASK EARS', 8, 'tiles')]
 SETS = {'HAT HOUSE': ('PIRATE', 'GALA'), 'THREADS': ('KNIGHTS', 'SAMURAI'), 'WINGS & THINGS': ('SPACE', 'ROBOT'), 'PET PALS': ('LAKE', 'WINTER')}; SLOGAN = {'HAT HOUSE': 'FOR HEADS OF EVERY SIZE', 'THREADS': 'WEAR SOMETHING NICE', 'WINGS & THINGS': 'YOU STILL CANNOT FLY', 'PET PALS': 'THEY RIDE ON YOUR SHOULDER'}
 def height(x, y):
-    d = np.hypot(np.asarray(x, float) / 1.02, (np.asarray(y, float) - 4.)); return 7.5 * ss(d, 34., 47.) * (1 + .25 * np.sin(np.arctan2(np.asarray(y, float) - 4., x) * 5 + 1.)) - .02 * ss(d, 28, 30)
+    d = np.hypot(np.asarray(x, float) / 1.02, (np.asarray(y, float) - 4.)); h = 7.5 * ss(d, 34., 47.) * (1 + .25 * np.sin(np.arctan2(np.asarray(y, float) - 4., x) * 5 + 1.)) - .02 * ss(d, 28, 30); return np.minimum(h, 2.5 + .75 * yard.outside(x, y))   # the hill makes room for the yard
 def build():
     k = Kit('Plaza', LAYERS['town']); k.flags.update(atlas='town', pulse='steady', probe_step=(4.2, 4.2, 3.0), probe_floor=-1., probe_top=14., lm_res=4096, sky=('#9cc9ec', 1.0), sky_top='#3f86d6', sky_low='#e6f2f8', exposure=1.0, fog=('#b9d6e6', .0030), fog_sun=('#ffe3b0', tuple(-np.array(SUN_, float)))); k.fol = N.Foliage(); T = N.Terrain(height, -50, 50, -46, 54, 2.0); k.terrain = T
-    ground(k, T); square(k); hall(k); [shop(k, *s) for s in SHOPS]; toppers(k); gate(k); cafe(k); greens(k, T); routes(k); far(k); light(k); k.fence(-46, 46, -40, 49, -4, 40); return k
+    ground(k, T); square(k); hall(k); [shop(k, *s) for s in SHOPS]; toppers(k); gate(k); cafe(k); yard.build(k, T); greens(k, T); routes(k); far(k); light(k); k.fence(-46, 46, -40, 49, -4, 40); return k
 def toward(R, dx, dy): w = R @ np.array([dx, dy, 0.]); return float(np.degrees(np.arctan2(w[0], w[1])))   # a mark that looks along this direction of a frame
 
 # ---- the ground ------------------------------------------------------------------------------------------------------
 X, Y0, Y1 = 14.6, -16.0, 14.0
 def ground(k, T):
     def paint(x, y, z, nz): l = np.full(len(x), 'lawn', object); return l
-    T.emit(k, paint, hole=lambda x, y: ((np.abs(x) < X - 1.2) & (y > Y0 + 1.2) & (y < Y1 + 1.0)) | ((np.abs(x) > 16.2) & (np.abs(x) < 23.) & (np.abs(y - 6.6) < 4.4)) | ((np.abs(x) > 16.2) & (np.abs(x) < 23.) & (np.abs(y + 8.2) < 4.4)) | ((np.abs(x) < HW / 2 - 1.2) & (y > 17.6) & (y < 30.2)), tint=lambda V, Nn: np.ones((len(V), 3)) * (1.0 + .25 * N.fbm(V * [1, 1, 0], .16, 3, 11))[:, None], lm=.6)
+    T.emit(k, paint, hole=lambda x, y: ((np.abs(x) < X - 1.2) & (y > Y0 + 1.2) & (y < Y1 + .2)) | ((np.abs(x) > 16.2) & (np.abs(x) < 23.) & (np.abs(y - 6.6) < 4.4)) | ((np.abs(x) > 16.2) & (np.abs(x) < 23.) & (np.abs(y + 8.2) < 4.4)) | ((np.abs(x) < HW / 2 - 1.2) & (y > 17.6) & (y < 30.2)) | yard.within(x, y), tint=lambda V, Nn: np.ones((len(V), 3)) * (1.0 + .25 * N.fbm(V * [1, 1, 0], .16, 3, 11))[:, None], lm=.6)
 def square(k):
     k.floor(-X, X, Y0, Y1, .03, 'paving', tint='#fff2dc', lm=.8, holes=[(-6, 6, -6, 6)]); k.floor(-3.4, 3.4, -25.5, Y0, .03, 'paving', tint='#fff2dc', lm=.8); [k.floor(*q, .03, 'paving', tint='#fff2dc', lm=.7) for q in ((-24.4, -X, -2.6, 1.0), (X, 24.4, -2.6, 1.0))]
     # rings of colour round the fountain
     def ring_(r0, r1, z, mat, tint, n=48): a = np.linspace(0, 2 * np.pi, n + 1); V = np.vstack([np.c_[r0 * np.cos(a), r0 * np.sin(a), np.full(n + 1, z)], np.c_[r1 * np.cos(a), r1 * np.sin(a), np.full(n + 1, z)]]); F = [q for i in range(n) for q in ([i, n + 1 + i, n + 2 + i], [i, n + 2 + i, i + 1])]; k.raw(V, F, mat, uv=V[np.array(F)][:, :, :2], tint=tint, lm=.9)
-    ring_(2.9, 4.6, .032, 'terrazzo', '#ffffff'); ring_(4.6, 5.1, .034, 'brick', '#ffffff'); ring_(5.1, 5.35, .036, 'stucco', TEAL)
+    ring_(2.6, 4.6, .032, 'terrazzo', '#ffffff'); ring_(4.6, 5.1, .034, 'brick', '#ffffff'); ring_(5.1, 5.35, .036, 'stucco', TEAL)
     a = np.linspace(0, 2 * np.pi, 49)[:-1]; c = np.array([(6 * np.sign(np.cos(t)) * min(1, abs(np.cos(t)) * 1.45), 6 * np.sign(np.sin(t)) * min(1, abs(np.sin(t)) * 1.45), .03) for t in a]); V = np.vstack([np.c_[5.35 * np.cos(a), 5.35 * np.sin(a), np.full(48, .03)], c]); F = [q for i in range(48) for q in ([i, 48 + i, 48 + (i + 1) % 48], [i, 48 + (i + 1) % 48, (i + 1) % 48])]; k.raw(V, F, 'paving', uv=V[np.array(F)][:, :, :2], tint='#fff2dc', lm=.8)
     for x0, x1, y0, y1 in ((-X, -3.4, Y0, Y0), (3.4, X, Y0, Y0), (-X, -X, Y0, -13.8), (X, X, Y0, -13.8), (-X, -X, 12.2, Y1), (X, X, 12.2, Y1), (-3.4, -3.4, -25.5, Y0), (3.4, 3.4, -25.5, Y0)): k.plank((x0, y0, .06), (x1, y1, .06), .22, .16, 'masonry', lm=.3, bevel=.02) if abs(x1 - x0) + abs(y1 - y0) > .1 else None
     fountain(k)
@@ -209,8 +210,9 @@ def greens(k, T):
         c = np.array([x, y, .03]); lathe(k, c, [(.95, 0), (.95, .38), (1.02, .42), (1.02, .50), (.80, .50), (.80, .36), (0, .36)], 'masonry', 20, tint='#f2e8d8', lm=.4); lathe(k, c, [(.80, .37), (0, .42)], 'lawn', 16, tint='#a8c878', lm=.3, collide=False); h = 4.4 + .4 * (i % 3); y0 = i * 70.; t = N.tree(k, tuple(c + [0, 0, .3]), .20, h, [(h * .42, y0, 1.3, .6, .09), (h * .55, y0 + 130, 1.2, .6, .08), (h * .70, y0 + 240, 1.0, .5, .06)], roots=3, seed=640 + i, tris=320, mat='trunk', top=.45, res=.05, moss=False); pal = ('#f08ab4', '#f7a8c8', '#ffd0e0') if i % 2 else LEAF[i % 3]
         [puff(f, p + [0, 0, .25], 1.0 * rng.uniform(.9, 1.1), rng, pal, 34, .28) for p in t['tips']]; top = t['at'](c[2] + .3 + h); [puff(f, top + [.7 * np.cos(a), .7 * np.sin(a), .35], 1.05, rng, pal, 36, .29) for a in (0, 2.1, 4.2)]; [flower(f, c + [q * np.cos(b), q * np.sin(b), .38], rng, ('#ff7aa8', '#ffd23a', '#ffffff', '#ff5a3a', '#8a7bff')[j % 5]) for j, (q, b) in enumerate(zip(rng.uniform(.3, .72, 16), rng.uniform(0, 6.28, 16)))]
     for i, (x, y, h) in enumerate(((-29, 16, 10), (-31, -1, 11), (-28, -18, 10), (29, 16, 11), (31, -1, 10), (28, -18, 11), (-17, 34, 11), (17, 34, 10), (-8, 37, 10), (8, 37, 11), (-14, -28, 9), (14, -28, 10), (-24, 26, 10), (24, 26, 11), (-34, 30, 10), (34, 30, 10), (-22, -32, 10), (22, -32, 9), (0, -36, 11))):
+        if yard.within(x, y, 1.): continue
         y0 = rng.uniform(0, 360); t = N.tree(k, (x, y, Z(x, y)), .34, h, [(h * .45, y0, 2.1, .6, .12), (h * .60, y0 + 130, 1.9, .7, .10), (h * .75, y0 + 250, 1.4, .6, .07)], roots=4, seed=700 + i, tris=380, mat='trunk', top=.42, res=.055, moss=False); pal = LEAF[i % 3] if i % 5 else ('#e08a2c', '#f0a83c', '#f6c85a'); [puff(f, p + [0, 0, .2], 1.35, rng, pal, 40, .34) for p in t['tips']]; top = t['at'](Z(x, y) + h); [puff(f, top + [.9 * np.cos(a), .9 * np.sin(a), .4], 1.45, rng, pal, 44, .35) for a in (0, 1.6, 3.2, 4.8)]
-    n = 9000; x, y = rng.uniform(-44, 44, n), rng.uniform(-40, 48, n); ok = (np.abs(x) > X + .5) | (y < Y0 - .5) | (y > Y1 + 1.); ok &= ~((np.abs(np.abs(x) - 19.6) < 5.2) & ((np.abs(y - 6.6) < 6.2) | (np.abs(y + 8.2) < 6.2))) & ~((np.abs(x) < HW / 2 + .8) & (y > 13) & (y < 32.4)) & ~((np.abs(x) < 4.) & (y > -26) & (y < Y0 + 1)) & ~((np.abs(x) < 24.8) & (y > -3.) & (y < 1.4)) & ~((np.abs(x) < 10.2) & (np.abs(y + 24.2) < .8)); d = np.hypot(x, y - 4); ok &= d < 43; x, y = x[ok][:1500], y[ok][:1500]; f.grass(np.c_[x, y, np.array([Z(a, b) for a, b in zip(x, y)]) - .02], rng, .30, pal=('#5aa63a', '#84c446', '#a8d858'), blades=4)
+    n = 9000; x, y = rng.uniform(-44, 44, n), rng.uniform(-40, 48, n); ok = (np.abs(x) > X + .5) | (y < Y0 - .5) | (y > Y1 + 1.); ok &= ~((np.abs(np.abs(x) - 19.6) < 5.2) & ((np.abs(y - 6.6) < 6.2) | (np.abs(y + 8.2) < 6.2))) & ~((np.abs(x) < HW / 2 + .8) & (y > 13) & (y < 32.4)) & ~((np.abs(x) < 4.) & (y > -26) & (y < Y0 + 1)) & ~((np.abs(x) < 24.8) & (y > -3.) & (y < 1.4)) & ~((np.abs(x) < 10.2) & (np.abs(y + 24.2) < .8)) & ~yard.within(x, y, .4) & ~((x > 3.) & (x < 10.4) & (y < Y0 + .4) & (y > -24.)); d = np.hypot(x, y - 4); ok &= d < 43; x, y = x[ok][:1500], y[ok][:1500]; f.grass(np.c_[x, y, np.array([Z(a, b) for a, b in zip(x, y)]) - .02], rng, .30, pal=('#5aa63a', '#84c446', '#a8d858'), blades=4)
     for x, y in ((-25.6, 13.0), (25.6, 13.0), (-25.4, -15.0), (25.4, -15.0), (-15.0, 31.6), (15.0, 31.6), (-6.6, -26.4), (6.6, -26.4), (-9.6, -26.2), (9.6, -26.2)): [puff(f, (x + .8 * np.cos(a), y + .8 * np.sin(a), Z(x, y) + .45), .85, rng, LEAF[j % 3], 30, .27, .85) for j, a in enumerate((0, 2.1, 4.2))]
     k.mark('butterflies', (0, -6, 1.6), r=20, n=16); k.mark('fireflies', (0, -4, 1.6), r=24, n=50); k.mark('rain', (0, 0, 14), r=30)
 def routes(k):

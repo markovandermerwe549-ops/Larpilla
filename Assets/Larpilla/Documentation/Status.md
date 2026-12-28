@@ -6,11 +6,14 @@
 
 | | |
 |---|---|
-| Movement, rules, rooms, protocol, computer, name filter, wardrobe, money, fishing | 265 automated tests outside Unity. Those that do not need the maps run inside it too |
+| Movement, rules, rooms, protocol, computer, name filter, wardrobe, money, fishing | 468 automated tests outside Unity. Those that do not need the maps run inside it too |
 | Fishing | A scripted player with two hands did all of it in the running game, once right-handed and once left-handed: took the rod off the back, cast 11 metres, waited, struck, wound the fish in, pressed KEEP, carried it to the scale, sold it, and bought a rod, a reel and bait. Three separate copies of the game fished side by side in one room for a minute and a half and saw each other's rods, lines and fish. 24,000 fish were caught by the rules alone, to see how rare rare is |
 | Money | Every payment has a name and is paid once. Tests try to be paid twice, sell a fish twice, buy without money, turn back the clock, and damage the save file |
-| Costumes | A scripted player put on every one of the 251 pieces in the running game: each has a model, hangs on the body, bends with it, and leaves nothing behind when it comes off. At the wall it tried something on, was refused without money, was asked before paying, paid once, kept an outfit, undressed and put it back on. All 251 were also put on show, one by one: each is whole, in the middle, and turned to its best side |
+| Costumes | A scripted player put on every one of the 254 pieces in the running game: each has a model, hangs on the body, bends with it, and leaves nothing behind when it comes off. At the wall it tried something on, was refused without money, was asked before paying, paid once, kept an outfit, undressed and put it back on. All 254 were also put on show, one by one: each is whole, in the middle, and turned to its best side |
 | The plaza | A scripted player went there by the board and by the wrist menu, pushed a door, walked through both gates of the Hall and home through the south gate, read the news, and bought something from a stand. The real movement code explored it: nobody got stuck or fell out |
+| The training yard | A robot with arms no faster than a person's did all eight exercises on the real shapes and rang every bell, in 3 to 8 seconds each. A planner found a way through all four timed runs. In the running game a scripted player rang every bell, watched the coach ring every bell, and ran a lap twice, the second time with the ghost of the first. The room's own clock agreed |
+| Nobody is thrown | Arms flailing at up to 6.5 m/s for eleven hours of play on the real shapes of all four maps, 3.9 million steps: one push 0.03 m/s too strong, no head or hand deeper than 3 cm in anything. In the same test the movement of 0.13.0 threw people about once a minute, up to 4.5 m/s faster than their arms |
+| No holes | A marble dropped on every quarter of a metre of every map, 420,000 of them: none falls through |
 | The lake | The real movement code explored the real collision mesh: 36,000 of 40,000 places to stand can be reached, nobody got stuck or fell out of the world |
 | The room | The real movement code explored the real collision meshes: no way out, no falling through, no stuck spot. Crown, golden banana, computer and stands can all be reached |
 | Terms, computer, camera, mirror | Used in the running game by a scripted player with two hands: every page of the terms turned and agreed to, a name and a room code typed key by key, all three sliders dragged, the camera picked up, carried, photographed and filmed with, and the mirror compared with and without the ape |
@@ -48,7 +51,7 @@
 | Post-processing, depth or colour copies | none | none | none |
 | Ape, near / middle / far | 13,500 / 5,700 / 2,000 triangles, and 1,700 for the eyes | same | same |
 | The room | about 8,000 triangles in one material | same | same |
-| The plaza | 91,000 triangles, and 48,000 for leaves. Boards, stands and shop windows are only drawn when you are near them | same | same |
+| The plaza | 103,000 triangles, and 49,000 for leaves. Boards, stands and shop windows are only drawn when you are near them | same | same |
 | The lake | 150,000 triangles for the whole world and 111,000 for leaves and grass, in pieces: only what you look at is drawn | same | same |
 
 If frames arrive late the resolution steps down by itself. The mirror draws less often from across the room, and the camera
@@ -62,8 +65,10 @@ only while somebody can see its screen or it is filming.
 | Legs | Clip-on, on or off with a switch on the mirror. 10 bones, two detail levels (3,000 and 1,000 triangles). Steps, wall footing, dangling, sitting |
 | Movement | Pushing, climbing, wall jumps and runs, sliding, surface grip, limits, ropes |
 | Maps | The room where you wake up: climbing wall, monkey bars, catwalk, pipes, rope, trampoline, hoop, throne. The Grid. The lake and the plaza, with day, night and rain |
+| Training yard | Eight exercises with bells, signs and a coach. Four timed runs with medals, a ghost of your best run, and a board with the fastest in the room |
+| Hands | 26 kinds of ground, each with its own grip, sound and buzz: how hard, how long, whether it rings on, how rough it is to slide along |
 | Fishing | 123 species in 9 waters, 12 rods, 6 reels, 9 floats, 5 boxes, 6 kinds of bait, a fish book, a market with a scale, a wall of trophies, 30 coins a day |
-| LarpBux and levels | Bank with a ledger, 500 levels, 3 daily and 3 weekly quests, 560 achievements |
+| LarpBux and levels | Bank with a ledger, 500 levels, 3 daily and 3 weekly quests, 603 achievements |
 | Computer | Name, room code, and three colour sliders from 000 to 255. Nothing else |
 | Terms | On the first start and after every update, before anything online |
 | Camera | Selfie, ahead, follow, through your eyes; zoom, smoothing, photos, video with sound |
@@ -71,6 +76,6 @@ only while somebody can see its screen or it is filming.
 | Voice | Travels in the room's own connection, packed with Opus. Positional, mute, volume, push-to-talk, noise gate, mouth movement |
 | The Grid (beta) | An arena, a pistol for everybody, 100 health, first to 15 points, launch pads, practice targets |
 | Roles | Owner, co-owner, admin, mod, beta tester, and roles with a name and color of their own. The owner's wall gives and takes them |
-| Costumes | 251 pieces and the legs: 36 free ones, 202 for LarpBux, 13 to be earned. Try-on, mirrors, favourites, six outfits, daily offers, four shops with 28 stands and eight dressed windows |
+| Costumes | 254 pieces and the legs: 36 free ones, 202 for LarpBux, 16 to be earned. Try-on, mirrors, favourites, six outfits, daily offers, four shops with 28 stands and eight dressed windows |
 | The Game Mode Hall | A gate for each game there is, with live player counts, rewards and your own numbers. News, quests, players, trophies, fish book, and two aquariums with every kind you have caught |
 | Safety | Mute, block, kick, silence, bans by the owner, name filter, personal space. Reports only mute the player for you until the backend from [Online.md](Online.md) is deployed, which has not happened yet. A banned player who installs the game again counts as a new one. There is no moderation website |

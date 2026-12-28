@@ -23,7 +23,7 @@ namespace Larpilla.UI
         };
 
         /// <summary>What an update brought, in a few lines. Shown first, once for every version, and on the news board.</summary>
-        public const string News = "THE PLAZA! Press PLAZA on the board or in your wrist menu: a town square, the Game Mode Hall and four costume shops.\n\n215 NEW COSTUMES! Hats, suits, wings, pets for your shoulder. Buy them with LarpBux and keep six outfits.\n\nThe spawn room has been done up, and big fish can now be landed with small rods.";
+        public const string News = "THE TRAINING YARD! On the plaza, right beside the gate. Eight moves, eight bells, and a coach who shows you how.\n\nTIMED RUNS! Four of them, with medals, the ghost of your best run, and a board for everybody in the room.\n\nEvery surface now feels different in your hands. And the lawn in front of the Hall no longer has holes.";
         public static string Stamp => Application.version;
         public static bool Accepted => PlayerProfile.Current.agreed == Stamp;
         /// <summary>Raised once, when the player agrees.</summary>

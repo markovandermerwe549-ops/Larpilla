@@ -69,6 +69,35 @@ Press **PLAZA** on the board in the spawn room or in the menu on your wrist. You
   the roofs, and a line from the Hall down to the gate. Two things up there are worth finding.
 - The gate you came in by leads home.
 
+## The training yard
+
+Beside the gate you arrive at, on the right. Eight exercises, and a bell at the end of each. Stand at a sign and the coach shows you
+how it goes, again and again. Ring the bell yourself and you have learned it: 30 LarpBux each, once.
+
+| | |
+|---|---|
+| WALK | Hands on the ground, push it back. Left, right, left |
+| JUMP | Both hands down, then push hard. Three blocks, each higher than the last |
+| CLIMB | Hug the post, pull down, let go, grab higher |
+| SWING | Hands on top of the bars. One holds, the other reaches over the next |
+| CHIMNEY | Jump at a wall, catch it high, shove down and away. Then the other wall |
+| WALL RUN | Jump along the wall, put a hand on it, throw it back and down |
+| SLIDE | Let go of everything |
+| BOUNCE | The harder you come down, the higher you go up |
+
+**Timed runs.** Four coloured pads lie between the yard and the gate, with a board behind them. Step on a pad and its rings light up,
+the next one brightest, with a beam over it. The clock starts when you leave the pad and stops in the last ring. Step back on a pad to
+start again. Bronze, silver and gold pay once each, a first finish pays too, and every finish a little.
+
+| Run | Gold | Silver | Bronze |
+|---|---|---|---|
+| FOUNTAIN LAP (easy) | 17 s | 23 s | 34 s |
+| YARD RUN (medium) | 26 s | 36 s | 55 s |
+| ROOF RUN (hard) | 28 s | 40 s | 62 s |
+| TOP OF THE TOWN (expert) | 48 s | 66 s | 100 s |
+
+The ghost is your own best run. The button on the board sends it away.
+
 ## Costumes
 
 The costume wall hangs in the spawn room and in every shop.

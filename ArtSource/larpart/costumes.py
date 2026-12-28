@@ -248,3 +248,28 @@ def _(p):
 def _(p):
     k = p.on('Head'); q = dict(c=(0, .004)); lathe(k, [(.196, .848), (.214, .858), (.214, .884), (.200, .894), (0, .894)], 'plain', 32, two=False, tint='#d98f3e', **q); lathe(k, [(.20, .894), (.222, .900), (.222, .926), (.20, .932), (0, .932)], 'plain', 32, two=False, tint='#6a3a20', **q); card(k, [(x * .215, .004 + y * .215, .936) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .006, 'plain', tint='#ffb52a'); lathe(k, [(.185, .960), (.212, .962), (.214, .975), (.190, 1.025), (.13, 1.062), (.06, 1.075), (0, 1.077)], 'plain', 32, two=False, tint='#e09a48', **q)
     ring(k, [(np.sin(t) * (.218 + .010 * np.sin(t * 9)), .004 - np.cos(t) * (.218 + .010 * np.sin(t * 9)), .948 + .008 * np.sin(t * 13)) for t in np.linspace(0, TAU, 61)], .011, 'plain', 6, tint='#7fc84a'); lathe(k, [(.195, .944), (.198, .958), (0, .960)], 'plain', 26, two=False, tint='#e2422f', **q); [ball(k, (np.sin(a) * r, .004 - np.cos(a) * r, 1.079 - r * r * 1.75), .0062, 'plain', (6, 4), sq=(1, .7, .7), tint='#fff0c8') for a, r in [(i * 2.4, .015 + .024 * np.sqrt(i)) for i in range(28)]]
+
+# ---- earned in the training yard ------------------------------------------------------------------------------------
+@item(252, 'cap_graduate', 'TOP OF THE CLASS', HEAD, RARE, 'YARD', need='BellsKnown:8', hat=True)
+def _(p):
+    """A mortar board. The tassel swings."""
+    k = p.on('Head'); c = '#232936'; lathe(k, [(.190, .846), (.194, .852), (.188, .925), (.176, .948), (0, .952)], 'fabric', 32, tint=c); hoop(k, .1935, .856, .0050, 'gold', '#e0ad3a'); k.box((0, .004, .962), (.385, .385, .016), 'fabric', R=rot(rz=45), tint=c, bevel=.005, **NC); q = [np.array([.268 * np.cos(a), .004 + .268 * np.sin(a), .9705]) for a in np.arange(5) * PI / 2]; k.tube(q, .0036, 'gold', 5, tint='#e0ad3a', caps=False, **NC); disc(k, (0, .004, .973), (0, 0, 1), .017, .010, 'gold', 14, tint='#e0ad3a')
+    t = p.on('Head', 'tassel', (.150, -.110, .974)); k.tube([(0, .004, .977), (.075, -.054, .977), (.150, -.110, .976)], .0042, 'rope', 6, tint=HAZ, **NC); t.tube([(0, 0, .002), (.006, -.005, -.034), (.006, -.005, -.089)], .0042, 'rope', 6, tint=HAZ, **NC); lathe(t, [(.007, -.088), (.013, -.092), (.011, -.106), (.009, -.114), (.019, -.174), (0, -.174)], 'rope', 12, c=(.006, -.005), tint=HAZ); p.sway('tassel', (1, .4, 0), 2.1, 14)
+@item(253, 'crown_laurel', 'CHAMPION', HEAD, LEGEND, 'YARD', need='GoldMedals:4')
+def _(p):
+    """Golden laurels, two branches that meet at the back."""
+    k = p.on('Head')
+    for s in (-1, 1):
+        B = lambda a: np.array([s * np.sin(a) * .190, -np.cos(a) * .192 + .004, .850 + .026 * np.sin(a * .5 + .2)]); k.tube([B(a) for a in np.linspace(.30, PI - .04, 15)], np.linspace(.0030, .0058, 15), 'gold', 6, tint='#d99f2a', **NC)
+        for i in range(12):
+            a = .36 + i * .225; c = B(a); d = unit(B(a - .1) - c); o = unit(c * [1, 1, 0] - [0, .004, 0]); L = .058 + .012 * np.sin(i * .5)
+            for g in (-1, 1): t = unit(d + g * np.array([0, 0, .62]) + o * .42); w = unit(np.cross(t, o)); sheet(k, lambda u, v, c=c, t=t, w=w, o=o: c + t * L * u + w * (v - .5) * .030 * np.sin(PI * min(1, u * .94 + .06)) ** .8 + o * (.006 + .010 * np.sin(PI * u) + .006 * abs(2 * v - 1)), 5, 2, 'gold', tint='#ffce4a' if (i + g) % 3 else '#f0b233', th=.0024)
+    for i, a in enumerate((-.10, .10, 0.)): ball(k, (np.sin(a) * .012 + (i - 1) * .016, .200, .878 + .008 * (i == 1)), .0085, 'plain', (8, 6), tint=RED)
+@item(254, 'helm_winged', 'WINGED HELMET', HEAD, EPIC, 'YARD', need='Runs:25', hat=True)
+def _(p):
+    """A messenger's helmet. The wings beat a little."""
+    k = p.on('Head'); lathe(k, [(.222, .842), (.228, .848), (.222, .856), (.200, .862), (.190, .905), (.160, .960), (.105, .995), (.04, 1.008), (0, 1.009)], 'gold', 34, tint='#f0b83a'); hoop(k, .2015, .866, .0062, 'gold', '#ffd873'); disc(k, (0, -.196, .905), (0, -1, .35), .022, .010, 'gold', 16, tint='#ffd873')
+    for s in (-1, 1):
+        w = p.on('Head', 'wing' + 'LR'[s > 0], (s * .188, .010, .900)); disc(w, (s * .006, 0, 0), (s, 0, .2), .026, .014, 'gold', 14, tint='#ffd873')
+        for i in range(8): e = .10 + i * .185; L = .30 - .020 * i; b = np.array([s * (.008 + .003 * i), .030 - .006 * i, -.010 + .009 * i]); d = unit(np.array([s * (.42 + .05 * i), np.cos(e) * .90, np.sin(e) * 1.05])); u_ = unit(np.cross(d, [s, -.25, .0])); n = unit(np.cross(d, u_)); sheet(w, lambda u, v, d=d, n=n, u_=u_, L=L, i=i, b=b: b + d * L * u + u_ * (v - .5) * .078 * np.sin(PI * min(1, .10 + u * .88)) ** .62 + n * (.020 * np.sin(PI * u) + .004 * i), 7, 2, 'feather', tint=WHITE if i % 2 else '#e6efff', th=.0040)
+        p.sway('wing' + 'LR'[s > 0], (0, 0, s), 2.6, 10)

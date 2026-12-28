@@ -13,7 +13,7 @@ namespace Larpilla.Tests
             throw new FileNotFoundException("NameFilter.bytes, looked from " + Directory.GetCurrentDirectory());
         }
 
-        [TestCase("BANANA")] [TestCase("MONARCHH")] [TestCase("GRAPE_APE")] [TestCase("SCUNTHORPE")] [TestCase("COCKTAIL")] [TestCase("PEACOCK7")] [TestCase("ASSASSIN")] [TestCase("CLASSIC")] [TestCase("THERAPIST")] [TestCase("RACCOON")] [TestCase("TITAN")] [TestCase("DR.SPICY")] [TestCase("LARPER-99")] [TestCase("KNIGHT")] [TestCase("COMPASS")] [TestCase("BASS")] [TestCase("GRASS")] [TestCase("XX_APE_XX")] [TestCase("007")] [TestCase("MASSIVE")]
+        [TestCase("BANANA")] [TestCase("PIPPA")] [TestCase("PIP")] [TestCase("MAMA")] [TestCase("COCKPIT")] [TestCase("CONSOLE")] [TestCase("ICONS")] [TestCase("IDENTITY")] [TestCase("QUANTITY")] [TestCase("WRAPPING")] [TestCase("MONARCHH")] [TestCase("GRAPE_APE")] [TestCase("SCUNTHORPE")] [TestCase("COCKTAIL")] [TestCase("PEACOCK7")] [TestCase("ASSASSIN")] [TestCase("CLASSIC")] [TestCase("THERAPIST")] [TestCase("RACCOON")] [TestCase("TITAN")] [TestCase("DR.SPICY")] [TestCase("LARPER-99")] [TestCase("KNIGHT")] [TestCase("COMPASS")] [TestCase("BASS")] [TestCase("GRASS")] [TestCase("XX_APE_XX")] [TestCase("007")] [TestCase("MASSIVE")]
         public void OrdinaryNamesPass(string name) => Assert.AreEqual(NameProblem.None, Filter().Check(name), name);
 
         // Built from pieces so this file stays readable.

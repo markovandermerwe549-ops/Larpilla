@@ -184,6 +184,31 @@ namespace Larpilla.Tests
             var s = Spawn(Ground(), new Vector3(3, 0.8f, 2), Both(-0.5f)); Rest(s, 90f); Vector3 a = s.HeadPosition; for (int i = 0; i < 8; i++) { s.Turn(45f); s.Step(Both(-0.62f), 1f / 90f); } Assert.Less((s.HeadPosition - a).magnitude, 0.03f);
         }
 
+        // ---- what used to throw people about -----------------------------------------------------------------------
+
+        [Test] public void TurningWithAHandAtAWallThrowsNobody([Values(-90f, -45f, 45f, 90f)] float turn, [ValueSource(nameof(Rates))] float hz)
+        {
+            var w = Ground(); w.AddBox(new Vector3(0.80f, 1, 0), new Vector3(0.4f, 2, 8), SurfaceType.Wood); w.AddBox(new Vector3(-0.80f, 1, 0), new Vector3(0.4f, 2, 8), SurfaceType.Wood); var pose = Arms(new Vector3(-.1f, -.2f, .75f), new Vector3(.1f, -.2f, .75f)); var s = Spawn(w, new Vector3(0, 0.6f, 0), pose); Run(s, 0.5f, hz, _ => pose);
+            s.Turn(turn); float fastest = 0f; Run(s, 0.7f, hz, _ => pose, _ => fastest = Mathf.Max(fastest, new Vector2(s.Velocity.x, s.Velocity.z).magnitude)); Assert.Less(fastest, 0.5f, "thrown off the wall"); Assert.Less((s.Right.Target - s.Right.Position).magnitude, 0.03f, "the body made room"); Assert.Less((s.Left.Target - s.Left.Position).magnitude, 0.03f);
+        }
+
+        [Test] public void WhatWasPressedUnderALowRoofIsNotStoredUp([ValueSource(nameof(Rates))] float hz)
+        {
+            var w = Ground(SurfaceType.Bark); w.AddBox(new Vector3(0, 1f, -2f), new Vector3(4, 0.2f, 4f), SurfaceType.Wood); var s = Spawn(w, new Vector3(0, 0.72f, -0.5f), Both(-0.60f)); Run(s, 0.4f, hz, _ => Both(-0.62f)); Run(s, 0.3f, hz, t => Both(Mathf.Lerp(-0.62f, -1.0f, t / 0.3f)));
+            Assert.Less(s.HeadPosition.y, 0.80f, "the roof holds"); float fastest = 0f; Run(s, 0.9f, hz, t => Both(-1.0f, 0.1f - 0.9f * t), _ => fastest = Mathf.Max(fastest, s.Velocity.y)); Assert.Greater(s.HeadPosition.z, 0.1f, "out from under it"); Assert.Less(fastest, 0.6f, "shot up like a cork"); Assert.Greater(s.HeadPosition.y, 0.86f, "but up it comes");
+        }
+
+        [Test] public void ALandingIsOverWhenItIsOver([ValueSource(nameof(Rates))] float hz)
+        {
+            var s = Spawn(Ground(SurfaceType.Bark), new Vector3(0, 2.4f, 0), Both(-0.30f)); float since = -1f, worst = 0f; Run(s, 1.2f, hz, t => Both(since < 0f ? -0.30f : Mathf.Lerp(-0.30f, -0.47f, since / 0.03f)), t => { if (since >= 0f) since += 1f / hz; else if (s.BodyImpact > 3f) since = 0f; if (since > 0f) worst = Mathf.Min(worst, s.Velocity.y); }); Assert.Greater(since, 0f, "never landed"); Assert.Greater(worst, -0.35f, "fell a second time");
+        }
+
+        [Test] public void AHugHoldsWhileTurning([ValueSource(nameof(Rates))] float hz)
+        {
+            var w = Ground(); w.AddCylinder(new Vector3(0, 0, 0.5f), 0.2f, 4f, SurfaceType.Bark); LocomotionInput Hug(float y, float x = .17f) => Arms(new Vector3(-x, y, .52f), new Vector3(x, y, .52f)); var s = Spawn(w, new Vector3(0, 0.6f, 0), Hug(.3f, .4f)); Run(s, 0.3f, hz, _ => Hug(.3f, .4f)); Run(s, 0.1f, hz, t => Hug(.3f, Mathf.Lerp(.4f, .17f, t / 0.1f))); Run(s, 0.25f, hz, t => Hug(.3f - 1.6f * t)); Assert.Greater(s.HeadPosition.y, 0.85f, "up the trunk");
+            Vector3 l = s.Left.Position, r = s.Right.Position, at = s.HeadPosition; int held = 0, all = 0; Run(s, 0.4f, hz, _ => Hug(-.1f), _ => { all++; if (s.Left.Touching && s.Right.Touching) held++; s.Turn(90f / hz); }); Assert.AreEqual(all, held, "let go"); Assert.Less((s.Left.Position - l).magnitude, 0.01f); Assert.Less((s.Right.Position - r).magnitude, 0.01f); Assert.AreEqual(at.y, s.HeadPosition.y, 0.03f, "slid");
+        }
+
         [Test] public void TheSolverDoesNotAllocate()
         {
             var w = Ground(); var s = Spawn(w, new Vector3(0, 0.8f, 0), Both(-0.5f)); Rest(s, 90f); var p = Both(-0.6f); for (int i = 0; i < 500; i++) s.Step(p, 1f / 90f); long a = GC.GetAllocatedBytesForCurrentThread(); for (int i = 0; i < 500; i++) s.Step(p, 1f / 90f); long used = GC.GetAllocatedBytesForCurrentThread() - a; Assert.AreEqual(0L, used);

@@ -132,6 +132,7 @@ namespace Larpilla.Player
 
             if (Body.Left.JustTouched) Land(true, Body.Left);
             if (Body.Right.JustTouched) Land(false, Body.Right);
+            Feel(true, Body.Left); Feel(false, Body.Right);
             if (Body.BodyImpact > 2.2f) BodyLanded?.Invoke(Body.BodySurface, Body.BodyImpact);
             if (Frame.Menu) MenuPressed?.Invoke();
             if (Frame.Developer) DeveloperPressed?.Invoke();
@@ -175,10 +176,14 @@ namespace Larpilla.Player
             if (torsoBody != null) torsoBody.MovePosition(Body.TorsoPosition);
         }
 
+        readonly HandFeel leftFeel = new HandFeel(), rightFeel = new HandFeel();
+        /// <summary>Metal rings on, bark scratches, ice is nearly nothing.</summary>
+        void Feel(bool left, in HandContact c) { if ((left ? leftFeel : rightFeel).Next(c.Surface, c.Touching, c.SlideSpeed, Time.deltaTime, Time.unscaledTime, out float hard, out float time)) Input.Rumble(left, hard, time); }
+
         void Land(bool left, in HandContact c)
         {
             HandLanded?.Invoke(left, c);
-            Input.Rumble(left, Mathf.Clamp(0.12f + c.ImpactSpeed * 0.09f, 0f, 0.8f), 0.035f);
+            var (hard, time) = (left ? leftFeel : rightFeel).Hit(c.Surface, c.ImpactSpeed, Time.unscaledTime); Input.Rumble(left, hard, time);
         }
 
         void ApplyTuning()

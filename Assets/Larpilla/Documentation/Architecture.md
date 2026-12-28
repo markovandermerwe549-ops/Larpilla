@@ -18,6 +18,7 @@ console program without Unity. Around it sits a thin layer that reads controller
 | `Grid` | What you see of it: `GridPresenter` (going there and back), `Shooter`, `Pistol`, `ShotFx`, the cardboard apes |
 | `Economy` | `Bank` (the ledger: every LarpBuck, paid once), `Levels`, `Achievements`, `Quests`, `Career` (what a player has done and owns) and `Vault` (the file). No engine |
 | `Fishing` | `Rules`, without the engine: species, water map, sky, gear, bites and the fight. Around them: `RodView`, `Angler` (your hands), `FishProp` (a caught fish), the market, the shop and the Larpopedia |
+| `Training` | `Rules`, without the engine: the timed runs and the `Referee` who times them. Around them: `TrainingBell`, `DrillSign`, `RunYard` (rings, clock, ghost), `RunBoard`, and the `Coach` |
 | `Networking` | `Protocol`: poses, interpolation, movement checks. `Room`: host, client, and who is who (`Passport`, `Decree`, `DecreeBook`, `Ed25519`). The rest joins them to Netcode |
 | `Online` | Unity Cloud: accounts, rooms, friends, voice. Define `LARPILLA_OFFLINE` to build without it |
 | `Maps` | The room: meshes, collision, light. `Scripts`: loading, air, light volumes, everything you can touch |
@@ -33,6 +34,18 @@ and stays: from then on, moving the real hand moves the body the other way. Two 
 over the last few frames becomes the speed you leave with, so a jump is exactly the push you gave, within a limit. Hands
 slip by surface (`SurfaceGrip`): not on bark, almost completely on ice. The body is a swept sphere of its own and never
 passes through a wall because a hand did. All numbers are in `Settings/Locomotion.asset`.
+
+Three things keep a player from being thrown by something they did not do:
+
+- What the arm did in *this* step pushes the body. Whatever was left between hand and controller from before, because the body was
+  stuck under something or the rig was turned with a hand at a wall, is `gap`: the body makes that room at walking pace
+  (`roomSpeed`), and it never counts as speed.
+- When the body hits something, the way into it is struck from the memory the launch speed is averaged from (`Forget`). Otherwise the
+  next hand that touches down brings the fall back.
+- A hand that holds on keeps its hold through a small turn (`Carry`).
+
+`WildTests` lets arms flail at up to 6.5 m/s, with noise, lost frames, leaning and turning, on the real shapes of every map, and fails
+if anybody gets faster than their own arms, or if a head or hand is ever inside something.
 
 ## Rooms
 
@@ -59,6 +72,17 @@ stored, only added up from the ledger. The file is sealed with a key that never 
 are kept. That stops mistakes, damage and idle editing. It does not stop somebody who takes the game apart: that needs the bank to
 run on a server, which would use the same classes (see [Online.md](Online.md)).
 
+## The training yard
+
+`CoachTests` does all eight exercises with two arms no faster than a person's, in `ArmLocomotionSolver`, on the yard's real collision
+mesh. So the yard cannot be changed into something impossible without a test failing. What it did is packed into `Coach.bytes`
+(`larpart/coach.py`), and that is what the coach in the game shows.
+
+The timed runs are a list in `yard.py`: a pad, the rings in their order, and seconds for each medal. `EveryRunCanBeRunAndItsMedalsAreFair`
+plans the quickest way over places where one can stand, jumps a decent player can make, trampolines and pegs, and compares it with the
+medals. Every player has a `Referee`, and so does every seat in a room: the room times everybody from the poses it receives anyway, so
+nobody has to be believed. Your own best times, medals and ghosts are kept on your headset.
+
 ## Day and night
 
 `Skies` works the hour and the weather out of the clock all machines share. The sun was baked into the map once; `DayCycle` dims
@@ -66,9 +90,9 @@ and colours that light, while the lamps, baked separately, stay on.
 
 ## The maps
 
-There are three: the room where you wake up, `larpart/maps/den.py`, the Grid, `larpart/maps/grid.py`, and the lake,
-`larpart/maps/lake.py`, some 200 metres apart in the same world (`export_map.WORLD`). The last two are loaded when somebody asks for
-them. Only the one you are in is drawn.
+There are four: the room where you wake up, `larpart/maps/den.py`, the Grid, `grid.py`, the lake, `lake.py`, and the plaza,
+`plaza.py` with the training yard in `yard.py`. They lie some 200 metres apart in the same world (`export_map.WORLD`). All but the
+first are loaded when somebody asks for them. Only the one you are in is drawn.
 
 Light is baked twice: once for lamps that never change, once for the alarm. The
 shader adds the second one times a number, so the alarm really sweeps the walls for the price of one texture read. Apes and
@@ -88,5 +112,6 @@ props take their light from a grid of six-sided probes (`LightVolume`). On Quest
 | Add a cosmetic | A `@piece` in `cosmetics.py`, a line in `CosmeticData.cs`, then *Build Everything* |
 | Add something to the room | A mark in `den.py`, an entry in `MapForge.Kinds` |
 | What the terms say | `UserInterface/TermsPanel.cs`. They come back whenever the version changes |
-| What a surface sounds or grips like | `SurfaceAudio.cs`, `SurfaceType.cs` |
+| What a surface sounds, grips or feels like | `SurfaceAudio.cs`, `SurfaceType.cs`, `SurfaceFeel.cs` |
+| The timed runs | `COURSES` in `larpart/maps/yard.py`, then `python -m larpart.facts` |
 | What the backend allows | `Backend/LarpillaCloud/Module.cs` |

@@ -1,0 +1,19 @@
+{
+ "key": "training_bell",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "bell",
+   "bone": "Root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

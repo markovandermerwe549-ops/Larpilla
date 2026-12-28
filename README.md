@@ -29,6 +29,28 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 
 **The PC version is still 0.10.3.** It has no Grid, no lake and no plaza, and cannot join players who have a newer version on their headset.
 
+**New in 0.14.0: the training yard, and timed runs**
+
+![The training yard: towers, monkey bars, a slide, a chimney to jump up in, and a trampoline](Docs/Previews/Yard.jpg)
+
+- **The training yard** is on the plaza, right beside the gate you arrive at. Eight moves, each with a sign and a bell at the end:
+  walk, jump, climb, swing from bar to bar, jump up between two walls, run along a wall, slide, bounce.
+- **The coach** shows you every one of them. Nobody animated that by hand: a robot with arms no faster than yours did all eight in
+  the game's own physics, and that is what you see.
+- **Four timed runs**: once round the fountain, through the yard, over the shops, and over the whole town. Step on a pad, its rings
+  light up, leave it, and the clock runs. Bronze, silver and gold.
+- **The ghost of your best run** comes along. The board shows who is fastest in the room, and the room keeps the time itself.
+- **Nobody is thrown out of nothing any more.** A robot flailed about for eleven hours of play on all four maps. Before, it was flung
+  away about once a minute, much faster than its arms had moved. Now that is gone, and heads and hands stay out of walls.
+- **Climbing holds while you turn.** With smooth turning, a hug on a trunk used to last one single frame.
+- **Every surface feels different** in your hands: metal rings on, bark scratches, rubber bounces, ice is nearly nothing.
+- Three costumes that can only be earned here: a graduation cap, a winged helmet, golden laurels.
+- **Fixed:** holes in the ground in front of the Game Mode Hall, where you could see the sky and fall through. A fish on the scale lies
+  still. Names like PIPPA, MAMA and COCKPIT are allowed. The plaza is a fifth lighter to draw from the gate.
+- Everybody needs this version to meet.
+
+![Monkey bars, rings on the square, the yard at night, and the board with the times](Docs/Previews/YardMore.jpg)
+
 **New in 0.13.0: the plaza, and 215 new costumes**
 
 ![The plaza: the fountain with the golden ape in front of the Game Mode Hall](Docs/Previews/Plaza.jpg)

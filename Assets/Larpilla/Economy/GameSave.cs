@@ -8,6 +8,8 @@ namespace Larpilla.Economy
 {
     [Serializable] public struct FishRecord { public ushort id; public int count, least, most; public long first; }
     [Serializable] public struct CoolFish { public ushort id; public int grams; public string key; }
+    /// <summary>What somebody has done on one of the timed runs: milliseconds, the best medal, how often.</summary>
+    [Serializable] public struct RunRecord { public string id; public int best, medal, times; }
     [Serializable] public sealed class Outfit { public string name = ""; public ushort[] worn = Array.Empty<ushort>(); public int r, g, b; }
 
     /// <summary>What a player has earned. Kept apart from the profile, which only holds names and settings.</summary>
@@ -26,12 +28,14 @@ namespace Larpilla.Economy
         public ushort[] gear = Array.Empty<ushort>(); public ushort rod = 1, reel = 30, bobber = 50, box = 70; public int[] bait = new int[6]; public byte baitOn;
         public int[] done = Array.Empty<int>(); public long day, week; public long[] dayStart = Array.Empty<long>(), weekStart = Array.Empty<long>();
         public string[] secrets = Array.Empty<string>();
+        /// <summary>Moves learned in the training yard, one bit for each bell, and the timed runs.</summary>
+        public int bells; public RunRecord[] runs = Array.Empty<RunRecord>();
 
         /// <summary>Repairs whatever an older version, or a damaged file, left out. Nothing a player has is ever taken away here.</summary>
         public void Mend()
         {
             money ??= new Ledger(); money.entries ??= new List<Entry>(); money.paid ??= new List<string>(); int n = (int)Stat.Count; stats ??= new long[n]; if (stats.Length < n) Array.Resize(ref stats, n); if (dayStart == null || dayStart.Length != n) dayStart = Grow(dayStart, stats); if (weekStart == null || weekStart.Length != n) weekStart = Grow(weekStart, stats);
-            owned ??= Array.Empty<ushort>(); favourites ??= Array.Empty<ushort>(); outfits ??= Array.Empty<Outfit>(); fish ??= Array.Empty<FishRecord>(); cooler ??= Array.Empty<CoolFish>(); loose ??= Array.Empty<CoolFish>(); gear ??= Array.Empty<ushort>(); done ??= Array.Empty<int>(); secrets ??= Array.Empty<string>(); bait ??= new int[6]; if (bait.Length < 6) Array.Resize(ref bait, 6); if (levelPaid < 1) levelPaid = 1; if (xp < 0) xp = 0; version = Latest;
+            owned ??= Array.Empty<ushort>(); favourites ??= Array.Empty<ushort>(); outfits ??= Array.Empty<Outfit>(); fish ??= Array.Empty<FishRecord>(); cooler ??= Array.Empty<CoolFish>(); loose ??= Array.Empty<CoolFish>(); gear ??= Array.Empty<ushort>(); done ??= Array.Empty<int>(); secrets ??= Array.Empty<string>(); runs ??= Array.Empty<RunRecord>(); bait ??= new int[6]; if (bait.Length < 6) Array.Resize(ref bait, 6); if (levelPaid < 1) levelPaid = 1; if (xp < 0) xp = 0; version = Latest;
         }
         static long[] Grow(long[] had, long[] now) { var a = (long[])now.Clone(); if (had != null) Array.Copy(had, a, Math.Min(had.Length, a.Length)); return a; }
     }

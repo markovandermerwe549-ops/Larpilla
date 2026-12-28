@@ -11,7 +11,7 @@ namespace Larpilla.Fishing
     public sealed class Aquarium : MonoBehaviour
     {
         public Vector3 size = new Vector3(4.6f, 1.8f, 0.55f); [Tooltip("Shows what comes from the sea instead of from the lake, the river and the cave.")] public bool sea; public ParticleSystem bubbles;
-        const int Many = 34; const float Range = 17f; sealed class Swimmer { public FishView View; public Vector3 At, To, Speed; public float Length, Think, Fear; }
+        const int Many = 34; const float Range = 17f, Glimpse = 27f; MeshRenderer decor; sealed class Swimmer { public FishView View; public Vector3 At, To, Speed; public float Length, Think, Fear; }
         readonly List<Swimmer> all = new List<Swimmer>(); int[] kinds = System.Array.Empty<int>(); LarpText title, count; float next, swapAt; int known = -1, offset; bool awake; public int Residents => kinds.Length; public int Shown => all.Count(s => s.View.gameObject.activeSelf); Transform water;
         static readonly Vector4[] Lamp = { new Vector4(0.75f, 0.85f, 0.95f), new Vector4(0.75f, 0.85f, 0.95f), new Vector4(1.35f, 1.45f, 1.50f), new Vector4(0.30f, 0.45f, 0.60f), new Vector4(0.95f, 1.05f, 1.15f), new Vector4(0.95f, 1.05f, 1.15f) };
 
@@ -33,7 +33,7 @@ namespace Larpilla.Fishing
                 }
                 else for (int k = 0, n = Mathf.CeilToInt(tall / 0.085f); k < n; k++) Part(x + (k % 2 == 0 ? 0.022f : -0.022f), foot + 0.05f + k * 0.085f, z, 0.055f * (1.25f - 0.75f * k / n), 0.105f, 0.014f, Color.Lerp(c, weed[1], k / (float)n * 0.6f)); // pondweed: leaf over leaf
             } for (int i = 0; i < 9; i++) { float r = R(0.10f, 0.26f); Part(R(-w * 0.45f, w * 0.45f), -h * 0.5f + 0.12f + r * 0.3f, R(0.10f, d * 0.6f), r * 1.5f, r, r, Color.Lerp(Palette.Steel, sand, R(0.1f, 0.6f))); }
-            UiKit.AddMerged(transform, parts, 0.55f); title = LarpText.Create(transform, sea ? "YOUR SEA TANK" : "YOUR LAKE TANK", new Vector3(0f, h * 0.5f + 0.350f, d + 0.056f), 0.120f, Palette.Bone, Align.Centre, Face.Title); count = LarpText.Create(transform, "", new Vector3(0f, h * 0.5f + 0.215f, d + 0.056f), 0.070f, Palette.Hazard, Align.Centre); water = new GameObject("Water").transform; water.SetParent(transform, false);
+            decor = UiKit.AddMerged(transform, parts, 0.55f); title = LarpText.Create(transform, sea ? "YOUR SEA TANK" : "YOUR LAKE TANK", new Vector3(0f, h * 0.5f + 0.350f, d + 0.056f), 0.120f, Palette.Bone, Align.Centre, Face.Title); count = LarpText.Create(transform, "", new Vector3(0f, h * 0.5f + 0.215f, d + 0.056f), 0.070f, Palette.Hazard, Align.Centre); water = new GameObject("Water").transform; water.SetParent(transform, false);
         }
 
         Vector3 Somewhere(float length) { float mx = Mathf.Max(0.1f, size.x * 0.5f - 0.12f - length * 0.5f), my = Mathf.Max(0.05f, size.y * 0.5f - 0.22f - length * 0.18f); return new Vector3(Random.Range(-mx, mx), Random.Range(-my + 0.06f, my), Random.Range(0.10f, size.z - 0.10f)); }
@@ -52,7 +52,7 @@ namespace Larpilla.Fishing
             var p = LocalPlayer.Instance; if (p == null || p.Body == null || water == null) return; float far = (p.Body.HeadPosition - transform.position).magnitude;
             if (Time.time > next)
             {
-                next = Time.time + 0.5f; bool want = far < (awake ? Range + 2f : Range); if (want != awake) { awake = want; water.gameObject.SetActive(want); if (bubbles != null) { if (want) bubbles.Play(); else bubbles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); } } if (!awake) return;
+                next = Time.time + 0.5f; bool seen = far < Glimpse; if (decor != null && decor.enabled != seen) decor.enabled = seen; bool want = far < (awake ? Range + 2f : Range); if (want != awake) { awake = want; water.gameObject.SetActive(want); if (bubbles != null) { if (want) bubbles.Play(); else bubbles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); } } if (!awake) return;
                 int now = Savings.Career.Version; if (now != known) { known = now; kinds = Kinds(sea); Fill(); count.Text = kinds.Length == 0 ? "CATCH A FISH AND IT MOVES IN" : $"{kinds.Length} OF {All(sea)} KINDS LIVE HERE"; } if (kinds.Length > Many && Time.time > swapAt) { swapAt = Time.time + 45f; offset = (offset + 9) % kinds.Length; Fill(); }
             }
             if (!awake) return; float dt = Mathf.Min(Time.deltaTime, 0.05f); Vector3 a = transform.InverseTransformPoint(p.Body.Left.Position), b = transform.InverseTransformPoint(p.Body.Right.Position); bool tapA = Tapping(a), tapB = Tapping(b);

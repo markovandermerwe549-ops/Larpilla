@@ -3,7 +3,7 @@
     "rootNamespace": "Larpilla",
     "references": [
         "Larpilla.Core",
-        "Larpilla.GameModes", "Larpilla.Economy", "Larpilla.FishingRules",
+        "Larpilla.GameModes", "Larpilla.Economy", "Larpilla.FishingRules", "Larpilla.TrainingRules",
         "Larpilla.Moderation",
         "Larpilla.Protocol",
         "Larpilla.Cosmetics"

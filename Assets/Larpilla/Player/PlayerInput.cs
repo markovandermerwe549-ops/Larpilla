@@ -37,7 +37,7 @@ namespace Larpilla.Player
         readonly InputActionMap map = new InputActionMap("LarpillaXR");
         readonly InputAction headPos, headRot, leftPos, leftRot, rightPos, rightRot, leftTrigger, rightTrigger, leftGrip, rightGrip, leftThumb, rightThumb, leftStick, rightStick, leftAim, rightAim, menu, talk, recenter, reload;
         bool snapReady = true, menuHeld, recenterHeld;
-        float leftUntil, rightUntil;
+        float leftUntil, rightUntil, leftHard, rightHard;
         PlayerFrame last; Quaternion leftHeld = Quaternion.identity, rightHeld = Quaternion.identity;
 
         public bool IsVR => true;
@@ -94,8 +94,8 @@ namespace Larpilla.Player
         public void Rumble(bool left, float strength, float seconds)
         {
             strength *= PlayerProfile.Current.settings.haptics / 9f;
-            if (strength < 0.01f || Time.unscaledTime < (left ? leftUntil : rightUntil) && seconds < 0.03f) return;
-            if (left) leftUntil = Time.unscaledTime + seconds; else rightUntil = Time.unscaledTime + seconds;
+            float now = Time.unscaledTime; if (strength < 0.01f || now < (left ? leftUntil : rightUntil) && strength <= (left ? leftHard : rightHard)) return; // only something stronger cuts in
+            if (left) { leftUntil = now + seconds; leftHard = strength; } else { rightUntil = now + seconds; rightHard = strength; }
             var device = InputDevices.GetDeviceAtXRNode(left ? XRNode.LeftHand : XRNode.RightHand);
             if (device.isValid) device.SendHapticImpulse(0, Mathf.Clamp01(strength), seconds);
         }

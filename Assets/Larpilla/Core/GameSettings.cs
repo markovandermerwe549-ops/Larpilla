@@ -24,6 +24,8 @@ namespace Larpilla
         public int personalSpace = 4;
         /// <summary>0..9</summary>
         public int haptics = 6;
+        /// <summary>Whether the ghost of your best run comes along.</summary>
+        public bool ghost = true;
 
         public MicMode micMode = MicMode.Open;
         public int voiceVolume = 7, musicVolume = 4, effectsVolume = 8;

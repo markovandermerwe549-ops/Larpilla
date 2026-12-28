@@ -15,7 +15,7 @@ namespace Larpilla.Moderation
         public const int MaxLength = 12;
         const string LeetFrom = "01345789$@!|+", LeetTo = "OIEASTBGSAIIT";
         // Everyday words that happen to contain a listed one.
-        static readonly string[] Innocent = { "SCUNTHORPE", "COCKTAIL", "PEACOCK", "HANCOCK", "SHITAKE", "SHIITAKE", "MISHIT", "THERAPIST", "GRAPE", "DRAPE", "SCRAPE", "RAPID", "RAPTOR", "TITAN", "TITLE", "ANALYST", "CANAL", "CUMIN", "DOCUMENT", "CUCUMBER", "ACCUMULATE", "PASSION", "COMPASS", "ASSASSIN", "CLASSIC", "BASSIST", "SPICE", "SPICY", "RACCOON", "TYCOON", "COCOON", "KNIGGET", "SNIGGER", "DICKENS", "DICKSON", "HITCHCOCK" };
+        static readonly string[] Innocent = { "SCUNTHORPE", "COCKTAIL", "PEACOCK", "HANCOCK", "SHITAKE", "SHIITAKE", "MISHIT", "THERAPIST", "GRAPE", "DRAPE", "SCRAPE", "RAPID", "RAPTOR", "TITAN", "TITLE", "ANALYST", "CANAL", "CUMIN", "DOCUMENT", "CUCUMBER", "ACCUMULATE", "PASSION", "COMPASS", "ASSASSIN", "CLASSIC", "BASSIST", "SPICE", "SPICY", "RACCOON", "TYCOON", "COCOON", "KNIGGET", "SNIGGER", "DICKENS", "DICKSON", "HITCHCOCK", "PIP", "PIPPA", "MAMA", "BITE", "CONS", "COCKPIT", "WRAPPING", "TRAPPING", "PRIMING", "SPECIALIS", "ENDORSEMENT", "ENTIT", "QUANTIT", "CONSTITUT" };
 
         readonly HashSet<ulong> whole = new HashSet<ulong>(), embedded = new HashSet<ulong>();
 
@@ -46,6 +46,8 @@ namespace Larpilla.Moderation
         const string Owner = "POPVR";
         static bool LooksLikeTheOwner(string name) { string a = Letters(name), b = Letters(Owner); return a.Contains(b) || a.Replace('U', 'V').Replace("VV", "V").Contains(b); }
 
+        static bool Harmless(string word) => Array.IndexOf(Innocent, word) >= 0;
+
         public NameProblem Check(string name, bool owner = true)
         {
             if (!owner && !string.IsNullOrEmpty(name) && LooksLikeTheOwner(name)) return NameProblem.Reserved;
@@ -53,9 +55,9 @@ namespace Larpilla.Moderation
             if (name.Length > MaxLength) return NameProblem.TooLong;
             foreach (char c in name) if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.')) return NameProblem.BadCharacters;
 
-            foreach (string token in name.Split('_', '-', '.')) if (Listed(Letters(token), whole)) return NameProblem.NotAllowed;
+            foreach (string token in name.Split('_', '-', '.')) if (!Harmless(token) && Listed(Letters(token), whole)) return NameProblem.NotAllowed;
             string all = Letters(name);
-            if (Listed(all, whole)) return NameProblem.NotAllowed;
+            if (!Harmless(name) && Listed(all, whole)) return NameProblem.NotAllowed;
             foreach (string ok in Innocent) all = all.Replace(ok, " ");
             string tight = Collapse(all);
             for (int from = 0; from < tight.Length; from++)
