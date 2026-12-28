@@ -1,0 +1,30 @@
+{
+ "key": "pet_wisp",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "wisp",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.62,
+    "z": -0.03
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "wisp",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 1.4,
+   "swing": 12.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

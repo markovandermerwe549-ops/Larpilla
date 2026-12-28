@@ -1,12 +1,12 @@
 hoop,-2.750,1.600,-5.460,
-modeboard,5.930,1.020,-3.750,
-stand,5.450,0.510,-2.350,
-stand,5.450,0.510,-1.450,
-stand,5.450,0.510,-0.550,
-label,5.930,1.720,-1.450,COSTUMES
+gridboard,5.930,0.950,-3.750,
+stand,5.450,0.510,-0.020,
+stand,5.450,0.510,0.720,
+wardrobe,5.930,0.980,-1.560,
+label,5.930,1.830,-1.560,COSTUMES
 trampoline,-4.350,0.280,-1.050,
 crown,-1.100,3.340,4.600,
-secret,5.600,2.380,-4.400,golden_banana
+secret,5.600,2.190,-4.400,golden_banana
 label,5.930,1.700,2.350,HOW TO MOVE
 label,5.930,1.470,2.350,PUSH THE FLOOR WITH YOUR HANDS TO RUN
 label,5.930,1.300,2.350,PUSH DOWN HARD WITH BOTH TO JUMP
@@ -21,6 +21,7 @@ camera,-5.620,0.720,-3.600,
 label,-5.930,1.300,-3.600,CAMERA
 label,-5.930,1.130,-3.600,GRAB IT
 scoreboard,-5.920,1.020,-0.550,
+ownerwall,-5.930,0.620,-2.360,
 ropeswing,-1.900,3.720,2.400,
 radio,5.350,0.000,-5.200,
 ambience,-0.000,2.000,-0.000,

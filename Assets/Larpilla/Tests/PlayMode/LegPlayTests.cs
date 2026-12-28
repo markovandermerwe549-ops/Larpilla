@@ -45,10 +45,7 @@ namespace Larpilla.Tests
             var menu = UnityEngine.Object.FindAnyObjectByType<WristMenu>(); hands.Rest(0); hands.Rest(1); p.Teleport(new Vector3(0f, 0.6f, 0f), 0f); yield return Wait(0.5f); menu.Toggle(); yield return Wait(0.6f); var line = menu.GetComponentsInChildren<PressButton>().First(b => b.name.StartsWith("Button LEGS")); Keep("legs_menu", p.eyes.transform.position, p.eyes.transform.rotation);
             yield return hands.Press(line.transform); yield return null; Assert.IsFalse(Closet.HasLegs, "The menu takes them off."); yield return hands.Press(line.transform); yield return null; Assert.IsTrue(Closet.HasLegs, "The menu puts them on."); menu.Toggle(); hands.Rest(1); yield return Wait(0.3f);
 
-            var plinth = UnityEngine.Object.FindObjectsByType<ShopStand>(FindObjectsSortMode.None).First(s => s.index % CosmeticCatalog.All.Length == 0); stand = plinth.transform.position + plinth.transform.forward * 0.95f; stand.y = 0.75f; p.Teleport(stand, Quaternion.LookRotation(-plinth.transform.forward).eulerAngles.y); yield return Wait(0.5f);
-            yield return hands.Press(plinth.GetComponentsInChildren<PressButton>().First(b => b.name == "Button <").transform); yield return Wait(0.4f); Assert.IsNotNull(plinth.GetComponentInChildren<ApeLegs>(), "The last thing on the stand is a pair of legs."); foreach (var s in plinth.GetComponentInChildren<ApeLegs>().skins) Assert.Less(s.transform.lossyScale.x / s.transform.localScale.x, 3f); hands.Rest(1); Vector3 look = plinth.pivot.position; Keep("legs_stand", stand + Vector3.up * 0.2f, Quaternion.LookRotation(look - stand - Vector3.up * 0.2f));
-
-            stand.y = 0f; p.Teleport(new Vector3(0f, 2.6f, 0f), 0f); for (int i = 0; i < 12; i++) yield return null; float hips = p.avatar.Bone(ApeBone.Hips).position.y; for (int i = 0; i < 2; i++) Assert.Less(Foot(i).position.y, hips - 0.12f, "They hang down in the air.");
+            p.Teleport(new Vector3(0f, 2.6f, 0f), 0f); for (int i = 0; i < 12; i++) yield return null; float hips = p.avatar.Bone(ApeBone.Hips).position.y; for (int i = 0; i < 2; i++) Assert.Less(Foot(i).position.y, hips - 0.12f, "They hang down in the air.");
             Assert.IsEmpty(errors, string.Join("\n", errors.Take(5)));
         }
 

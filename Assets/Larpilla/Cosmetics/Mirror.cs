@@ -27,9 +27,12 @@ namespace Larpilla.Cosmetics
         MaterialPropertyBlock block;
         int turn; float due;
 
+        static Texture2D sheen;
+        /// <summary>What the glass shows before anybody has come close: a pale sky, not a black hole.</summary>
+        static Texture2D Sheen { get { if (sheen != null) return sheen; const int N = 32; sheen = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Sheen", wrapMode = TextureWrapMode.Clamp }; for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { float t = y / (N - 1f), s = Mathf.Abs((x + y) % 21 - 10.5f) < 2.4f ? 0.06f : 0f; sheen.SetPixel(x, y, new Color(0.62f + 0.16f * t + s, 0.72f + 0.14f * t + s, 0.78f + 0.14f * t + s, 1f)); } sheen.Apply(false, true); return sheen; } }
         void Start()
         {
-            block = new MaterialPropertyBlock();
+            block = new MaterialPropertyBlock(); glass.GetPropertyBlock(block); block.SetTexture(LeftId, Sheen); block.SetTexture(RightId, Sheen); glass.SetPropertyBlock(block);
             var g = new GameObject("Mirror Camera") { hideFlags = HideFlags.DontSave }; g.transform.SetParent(transform, false);
             cam = g.AddComponent<Camera>(); cam.enabled = false; cam.cullingMask = layers; cam.stereoTargetEye = StereoTargetEyeMask.None; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.useOcclusionCulling = false;
             var data = cam.GetUniversalAdditionalCameraData(); data.renderShadows = false; data.renderPostProcessing = false; data.requiresColorOption = CameraOverrideOption.Off; data.requiresDepthOption = CameraOverrideOption.Off; data.allowXRRendering = false;

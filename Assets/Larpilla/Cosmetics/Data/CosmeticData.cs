@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Larpilla.Economy;
 
 namespace Larpilla.Cosmetics
 {
     public enum CosmeticSlot : byte { Head, Eyes, Mask, Ears, Neck, Torso, Back, Shoulder, Hands, Wrist, Held, Aura, Legs }
 
     /// <summary>How an item is earned. The Prop Dept gives most things away; trophies have to be deserved.</summary>
-    public enum UnlockRule : byte { Free, CrowsNest, GoldenBanana, GridWinner = 4, Staff = 6 } // the numbers are bits in saved games
+    public enum UnlockRule : byte { Free, CrowsNest, GoldenBanana, GridWinner = 4, Staff = 6, /* bought or earned, and written down in the career */ Owned = 30 } // the numbers are bits in saved games
 
     [Serializable]
     public sealed class CosmeticDef
@@ -20,16 +22,27 @@ namespace Larpilla.Cosmetics
         public readonly UnlockRule Unlock;
         /// <summary>Slots this item also covers, so a full helmet and sunglasses never fight.</summary>
         public readonly CosmeticSlot[] Covers;
+        /// <summary>From 0, common, to 6, secret. The same words and colours as for fish.</summary>
+        public readonly byte Rarity;
+        /// <summary>In LarpBux. Zero for things money cannot buy.</summary>
+        public readonly int Price;
+        /// <summary>The costume it belongs to, like PIRATE.</summary>
+        public readonly string Set = "";
+        /// <summary>What has to be done for it, and how many times. Zero times: it is simply for sale.</summary>
+        public readonly Stat Deed; public readonly int Times;
+        public bool ForSale => Unlock == UnlockRule.Owned && Times == 0;
 
         public CosmeticDef(ushort id, string key, string name, CosmeticSlot slot, UnlockRule unlock = UnlockRule.Free, params CosmeticSlot[] covers) { Id = id; Key = key; Name = name; Slot = slot; Unlock = unlock; Covers = covers; }
+        /// <summary>Something for LarpBux, or for a deed.</summary>
+        internal CosmeticDef(ushort id, string key, string name, CosmeticSlot slot, byte rarity, int price, string set, Stat deed, int times, params CosmeticSlot[] covers) : this(id, key, name, slot, UnlockRule.Owned, covers) { Rarity = rarity; Price = price; Set = set; Deed = deed; Times = times; }
     }
 
-    /// <summary>Every item in the game, in shop order.</summary>
+    /// <summary>Every item in the game: the props that were always free, then the big wardrobe from CosmeticShelf.</summary>
     public static class CosmeticCatalog
     {
         /// <summary>The ape has none of its own. These clip on, and everybody starts out wearing them.</summary>
         public const ushort Legs = 130;
-        public static readonly CosmeticDef[] All =
+        static readonly CosmeticDef[] Props =
         {
             new CosmeticDef(1, "crown_cardboard", "CARDBOARD CROWN", CosmeticSlot.Head),
             new CosmeticDef(2, "crown_gold", "THE REAL CROWN", CosmeticSlot.Head, UnlockRule.CrowsNest),
@@ -81,9 +94,17 @@ namespace Larpilla.Cosmetics
             new CosmeticDef(Legs, "legs", "LEGS", CosmeticSlot.Legs),
         };
 
+        public static readonly CosmeticDef[] All = Props.Concat(CosmeticShelf.All).ToArray();
         static readonly Dictionary<ushort, CosmeticDef> ById = Index();
         static Dictionary<ushort, CosmeticDef> Index() { var d = new Dictionary<ushort, CosmeticDef>(); foreach (var c in All) d.Add(c.Id, c); return d; }
         public static bool TryGet(ushort id, out CosmeticDef def) => ById.TryGetValue(id, out def);
+
+        /// <summary>What is cheaper on a day, the same for everybody in the world: first something small, then anything, never two for the same place on the body.</summary>
+        public static CosmeticDef[] Offers(long day, int many)
+        {
+            var dice = new Random((int)(day * 7919 % 1000003)); var list = CosmeticShelf.All.Where(d => d.ForSale).ToArray(); var r = new List<CosmeticDef>();
+            for (int i = 0; i < 400 && r.Count < many; i++) { var d = list[dice.Next(list.Length)]; if (r.Any(x => x.Slot == d.Slot) || r.Count == 0 && d.Rarity > 1) continue; r.Add(d); } return r.ToArray();
+        }
     }
 
     /// <summary>What a player has earned. One bit per rule; signed by the server in the player's pass.</summary>
@@ -91,7 +112,7 @@ namespace Larpilla.Cosmetics
     {
         public readonly uint Bits;
         public Unlocks(uint bits) { Bits = bits | 1u; }
-        public bool Has(UnlockRule rule) => (Bits & (1u << (int)rule)) != 0 || rule == UnlockRule.Free;
+        public bool Has(UnlockRule rule) => (Bits & (1u << (int)rule)) != 0 || rule == UnlockRule.Free || rule == UnlockRule.Owned; // what somebody bought is written down on their own device, where a room cannot look
         public Unlocks With(UnlockRule rule) => new Unlocks(Bits | 1u << (int)rule);
     }
 

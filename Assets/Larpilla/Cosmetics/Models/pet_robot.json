@@ -1,0 +1,30 @@
+{
+ "key": "pet_robot",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "bot",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.59,
+    "z": -0.02
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "bot",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 1.7,
+   "swing": 8.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

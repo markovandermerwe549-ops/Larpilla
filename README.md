@@ -27,7 +27,29 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 | Press buttons and keys | Put the dot on them and **click** (or **F**) |
 | Menu | **Tab** or **Esc** |
 
-**The PC version is still 0.10.3.** It has no Grid and no lake, and cannot join players who have a newer version on their headset.
+**The PC version is still 0.10.3.** It has no Grid, no lake and no plaza, and cannot join players who have a newer version on their headset.
+
+**New in 0.13.0: the plaza, and 215 new costumes**
+
+![The plaza: the fountain with the golden ape in front of the Game Mode Hall](Docs/Previews/Plaza.jpg)
+
+- **The plaza.** Press **PLAZA** on the board or in the menu on your wrist. A town square with a fountain, a golden ape, benches,
+  trampolines, and roofs you can climb, jump and swing between.
+- **The Game Mode Hall.** One gate for every game there really is: the Grid and fishing. Beside each hangs who is in there right
+  now, what it pays, and how you have done. Also the news, quests, your trophies and the fish book.
+- **Two aquariums** on the gallery of the Hall, one for the lake and one for the sea. One of every kind of fish you catch moves in.
+  Everybody sees their own. Tap the glass.
+- **Four costume shops** with doors that swing, windows with dressed-up apes, mirrors, and things on stands to try on.
+- **215 new costumes**, 251 in all: hats, hair, glasses, masks, scarves, suits, gloves, watches, wings, tails, capes, 15 pets for
+  your shoulder, two dozen things to hold, and ten kinds of glitter around you. Buy them with LarpBux. Thirteen have to be earned.
+- The costume wall in the spawn room and in every shop: look at anything, try it on, like it, and keep up to six outfits. Six
+  things are a fifth cheaper every day.
+- **The spawn room has been done up**: same room, a wooden floor, a brick wall, warm light.
+- A line that is about to break now gives way when you stop turning, so big fish can be landed with small rods.
+- Fixed: in the menu on the wrist, QUIT lay on top of MUSIC.
+- Everybody needs this version to meet.
+
+![Hats, suits, wings and pets](Docs/Previews/Wardrobe.jpg)
 
 **New in 0.12.0: go fishing**
 

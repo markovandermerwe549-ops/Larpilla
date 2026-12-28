@@ -1,0 +1,39 @@
+{
+ "key": "neck_stripes",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "end",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.06,
+    "y": 0.59,
+    "z": 0.165
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "end",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 1.7,
+   "swing": 5.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

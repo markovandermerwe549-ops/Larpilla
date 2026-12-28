@@ -1,0 +1,33 @@
+{
+ "key": "gloves_white",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hand_L",
+   "bone": "Hand_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "Hand_R",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [
+  {
+   "name": "cartoon",
+   "material": "cloth"
+  }
+ ],
+ "anchors": []
+}

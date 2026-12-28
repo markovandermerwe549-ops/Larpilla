@@ -2,7 +2,8 @@
     "name": "Larpilla.Cosmetics",
     "rootNamespace": "Larpilla",
     "references": [
-        "Larpilla.Core"
+        "Larpilla.Core",
+        "Larpilla.Economy"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

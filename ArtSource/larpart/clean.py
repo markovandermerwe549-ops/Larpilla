@@ -76,7 +76,7 @@ def terrazzo():
 def card():
     y, x = np.mgrid[0:N, 0:N] / N; fl = np.sin(x * 2 * np.pi * 40); a = soft(231, 1, 7); f = spectral(N, 1.2, 232, 20, 260, (1, 5)); c = mix(flat('#c08d55'), flat('#dcae76'), np.clip(.5 + .6 * (a - .5) + .25 * (f - .5) + .05 * fl, 0, 1)); return c, .5 + .06 * fl, .92 * np.ones((N, N)), 3
 def stripes(): y, x = np.mgrid[0:N, 0:N] / N; s = (x + y) * 4 % 1; d = np.abs(s - .5); m = smooth(d, .245, .255); a = soft(241, 1, 8); return mix(flat('#23262c'), flat('#ffc21f'), m) * (.96 + .08 * (a - .5))[..., None], .5 * np.ones((N, N)), .55 * np.ones((N, N)), 1
-def matting(): d, i = worley(N, 40, 251); e = d[..., 1] - d[..., 0]; b = 1 - smooth(d[..., 0], .22, .34); a = soft(252, 1, 7); c = shade(flat('#e8e6e2'), .88 + .10 * b + .08 * (a - .5)); return c, .4 + .35 * b, .90 * np.ones((N, N)), 5
+def matting(): d, i = worley(N, 40, 251); e = d[..., 1] - d[..., 0]; b = 1 - smooth(d[..., 0], .22, .34); a = soft(252, 1, 7); c = shade(flat('#ebe9e4'), .955 + .035 * b + .06 * (a - .5)); return c, .4 + .25 * b, .90 * np.ones((N, N)), 5
 def leafy():
     """Fallen leaves on soft ground, for under the big trees."""
     base, h0, r0, _ = cushion(); rng = np.random.default_rng(191); A = np.zeros((N * 3, N * 3, 3), np.float32); H_ = np.zeros((N * 3, N * 3), np.float32); pal = [col(k) for k in ('#e0a23c', '#d9773a', '#c9c04a', '#e6c65a', '#b8562e')]

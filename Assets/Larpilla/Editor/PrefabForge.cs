@@ -15,6 +15,7 @@ using Larpilla.Networking;
 using Larpilla.Physics;
 using Larpilla.Player;
 using Larpilla.UI;
+using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -154,11 +155,25 @@ namespace Larpilla.EditorTools
             {
                 var body = (GameObject)PrefabUtility.InstantiatePrefab(Forge.Load<GameObject>(Folder + key + "_skin.fbx"), g.transform); body.name = "Garment"; if (body.TryGetComponent(out Animator idle)) UnityEngine.Object.DestroyImmediate(idle);
                 var hips = body.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hips"); piece.skins = body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-                foreach (var s in piece.skins) { s.sharedMaterial = info.skins.First(k => k.name == s.name).material == "knit" ? Forge.Knit : Forge.Cloth; s.rootBone = hips; s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; draw.Add(s); }
+                foreach (var s in piece.skins) { s.sharedMaterial = info.skins.First(k => k.name == s.name).material switch { "knit" => Forge.Knit, "shiny" => Forge.Shiny, "metal" => Forge.Armour, _ => Forge.Cloth }; s.rootBone = hips; s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; draw.Add(s); }
             }
             piece.motions = info.motions.Select(m => new CosmeticPiece.Motion { target = pivots[m.name], axis = m.axis, speed = m.speed, swing = m.swing }).ToArray();
             if (info.preset.Length > 0) { var aura = Forge.Child(g.transform, "Aura"); var glow = Aura(aura, info.preset); parts.Add(new CosmeticPiece.Part { root = aura.transform, bone = ApeBone.Chest }); piece.particles = new[] { glow }; draw.Add(glow.GetComponent<Renderer>()); }
-            piece.parts = parts.ToArray(); piece.renderers = draw.ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
+            piece.parts = parts.ToArray(); piece.renderers = draw.ToArray(); if (key.StartsWith("held_") && !Hanging.Contains(key)) piece.show = Upright(g, Turned.Contains(key), Necks.Contains(key)); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
+        }
+
+        /// <summary>Held things whose best side is the other one, those held by the neck, and those that hang down by themselves.</summary>
+        static readonly HashSet<string> Turned = new HashSet<string> { "held_guitar", "held_ukulele", "held_book" }, Necks = new HashSet<string> { "held_guitar", "held_ukulele" }, Hanging = new HashSet<string> { "held_lantern", "held_stormlamp", "held_balloon" };
+        /// <summary>Things in a hand point forwards. On show they stand up, turned to the side where there is most to see.</summary>
+        static Quaternion Upright(GameObject g, bool turned, bool neck)
+        {
+            var at = new List<Vector3>(); var face = new List<Vector3>(); foreach (var f in g.GetComponentsInChildren<MeshFilter>())
+            {
+                using var all = MeshUtility.AcquireReadOnlyMeshData(f.sharedMesh); var m = all[0]; using var v = new NativeArray<Vector3>(m.vertexCount, Allocator.Temp); m.GetVertices(v); Matrix4x4 to = f.transform.localToWorldMatrix; for (int s = 0; s < m.subMeshCount; s++) { using var t = new NativeArray<int>(m.GetSubMesh(s).indexCount, Allocator.Temp); m.GetIndices(t, s); for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = to.MultiplyPoint3x4(v[t[i]]), b = to.MultiplyPoint3x4(v[t[i + 1]]), c = to.MultiplyPoint3x4(v[t[i + 2]]); at.Add((a + b + c) / 3f); face.Add(Vector3.Cross(b - a, c - a)); } }
+            }
+            Vector3 view = Vector3.right; float most = 0f; for (int d = 0; d < 180; d += 5) { Vector3 n = Quaternion.Euler(0f, 0f, d) * Vector3.right; float seen = 0f; foreach (var f in face) seen += Mathf.Abs(Vector3.Dot(f, n)); if (seen > most * 1.0001f) { most = seen; view = n; } }
+            Vector3 across = Vector3.Cross(view, Vector3.forward), mid = Vector3.zero; float sum = 0f, xx = 0f, yy = 0f, xy = 0f; for (int i = 0; i < at.Count; i++) { float w = face[i].magnitude; mid += at[i] * w; sum += w; } mid /= Mathf.Max(sum, 1e-9f); for (int i = 0; i < at.Count; i++) { float w = face[i].magnitude, x = Vector3.Dot(at[i] - mid, Vector3.forward), y = Vector3.Dot(at[i] - mid, across); xx += w * x * x; yy += w * y * y; xy += w * x * y; }
+            float angle = 0.5f * Mathf.Atan2(2f * xy, xx - yy); Vector3 up = Mathf.Abs(xx - yy) + Mathf.Abs(xy) < 0.12f * (xx + yy) ? Vector3.forward : Vector3.forward * Mathf.Cos(angle) + across * Mathf.Sin(angle); if (Mathf.Abs(up.z) < 0.7f) up = Vector3.forward; if (up.z < 0f != neck) up = -up; return Quaternion.LookRotation(Vector3.forward, Quaternion.Euler(0f, 0f, -18f) * Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(turned ? -view : view, up));
         }
 
         /// <summary>Fur, not cloth: the ape's own shader on a skeleton of their own.</summary>
@@ -172,8 +187,23 @@ namespace Larpilla.EditorTools
             piece.renderers = legs.skins.Cast<Renderer>().ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
         }
 
+        /// <summary>The small pictures in T_Auras, in their order there.</summary>
+        static readonly string[] Pictures = { "bubbles", "hearts", "stars", "snow", "leaves", "notes", "embers", "petals", "money", "fish", "glow" };
+        /// <summary>How each kind of glitter moves: how many a second, how long, how big, how fast up or down, how much it wanders, turns and circles.</summary>
+        static (float rate, float life, float size, float rise, float wander, float turn, float orbit) Habit(string preset) => preset switch
+        {
+            "bubbles" => (7f, 3.0f, 0.065f, 0.20f, 0.30f, 0f, 0f), "hearts" => (6f, 2.2f, 0.070f, 0.26f, 0.22f, 0f, 0f), "stars" => (12f, 1.6f, 0.060f, 0.04f, 0.15f, 60f, 0.7f), "snow" => (18f, 3.2f, 0.040f, -0.26f, 0.25f, 40f, 0f), "leaves" => (7f, 3.4f, 0.080f, -0.20f, 0.45f, 120f, 0.9f),
+            "notes" => (5f, 2.4f, 0.080f, 0.22f, 0.40f, 0f, 0f), "embers" => (26f, 1.5f, 0.035f, 0.55f, 0.55f, 0f, 0f), "petals" => (9f, 3.6f, 0.055f, -0.18f, 0.45f, 140f, 0.8f), "money" => (8f, 2.2f, 0.070f, -0.42f, 0.10f, 0f, 0f), "fish" => (6f, 4.0f, 0.100f, 0f, 0.12f, 0f, 1.3f), _ => (9f, 2.6f, 0.05f, 0.04f, 0.45f, 0f, 0f)
+        };
         static ParticleSystem Aura(GameObject g, string preset)
         {
+            int picture = Array.IndexOf(Pictures, preset); if (picture >= 0)
+            {
+                var h = Habit(preset); var q = Forge.Particles(g, Forge.Mat("M_Auras", "Larpilla/Particle", x => { x.SetTexture("_MainTex", Forge.Tex("T_Auras")); x.SetColor("_Color", Color.white); }), 0, h.rate, h.life, h.size, 0f, 80, Color.white, h.orbit == 0f); var pages = q.textureSheetAnimation; pages.enabled = true; pages.numTilesX = pages.numTilesY = 4; pages.animation = ParticleSystemAnimationType.WholeSheet; pages.frameOverTime = 0f; pages.startFrame = (picture + 0.1f) / 16f;
+                Forge.Emit(q, ParticleSystemShapeType.Sphere, new Vector3(1f, 0.85f, 1f), 0.46f); var body = q.shape; body.position = new Vector3(0f, h.rise < 0f ? 0.62f : 0.38f, 0f); body.radiusThickness = 0.25f; var v = q.velocityOverLifetime; v.enabled = true; v.space = h.orbit == 0f ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local; v.x = 0f; v.y = h.rise; v.z = 0f; v.orbitalY = h.orbit; if (h.wander > 0f) Forge.Wander(q, h.wander * 0.5f, 0.7f);
+                if (h.turn > 0f) { var spin = q.rotationOverLifetime; spin.enabled = true; spin.z = new ParticleSystem.MinMaxCurve(-h.turn * Mathf.Deg2Rad, h.turn * Mathf.Deg2Rad); var start = q.main; start.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f); }
+                return q;
+            }
             // The object stays at the ape's origin, where Attach expects it, so the cloud is raised inside the emitter.
             var tint = preset == "fireflies" ? new Color(1.5f, 1.3f, 0.35f) : preset == "sparkle" ? new Color(1.6f, 1.2f, 1.9f) : new Color(0.3f, 2.2f, 1.7f); var m = Forge.Glow("M_Aura_" + preset, "T_Glow", tint, 0.12f, 40f);
             var p = Forge.Particles(g, m, 0, preset == "sparkle" ? 26f : 9f, preset == "sparkle" ? 0.7f : 2.6f, preset == "sparkle" ? 0.035f : 0.05f, 0.04f, 60, Color.white); Forge.Emit(p, ParticleSystemShapeType.Sphere, Vector3.one, preset == "staff" ? 0.52f : 0.45f); var s = p.shape; s.position = new Vector3(0f, 0.42f, 0f);
@@ -224,6 +254,7 @@ namespace Larpilla.EditorTools
                 Transform On(string part) => At(g.transform, part, Forge.Anchor("campad", part)); Forge.Prop("campad", g.transform, "Body"); var c = g.AddComponent<Capture.CameraPad>(); c.screen = On("screen"); c.controls = On("controls"); c.back = On("back"); c.front = On("front"); c.lamps = g.GetComponentsInChildren<Renderer>().Where(r => r.name == "lamp").ToArray();
             });
             Make("Scoreboard", g => g.AddComponent<Scoreboard>()); Make("GridBoard", g => g.AddComponent<GridBoard>()); Make("ReflexWall", g => g.AddComponent<ReflexWall>()); Make("ShopCounter", g => g.AddComponent<ShopCounter>());
+            Make("CostumeBoard", g => g.AddComponent<CostumeBoard>()); Make("Mannequin", g => { var m = g.AddComponent<Mannequin>(); m.ape = Ape(g.transform, false); m.clothes = m.ape.GetComponent<CosmeticMount>(); });
             Make("ShopStand", g => { var s = g.AddComponent<ShopStand>(); s.pivot = Forge.Child(g.transform, "Display", new Vector3(0f, 0.32f, 0f)).transform; });
             Make("Radio", g => { Forge.Prop("radio", g.transform, "Box", still: true); Forge.Speaker(g, Forge.Loop("den_radio"), 0.6f, 1f, 1.2f, 14f, true); var v = g.AddComponent<VolumeFollower>(); v.music = true; v.loudness = 0.6f; });
             Make("Swing", g => { Forge.Prop("swing", g.transform, "Seat"); g.AddComponent<Pendulum>().length = 5.2f; Forge.Box(g, new Vector3(0f, -5.2f, 0f), new Vector3(0.62f, 0.06f, 0.30f)); foreach (float x in new[] { -0.27f, 0.27f }) { var c = g.AddComponent<CapsuleCollider>(); c.center = new Vector3(x, -2.6f, 0f); c.height = 5.2f; c.radius = 0.028f; } Forge.Tagged(g.transform, SurfaceType.Rope, true); });

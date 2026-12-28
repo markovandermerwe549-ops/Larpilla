@@ -22,7 +22,8 @@ console program without Unity. Around it sits a thin layer that reads controller
 | `Online` | Unity Cloud: accounts, rooms, friends, voice. Define `LARPILLA_OFFLINE` to build without it |
 | `Maps` | The room: meshes, collision, light. `Scripts`: loading, air, light volumes, everything you can touch |
 | `Capture` | The camera: `CameraPad`, `Recorder` and where films go. The headset's encoder is `Assets/Plugins/Android/LarpRecorder.java` |
-| `Cosmetics`, `Computer`, `UserInterface`, `Audio`, `Physics`, `Moderation`, `DeveloperTools`, `Settings`, `Shaders` | What they say |
+| `Cosmetics` | `Data`: every piece with its number, price and rarity, and what may be worn together. No engine; `CosmeticShelf.cs` is written by the models' own code. Around it: `CosmeticMount` dresses an ape, `Closet` is what you own and wear, `CostumeTill` sells, `CostumeBoard`, `ShopStand`, `AdBoard` and `Mannequin` show |
+| `Computer`, `UserInterface`, `Audio`, `Physics`, `Moderation`, `DeveloperTools`, `Settings`, `Shaders` | What they say |
 | `Editor` | Builds prefabs, scenes and players from all of the above |
 
 ## Moving

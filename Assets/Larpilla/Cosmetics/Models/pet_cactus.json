@@ -1,0 +1,19 @@
+{
+ "key": "pet_cactus",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

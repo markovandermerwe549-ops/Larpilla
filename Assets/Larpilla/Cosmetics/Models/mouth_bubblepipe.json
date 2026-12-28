@@ -1,0 +1,39 @@
+{
+ "key": "mouth_bubblepipe",
+ "hideFromWearer": true,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "bubbles",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.086,
+    "y": 0.69,
+    "z": 0.336
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "bubbles",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 1.8,
+   "swing": 9.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

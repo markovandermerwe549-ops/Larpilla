@@ -41,8 +41,12 @@ Shader "Larpilla/Sky"
                 half n = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, uv + _Time.y * 0.0012).b * 0.6 + SAMPLE_TEXTURE2D(_Noise, sampler_Noise, uv * 2.7 - _Time.y * 0.002).b * 0.4;
                 half cover = smoothstep(1 - _CloudAmount, 1.25 - _CloudAmount * 0.6, n + 0.18) * saturate(d.y * 5);
                 c = lerp(c, _Cloud.rgb * _Strength * (0.75 + 0.5 * sun), cover * 0.7);
-                float3 cell = floor(d * 150); half star = frac(sin(dot(cell, float3(12.99, 78.23, 37.72))) * 43758.5);
-                c += _Stars * smoothstep(0.9965, 1, star) * saturate(d.y * 3) * (1 - cover);
+                if (_Stars > 0.01)
+                {   // one star somewhere in every tenth cell: round, some big, some small, each twinkling in its own time
+                    float3 p = d * 62, cell = floor(p), r = frac(sin(float3(dot(cell, float3(12.99, 78.23, 37.72)), dot(cell, float3(39.35, 11.14, 83.16)), dot(cell, float3(73.16, 52.24, 9.15)))) * 43758.55);
+                    float far = length(p - cell - 0.25 - r * 0.5); half star = step(0.88, frac(r.x * 57.3 + r.y)) * smoothstep(0.17, 0.02, far) * (0.7 + 0.3 * sin(_Time.y * (0.8 + r.z * 2.4) + r.x * 6.283));
+                    c += _Stars * star * 1.25 * lerp(half3(1, 0.86, 0.68), half3(0.74, 0.86, 1), r.z) * saturate(d.y * 3) * (1 - cover);
+                }
                 // Meet the haze at the horizon, so distant geometry never shows an edge against the sky.
                 half glow = saturate(dot(d, _LarpSun.xyz) * 1.111 - 0.111);
                 half3 haze = lerp(_LarpFog.rgb, _LarpFogSun.rgb, glow * glow * glow * _LarpFogSun.a);

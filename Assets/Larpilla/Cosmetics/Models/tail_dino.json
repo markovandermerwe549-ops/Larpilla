@@ -1,0 +1,39 @@
+{
+ "key": "tail_dino",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "Hips",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.315,
+    "z": -0.17
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tail",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.6,
+   "swing": 10.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

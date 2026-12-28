@@ -1,0 +1,58 @@
+{
+ "key": "wings_angel",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.035,
+    "y": 0.5,
+    "z": -0.186
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "Chest",
+   "pivot": {
+    "x": 0.035,
+    "y": 0.5,
+    "z": -0.186
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "wing_l",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.4,
+   "swing": 11.0
+  },
+  {
+   "name": "wing_r",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 1.4,
+   "swing": -11.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

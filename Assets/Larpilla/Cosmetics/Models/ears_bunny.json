@@ -1,0 +1,58 @@
+{
+ "key": "ears_bunny",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "ear_l",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.062,
+    "y": 0.96,
+    "z": 0.01
+   }
+  },
+  {
+   "name": "ear_r",
+   "bone": "Head",
+   "pivot": {
+    "x": 0.062,
+    "y": 0.96,
+    "z": 0.01
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "ear_l",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.1999999999999997,
+   "swing": 7.0
+  },
+  {
+   "name": "ear_r",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 1.5999999999999999,
+   "swing": 7.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

@@ -1,0 +1,77 @@
+{
+ "key": "hat_jester",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "horn0",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.02091,
+    "y": 0.88,
+    "z": 0.0321
+   }
+  },
+  {
+   "name": "horn1",
+   "bone": "Head",
+   "pivot": {
+    "x": 0.02091,
+    "y": 0.88,
+    "z": 0.0321
+   }
+  },
+  {
+   "name": "horn2",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.88,
+    "z": -0.042
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "horn0",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.1,
+   "swing": 5.0
+  },
+  {
+   "name": "horn1",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.4,
+   "swing": 5.0
+  },
+  {
+   "name": "horn2",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 2.7,
+   "swing": 5.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

@@ -54,6 +54,7 @@ MonoBehaviour:
   renderers:
   - {fileID: 2530943993215360450}
   - {fileID: 455200242600469932}
+  show: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &2188868273300511207
 MonoBehaviour:
   m_ObjectHideFlags: 0

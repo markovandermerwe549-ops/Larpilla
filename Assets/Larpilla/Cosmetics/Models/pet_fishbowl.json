@@ -1,0 +1,39 @@
+{
+ "key": "pet_fishbowl",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "fish",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.618,
+    "z": -0.026
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "fish",
+   "axis": {
+    "x": -0.0,
+    "y": -1.0,
+    "z": -0.0
+   },
+   "speed": 60.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

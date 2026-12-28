@@ -1,0 +1,39 @@
+{
+ "key": "hair_ponytail",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.93,
+    "z": -0.165
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tail",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.0,
+   "swing": 7.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

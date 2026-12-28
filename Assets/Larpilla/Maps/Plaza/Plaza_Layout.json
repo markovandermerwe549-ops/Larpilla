@@ -1,0 +1,2166 @@
+{
+ "name": "Plaza",
+ "origin": {
+  "x": 220.0,
+  "y": 0.0,
+  "z": -0.0
+ },
+ "boundsMin": {
+  "x": 170.0,
+  "y": -4.0,
+  "z": -54.0
+ },
+ "boundsMax": {
+  "x": 270.0,
+  "y": 40.0,
+  "z": 46.0
+ },
+ "atlas": "town",
+ "fog": {
+  "r": 0.4851499400560704,
+  "g": 0.6724431569576875,
+  "b": 0.7912979403326302,
+  "a": 1.0
+ },
+ "fogDensity": 0.003,
+ "fogSun": {
+  "r": 1.0,
+  "g": 0.768151147247507,
+  "b": 0.43415363617474895,
+  "a": 1.0
+ },
+ "sun": {
+  "x": 0.4597012912095401,
+  "y": 0.68955193681431,
+  "z": 0.5596363545159619
+ },
+ "skyTop": {
+  "r": 0.04970656598412723,
+  "g": 0.238397573812271,
+  "b": 0.6724431569576875,
+  "a": 1.0
+ },
+ "skyLow": {
+  "r": 0.7912979403326302,
+  "g": 0.8879231178819663,
+  "b": 0.938685728457888,
+  "a": 1.0
+ },
+ "skyStrength": 1.0,
+ "outdoors": true,
+ "pulse": "steady",
+ "marks": [
+  {
+   "kind": "fountain",
+   "position": {
+    "x": 220.0,
+    "y": 1.4,
+    "z": -0.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.9,
+   "radius": 1.25,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": 220.0,
+    "y": 1.2,
+    "z": -0.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "waterfall",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 220.0,
+    "y": 6.64,
+    "z": -13.295
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "LARPILLA",
+   "width": 0.0,
+   "height": 1.02,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 220.0,
+    "y": 6.04,
+    "z": -13.295
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "GAME MODE HALL",
+   "width": 0.0,
+   "height": 0.26,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "modegate",
+   "position": {
+    "x": 232.72,
+    "y": 0.56,
+    "z": -24.0
+   },
+   "yaw": 270.0,
+   "map": "Grid",
+   "item": "THE GRID",
+   "width": 3.3,
+   "height": 2.7,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "modegate",
+   "position": {
+    "x": 207.28,
+    "y": 0.56,
+    "z": -24.0
+   },
+   "yaw": 90.0,
+   "map": "Lake",
+   "item": "FISHING",
+   "width": 3.3,
+   "height": 2.7,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "newsboard",
+   "position": {
+    "x": 220.0,
+    "y": 1.96,
+    "z": -31.038
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 3.4,
+   "height": 1.9,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "questboard",
+   "position": {
+    "x": 224.35,
+    "y": 1.84,
+    "z": -31.038
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 2.4,
+   "height": 1.5,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "scoreboard",
+   "position": {
+    "x": 215.65,
+    "y": 1.86,
+    "z": -31.038
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 2.4,
+   "height": 1.7,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishwall",
+   "position": {
+    "x": 211.4,
+    "y": 1.99,
+    "z": -31.038
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 3.0,
+   "height": 2.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fishbook",
+   "position": {
+    "x": 228.6,
+    "y": 1.99,
+    "z": -31.038
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 3.2,
+   "height": 2.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "aquarium",
+   "position": {
+    "x": 233.13,
+    "y": 5.52,
+    "z": -24.0
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "lake",
+   "width": 4.6,
+   "height": 1.8,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "aquarium",
+   "position": {
+    "x": 206.87,
+    "y": 5.52,
+    "z": -24.0
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "sea",
+   "width": 4.6,
+   "height": 1.8,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": 220.0,
+    "y": 5.38,
+    "z": -30.59
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "plaza_banana",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ambience",
+   "position": {
+    "x": 220.0,
+    "y": 3.0,
+    "z": -24.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "hangar",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 234.938,
+    "y": 4.32,
+    "z": -6.6
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "HAT HOUSE",
+   "width": 0.0,
+   "height": 0.56,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 235.32,
+    "y": 0.25,
+    "z": -5.33
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "#d8432f",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 235.32,
+    "y": 0.25,
+    "z": -7.87
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "#d8432f",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 236.9,
+    "y": 0.76,
+    "z": -2.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "HEAD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 238.5,
+    "y": 0.76,
+    "z": -2.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "EYES",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 236.9,
+    "y": 0.76,
+    "z": -11.15
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HEAD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 9,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 238.5,
+    "y": 0.76,
+    "z": -11.15
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "EYES",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 10,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 242.5,
+    "y": 0.76,
+    "z": -11.15
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HEAD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 16,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 239.25,
+    "y": 0.76,
+    "z": -4.85
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "EYES",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 17,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 239.25,
+    "y": 0.76,
+    "z": -8.35
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "HEAD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 23,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 236.18,
+    "y": 0.755,
+    "z": -3.1
+   },
+   "yaw": 255.96,
+   "map": "",
+   "item": "PIRATE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 236.18,
+    "y": 0.755,
+    "z": -10.1
+   },
+   "yaw": 284.04,
+   "map": "",
+   "item": "GALA",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 243.74,
+    "y": 2.75,
+    "z": -6.6
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "FOR HEADS OF EVERY SIZE",
+   "width": 0.0,
+   "height": 0.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "position": {
+    "x": 243.698,
+    "y": 1.2,
+    "z": -5.65
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "",
+   "width": 1.96,
+   "height": 1.12,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mirror",
+   "position": {
+    "x": 242.15,
+    "y": 1.31,
+    "z": -1.302
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 1.66,
+   "height": 1.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 234.938,
+    "y": 4.32,
+    "z": 8.2
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "THREADS",
+   "width": 0.0,
+   "height": 0.56,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 235.32,
+    "y": 0.25,
+    "z": 9.47
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "#2f5f9a",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 235.32,
+    "y": 0.25,
+    "z": 6.93
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "#2f5f9a",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 236.9,
+    "y": 0.76,
+    "z": 12.75
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "TORSO",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 238.5,
+    "y": 0.76,
+    "z": 12.75
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "NECK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 236.9,
+    "y": 0.76,
+    "z": 3.65
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HANDS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 238.5,
+    "y": 0.76,
+    "z": 3.65
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "WRIST",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 242.5,
+    "y": 0.76,
+    "z": 3.65
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "TORSO",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 11,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 239.25,
+    "y": 0.76,
+    "z": 9.95
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "NECK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 12,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 239.25,
+    "y": 0.76,
+    "z": 6.45
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "HANDS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 13,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 236.18,
+    "y": 0.755,
+    "z": 11.7
+   },
+   "yaw": 255.96,
+   "map": "",
+   "item": "KNIGHTS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 236.18,
+    "y": 0.755,
+    "z": 4.7
+   },
+   "yaw": 284.04,
+   "map": "",
+   "item": "SAMURAI",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 243.74,
+    "y": 2.75,
+    "z": 8.2
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "WEAR SOMETHING NICE",
+   "width": 0.0,
+   "height": 0.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "position": {
+    "x": 243.698,
+    "y": 1.2,
+    "z": 9.15
+   },
+   "yaw": 270.0,
+   "map": "",
+   "item": "",
+   "width": 1.96,
+   "height": 1.12,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 6,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mirror",
+   "position": {
+    "x": 242.15,
+    "y": 1.31,
+    "z": 13.498
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 1.66,
+   "height": 1.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 205.062,
+    "y": 4.32,
+    "z": -6.6
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "WINGS & THINGS",
+   "width": 0.0,
+   "height": 0.42,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 204.68,
+    "y": 0.25,
+    "z": -7.87
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "#7a4ad0",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 204.68,
+    "y": 0.25,
+    "z": -5.33
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "#7a4ad0",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 203.1,
+    "y": 0.76,
+    "z": -11.15
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "BACK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 201.5,
+    "y": 0.76,
+    "z": -11.15
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "HELD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 203.1,
+    "y": 0.76,
+    "z": -2.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "AURA",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 201.5,
+    "y": 0.76,
+    "z": -2.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BACK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 10,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 197.5,
+    "y": 0.76,
+    "z": -2.05
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "HELD",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 11,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 200.75,
+    "y": 0.76,
+    "z": -8.35
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "AURA",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 12,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 200.75,
+    "y": 0.76,
+    "z": -4.85
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "BACK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 18,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 203.82,
+    "y": 0.755,
+    "z": -10.1
+   },
+   "yaw": 75.96,
+   "map": "",
+   "item": "SPACE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 203.82,
+    "y": 0.755,
+    "z": -3.1
+   },
+   "yaw": 104.04,
+   "map": "",
+   "item": "ROBOT",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 196.26,
+    "y": 2.75,
+    "z": -6.6
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "YOU STILL CANNOT FLY",
+   "width": 0.0,
+   "height": 0.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "position": {
+    "x": 196.302,
+    "y": 1.2,
+    "z": -7.55
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "",
+   "width": 1.96,
+   "height": 1.12,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 7,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mirror",
+   "position": {
+    "x": 197.85,
+    "y": 1.31,
+    "z": -11.898
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 1.66,
+   "height": 1.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 205.062,
+    "y": 4.32,
+    "z": 8.2
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "PET PALS",
+   "width": 0.0,
+   "height": 0.56,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 204.68,
+    "y": 0.25,
+    "z": 6.93
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "#2f9a4a",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "swingdoor",
+   "position": {
+    "x": 204.68,
+    "y": 0.25,
+    "z": 9.47
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "#2f9a4a",
+   "width": 1.22,
+   "height": 1.75,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 203.1,
+    "y": 0.76,
+    "z": 3.65
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "SHOULDER",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 2,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 201.5,
+    "y": 0.76,
+    "z": 3.65
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "MASK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 203.1,
+    "y": 0.76,
+    "z": 12.75
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "EARS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 4,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 201.5,
+    "y": 0.76,
+    "z": 12.75
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "SHOULDER",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 10,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 197.5,
+    "y": 0.76,
+    "z": 12.75
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "MASK",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 11,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 200.75,
+    "y": 0.76,
+    "z": 6.45
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "EARS",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 12,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "stand",
+   "position": {
+    "x": 200.75,
+    "y": 0.76,
+    "z": 9.95
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "SHOULDER",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 18,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 203.82,
+    "y": 0.755,
+    "z": 4.7
+   },
+   "yaw": 75.96,
+   "map": "",
+   "item": "LAKE",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mannequin",
+   "position": {
+    "x": 203.82,
+    "y": 0.755,
+    "z": 11.7
+   },
+   "yaw": 104.04,
+   "map": "",
+   "item": "WINTER",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 196.26,
+    "y": 2.75,
+    "z": 8.2
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "THEY RIDE ON YOUR SHOULDER",
+   "width": 0.0,
+   "height": 0.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 5,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "position": {
+    "x": 196.302,
+    "y": 1.2,
+    "z": 7.25
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "",
+   "width": 1.96,
+   "height": 1.12,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 8,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "mirror",
+   "position": {
+    "x": 197.85,
+    "y": 1.31,
+    "z": 2.902
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 1.66,
+   "height": 1.74,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "label",
+   "position": {
+    "x": 220.0,
+    "y": 3.98,
+    "z": 24.025
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "BACK HOME",
+   "width": 0.0,
+   "height": 0.34,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 1,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "portal",
+   "position": {
+    "x": 220.0,
+    "y": 0.05,
+    "z": 24.2
+   },
+   "yaw": 180.0,
+   "map": "Den",
+   "item": "",
+   "width": 2.9,
+   "height": 3.1,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 220.0,
+    "y": 0.85,
+    "z": 17.5
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 221.8,
+    "y": 0.85,
+    "z": 18.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 218.2,
+    "y": 0.85,
+    "z": 18.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 220.0,
+    "y": 0.85,
+    "z": 20.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 221.8,
+    "y": 0.85,
+    "z": 20.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 218.2,
+    "y": 0.85,
+    "z": 20.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 223.0,
+    "y": 0.85,
+    "z": 14.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "spawn",
+   "position": {
+    "x": 217.0,
+    "y": 0.85,
+    "z": 14.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "butterflies",
+   "position": {
+    "x": 220.0,
+    "y": 1.6,
+    "z": 6.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 20.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 16,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "fireflies",
+   "position": {
+    "x": 220.0,
+    "y": 1.6,
+    "z": 4.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 24.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 50,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "rain",
+   "position": {
+    "x": 220.0,
+    "y": 14.0,
+    "z": -0.0
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 30.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": 233.2,
+    "y": 0.45,
+    "z": -1.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 8.2,
+   "radius": 0.85,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": 227.2,
+    "y": 5.4,
+    "z": -15.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.2,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "trampoline",
+   "position": {
+    "x": 206.8,
+    "y": 0.45,
+    "z": -1.9
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 8.2,
+   "radius": 0.85,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "ropeswing",
+   "position": {
+    "x": 212.8,
+    "y": 5.4,
+    "z": -15.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 3.2,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "zipline",
+   "position": {
+    "x": 211.8,
+    "y": 10.84,
+    "z": -17.4
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "-6.000,-20.600,4.600",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 226.0,
+    "y": 4.6,
+    "z": 20.6
+   }
+  },
+  {
+   "kind": "adboard",
+   "position": {
+    "x": 232.2,
+    "y": 4.9,
+    "z": -16.4
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 1.9,
+   "height": 2.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "adboard",
+   "position": {
+    "x": 207.8,
+    "y": 4.9,
+    "z": -16.4
+   },
+   "yaw": 0.0,
+   "map": "",
+   "item": "",
+   "width": 1.9,
+   "height": 2.3,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 3,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "secret",
+   "position": {
+    "x": 237.0,
+    "y": 6.57,
+    "z": -6.6
+   },
+   "yaw": 180.0,
+   "map": "",
+   "item": "plaza_hat",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

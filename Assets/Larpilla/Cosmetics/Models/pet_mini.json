@@ -1,0 +1,30 @@
+{
+ "key": "pet_mini",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "mini",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.56,
+    "z": -0.02
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "mini",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 2.0,
+   "swing": 6.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

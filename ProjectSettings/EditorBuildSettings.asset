@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Larpilla/Scenes/Lake.unity
     guid: d88a4fe305df2539a9a06b443e9073d1
+  - enabled: 1
+    path: Assets/Larpilla/Scenes/Plaza.unity
+    guid: f99693401222e10e2ae84ec6f683ea62
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 49e50e6afb3d5fb688e2833cc6416130, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: b632f3dfd4abb8718977bbe1ead282ea, type: 2}

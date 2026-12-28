@@ -1,0 +1,58 @@
+{
+ "key": "band_ninja",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tie_l",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.008,
+    "y": 0.866,
+    "z": -0.178
+   }
+  },
+  {
+   "name": "tie_r",
+   "bone": "Head",
+   "pivot": {
+    "x": 0.008,
+    "y": 0.866,
+    "z": -0.178
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tie_l",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 3.0,
+   "swing": 9.0
+  },
+  {
+   "name": "tie_r",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.2,
+   "swing": 9.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

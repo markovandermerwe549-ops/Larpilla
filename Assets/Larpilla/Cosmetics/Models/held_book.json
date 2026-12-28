@@ -1,0 +1,49 @@
+{
+ "key": "held_book",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "book",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": 0.66146,
+    "y": 0.07603,
+    "z": 0.11955
+   }
+  },
+  {
+   "name": "runes",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": 0.66146,
+    "y": 0.07603,
+    "z": 0.11955
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "book",
+   "axis": {
+    "x": -0.67477,
+    "y": -0.73803,
+    "z": 0.0
+   },
+   "speed": 1.4,
+   "swing": 6.0
+  },
+  {
+   "name": "runes",
+   "axis": {
+    "x": -0.05542,
+    "y": 0.05067,
+    "z": 0.99718
+   },
+   "speed": 80.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

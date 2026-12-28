@@ -1,0 +1,58 @@
+{
+ "key": "wings_bat",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.03,
+    "y": 0.5,
+    "z": -0.184
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "Chest",
+   "pivot": {
+    "x": 0.03,
+    "y": 0.5,
+    "z": -0.184
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "wing_l",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 2.6,
+   "swing": 14.0
+  },
+  {
+   "name": "wing_r",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 2.6,
+   "swing": -14.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

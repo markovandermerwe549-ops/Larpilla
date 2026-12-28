@@ -1,0 +1,19 @@
+{
+ "key": "computer_wrist",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Forearm_L",
+   "bone": "Forearm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

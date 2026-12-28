@@ -1,0 +1,39 @@
+{
+ "key": "held_wand",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hand_R",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "star",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": 0.58699,
+    "y": 0.14411,
+    "z": 0.32756
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "star",
+   "axis": {
+    "x": -0.05542,
+    "y": 0.05067,
+    "z": 0.99718
+   },
+   "speed": 60.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

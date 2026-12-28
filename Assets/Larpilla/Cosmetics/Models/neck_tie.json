@@ -1,0 +1,39 @@
+{
+ "key": "neck_tie",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tie",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.58,
+    "z": 0.174
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tie",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 1.6,
+   "swing": 4.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

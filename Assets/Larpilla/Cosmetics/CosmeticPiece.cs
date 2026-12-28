@@ -17,6 +17,7 @@ namespace Larpilla.Cosmetics
         public ParticleSystem[] particles = Array.Empty<ParticleSystem>();
         [Tooltip("Sits on or in front of the face, so its wearer must not see it from inside.")] public bool hideFromWearer;
         public Renderer[] renderers = Array.Empty<Renderer>();
+        [Tooltip("How it is held up on a stand. What an ape carries points forwards, so there one would only see its tip.")] public Quaternion show = Quaternion.identity;
         /// <summary>Only a pair of legs has these. They are fur, not costume: lit and coloured with the body.</summary>
         public ApeLegs Legs => GetComponent<ApeLegs>();
 

@@ -1,0 +1,39 @@
+{
+ "key": "pet_cat",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.25117,
+    "y": 0.605,
+    "z": -0.14613
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "tail",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 1.5,
+   "swing": 14.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

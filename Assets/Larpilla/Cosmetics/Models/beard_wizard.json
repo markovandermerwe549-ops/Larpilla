@@ -1,0 +1,39 @@
+{
+ "key": "beard_wizard",
+ "hideFromWearer": true,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Head",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "beard",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.6,
+    "z": 0.185
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "beard",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 1.5,
+   "swing": 4.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

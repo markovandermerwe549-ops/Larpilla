@@ -1,0 +1,39 @@
+{
+ "key": "back_key",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "key",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.47,
+    "z": -0.18
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "key",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 70.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

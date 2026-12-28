@@ -1,0 +1,39 @@
+{
+ "key": "pet_owl",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "UpperArm_L",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.71,
+    "z": -0.024
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "head",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 0.8,
+   "swing": 38.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

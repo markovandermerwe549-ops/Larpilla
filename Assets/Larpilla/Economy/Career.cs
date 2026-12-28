@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Larpilla.Economy
 {
-    public enum CheerKind : byte { Money, Level, Achievement, QuestDone, Title }
+    public enum CheerKind : byte { Money, Level, Achievement, QuestDone, Title, Costume }
     /// <summary>Good news to show the player.</summary>
     public struct Cheer { public CheerKind Kind; public string Text, Note; public int Bux, Xp; }
     public struct CatchNews { public bool First, Record; public int Xp; }
@@ -95,6 +95,16 @@ namespace Larpilla.Economy
         public Bought BuyCosmetic(ushort id, int price, string name) { if (Owns(id)) return Bought.Already; var r = Bank.Take(price, name); if (r == Bought.Done) { Save.owned = With(Save.owned, id); Count(Stat.CosmeticsOwned); } return r; }
         /// <summary>For prizes. Costs nothing and says whether it was new.</summary>
         public bool Give(ushort cosmetic) { if (Owns(cosmetic)) return false; Save.owned = With(Save.owned, cosmetic); Count(Stat.CosmeticsOwned); return true; }
+        public bool Likes(ushort cosmetic) => Array.IndexOf(Save.favourites, cosmetic) >= 0;
+        public void Like(ushort cosmetic) { Save.favourites = Likes(cosmetic) ? Array.FindAll(Save.favourites, x => x != cosmetic) : With(Save.favourites, cosmetic); Touch(); }
+        /// <summary>How many outfits can be kept for later.</summary>
+        public const int OutfitPlaces = 6;
+        public Outfit OutfitAt(int place) => place >= 0 && place < Save.outfits.Length && Save.outfits[place] != null && Save.outfits[place].worn.Length > 0 ? Save.outfits[place] : null;
+        public void KeepOutfit(int place, ushort[] worn, int r, int g, int b)
+        {
+            if (place < 0 || place >= OutfitPlaces) return; int had = Save.outfits.Length; if (had <= place) { Array.Resize(ref Save.outfits, place + 1); for (int i = had; i <= place; i++) Save.outfits[i] = new Outfit(); }
+            Save.outfits[place] = new Outfit { name = (place + 1).ToString(), worn = (ushort[])worn.Clone(), r = r, g = g, b = b }; Touch();
+        }
         public Bought BuyBait(int kind, int price, int many, string name) { var r = Bank.Take(price * many, many + " X " + name); if (r == Bought.Done) { Save.bait[kind] += many; Touch(); } return r; }
         /// <summary>One bait fewer. Bread never runs out.</summary>
         public bool UseBait() { if (Save.baitOn == 0) return true; if (Save.bait[Save.baitOn] <= 0) { Save.baitOn = 0; Touch(); return false; } Save.bait[Save.baitOn]--; if (Save.bait[Save.baitOn] == 0) Save.baitOn = 0; Touch(); return true; }

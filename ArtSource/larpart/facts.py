@@ -5,7 +5,7 @@ from . import bake as B
 from .export_map import WORLD
 TOYS = ('CUSHION', 'DUCK', 'CRATE', 'BARREL')
 U = lambda p: dict(zip('xyz', B.unity(np.asarray(p, float)).round(3).tolist()))
-SHIPPED = ('Den', 'Grid', 'Lake')   # the maps that are in the game. The others are kept as sources only
+SHIPPED = ('Den', 'Grid', 'Lake', 'Plaza')   # the maps that are in the game. The others are kept as sources only
 def pool(q, name, W):
     """One sheet of water as cells in world space. Unity's x and z run against Blender's x and y, so both axes are turned round."""
     import base64; place, deep = np.asarray(q['place'], np.uint8)[::-1, ::-1], np.clip(np.asarray(q['depth']) / .05, 0, 255).astype(np.uint8)[::-1, ::-1]; ny, nx = place.shape; c = float(q['cell']); b = lambda a: base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()

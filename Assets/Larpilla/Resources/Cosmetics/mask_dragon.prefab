@@ -176,3 +176,4 @@ MonoBehaviour:
   hideFromWearer: 1
   renderers:
   - {fileID: 3853908576232110605}
+  show: {x: 0, y: 0, z: 0, w: 1}

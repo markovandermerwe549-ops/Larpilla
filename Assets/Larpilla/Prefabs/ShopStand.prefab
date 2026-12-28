@@ -77,4 +77,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Cosmetics.ShopStand
   index: 0
+  shelf: 
   pivot: {fileID: 4033852803455182033}

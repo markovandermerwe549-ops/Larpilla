@@ -1,0 +1,19 @@
+{
+ "key": "held_hammer",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hand_R",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

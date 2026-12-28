@@ -1,0 +1,30 @@
+{
+ "key": "hat_ufo",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "ufo",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.0,
+    "y": 1.115,
+    "z": -0.004
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "ufo",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 55.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

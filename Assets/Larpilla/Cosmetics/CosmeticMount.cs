@@ -23,12 +23,19 @@ namespace Larpilla.Cosmetics
             }
         }
 
-        public static bool Toggle(ushort id) { bool ok = Mine.Toggle(id, Unlocks); if (ok) Store(); return ok; }
+        /// <summary>Whether it is in the closet: given away, earned or bought.</summary>
+        public static bool Has(CosmeticDef d) => d.Unlock == UnlockRule.Owned ? Player.Savings.Career.Owns(d.Id) : Unlocks.Has(d.Unlock);
+        public static bool Toggle(ushort id) { bool ok = CosmeticCatalog.TryGet(id, out var d) && (Has(d) || Mine.IsWearing(id)) && Mine.Toggle(id, Unlocks); if (ok) Store(); return ok; }
+        /// <summary>Puts on an outfit that was kept. What is no longer owned stays on the shelf.</summary>
+        public static void Wear(ushort[] worn) { Mine.Import(worn, Unlocks); Strip(); Store(); }
+        static void Strip() { for (int s = 0; s < Wardrobe.Slots; s++) if (CosmeticCatalog.TryGet(mine[(CosmeticSlot)s], out var d) && !Has(d)) mine.Remove((CosmeticSlot)s); }
+        /// <summary>Hands over whatever has been earned since the last look.</summary>
+        public static void Deserve() { var c = Player.Savings.Career; foreach (var d in CosmeticCatalog.All) if (d.Times > 0 && c[d.Deed] >= d.Times && c.Give(d.Id)) c.Cheers.Enqueue(new Economy.Cheer { Kind = Economy.CheerKind.Costume, Text = d.Name, Note = "IT IS YOURS NOW. PUT IT ON AT THE COSTUMES" }); }
         /// <summary>Clothes, that is. Legs have a switch of their own.</summary>
         public static void TakeEverythingOff() { bool legs = HasLegs; Mine.Clear(); if (legs) Mine.Equip(CosmeticCatalog.Legs, Unlocks); Store(); }
         public static bool HasLegs => Mine.IsWearing(CosmeticCatalog.Legs);
         /// <summary>Loads the saved outfit. One saved before there were legs has no place for them yet, and gets a pair.</summary>
-        static int Restore() { var saved = PlayerProfile.Current.outfit; int refused = mine.Import(saved, Unlocks); if (saved == null || saved.Length <= (int)CosmeticSlot.Legs) mine.Equip(CosmeticCatalog.Legs, Unlocks); return refused; }
+        static int Restore() { var saved = PlayerProfile.Current.outfit; int refused = mine.Import(saved, Unlocks); Strip(); if (saved == null || saved.Length <= (int)CosmeticSlot.Legs) mine.Equip(CosmeticCatalog.Legs, Unlocks); return refused; }
         static void Store() { PlayerProfile.Current.outfit = Mine.Export(); PlayerProfile.Touch(); Changed?.Invoke(); }
         /// <summary>Trophies may arrive after the outfit was loaded.</summary>
         static void Refresh() { if (mine != null && Restore() == 0) Changed?.Invoke(); }
@@ -64,7 +71,15 @@ namespace Larpilla.Cosmetics
         /// <summary>Blocked players are drawn without anything they chose.</summary>
         public void SetPlain(bool value) { if (plain != value) { plain = value; Apply(); } }
 
-        void Update() { if (trying != 0 && Time.time > tryUntil) { trying = 0; Apply(); } }
+        int far; float lookAt;
+        /// <summary>From far away nobody can tell a wristwatch from a wrist, so small things are not drawn there.</summary>
+        static readonly int[] Seen = { 2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 2, 1, 2 };
+        void Update()
+        {
+            if (trying != 0 && Time.time > tryUntil) { trying = 0; Apply(); }
+            if (Time.time < lookAt || avatar == null || avatar.isLocal) return; lookAt = Time.time + 0.4f + UnityEngine.Random.value * 0.2f; var eye = Camera.main; if (eye == null) return;
+            float d = (eye.transform.position - avatar.Bone(ApeBone.Chest).position).magnitude; int now = d < (far > 0 ? 20f : 22f) ? 0 : d < (far > 1 ? 48f : 52f) ? 1 : 2; if (now == far) return; far = now; ShowHeld();
+        }
 
         void Apply()
         {
@@ -95,7 +110,7 @@ namespace Larpilla.Cosmetics
         bool busy;
         /// <summary>A pistol is in the way of a foam sword, so held costumes wait until it is put away.</summary>
         public bool HandsBusy { set { if (busy == value) return; busy = value; ShowHeld(); } }
-        void ShowHeld() { var h = worn[(int)CosmeticSlot.Held]; if (h != null) foreach (var r in h.renderers) if (r != null) r.forceRenderingOff = busy; }
+        void ShowHeld() { for (int s = 0; s < worn.Length; s++) if (worn[s] != null) { bool off = busy && s == (int)CosmeticSlot.Held || far > Seen[s]; foreach (var r in worn[s].renderers) if (r != null) r.forceRenderingOff = off; } }
 
         public void SetVisible(bool visible) { foreach (var p in worn) if (p != null) foreach (var r in p.renderers) if (r != null) r.enabled = visible; }
     }

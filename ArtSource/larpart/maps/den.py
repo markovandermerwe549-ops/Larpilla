@@ -40,7 +40,7 @@ def tunnel(k, a, b, w, h, wall, floor, ceil, tint='#ffffff', ftint='#ffffff', ct
 
 WHOLE = False
 def build():
-    k = Kit('Den', LAYERS['interior']); k.flags.update(atlas='interior', pulse='alarm', lm_res=2048, sky=('#0a0d12', .0), exposure=1.5, fog=('#4a5058', .006)); home(k)
+    k = Kit('Den', LAYERS['town']); k.flags.update(atlas='town', pulse='steady', lm_res=2048, sky=('#0a0d12', .0), exposure=1.5, fog=('#6a625c', .004)); home(k)
     if WHOLE: warehouse(k); workshop(k); hallway(k); grotto(k)
     return k
 
@@ -63,9 +63,9 @@ def trampoline(k, x, y, r, z, col, speed):
     a = np.linspace(0, 2 * np.pi, 25); k.tube([np.array([x + (r + .10) * np.cos(t), y + (r + .10) * np.sin(t), z + .03]) for t in a], .09, 'rubber', 8, tint=col, caps=False, lm=.5, csides=6); k.cyl((x, y, z - .05), r + .04, .06, 'fabric', 24, tint='#343a44', surf='Rubber', csides=16); [k.tube([(x + (r + .08) * np.cos(t), y + (r + .08) * np.sin(t), 0), (x + (r + .08) * np.cos(t), y + (r + .08) * np.sin(t), z)], .035, 'steel', 6, tint='#8a939d', lm=.2) for t in a[:-1:4]]; k.mark('trampoline', (x, y, z + .02), r=r, h=speed)
 
 def home(k):
-    N, W = ([(1.2, 3.8, 0, 2.7)], [(1.6, 4.0, 0, 2.6)]) if WHOLE else ([], []); room(k, -6, 6, -5, 6, 0, 4.0, N=N, W=W); band(k, -6, 6, -5, 6, .17, .92, '#7fa3a8', N=N, W=W); band(k, -6, 6, -5, 6, .92, 1.0, TEAL, N=N, W=W)
-    for y in (-2.4, 2.9): k.box((0, y, 3.86), (12, .34, .28), 'concrete', tint='#c2c6cc', skip='Zx', lm=.6)
-    for x, y in ((-5.8, -4.8), (5.8, -4.8), (5.8, 5.8), (-5.8, 5.8)): k.box((x, y, 2), (.4, .4, 4), 'concrete', tint='#aab0b8', skip='zZ', lm=.7, bevel=.02)
+    N, W = ([(1.2, 3.8, 0, 2.7)], [(1.6, 4.0, 0, 2.6)]) if WHOLE else ([], []); room(k, -6, 6, -5, 6, 0, 4.0, N=N, W=W, floor='boards', ftint='#e8cfa8', tint='#fff4e2', walls='SEW'); k.wall((-6, 6), (6, 6), 0, 4.0, 'brick', [(a + 6, b + 6, c, d) for a, b, c, d in N], tint='#ffffff'); k.box((0, 5.985, .085), (12, .03, .17), 'concrete', skip='Yxz', tint='#2a2d32', collide=False, lm=.5); band(k, -6, 6, -5, 6, .17, .92, '#4fb3a8', N=N, W=W, walls='SEW'); band(k, -6, 6, -5, 6, .92, 1.0, CREAM, N=N, W=W, walls='SEW')
+    for y in (-2.4, 2.9): k.box((0, y, 3.86), (12, .34, .28), 'planks', tint='#b98a5c', skip='Zx', lm=.6)
+    for x, y in ((-5.8, -4.8), (5.8, -4.8), (5.8, 5.8), (-5.8, 5.8)): k.box((x, y, 2), (.4, .4, 4), 'plaster', tint='#e6d6b8', skip='zZ', lm=.7, bevel=.02)
     P.pipe(k, [(-5.25, -5.0, 3.05), (-5.25, 5.0, 3.05)], .20, flange=2.6, tint='#4c535c'); P.pipe(k, [(-4.72, -5.0, 3.22), (-4.72, 5.95, 3.22)], .09, tint='#a33d2e', flange=1.7, sides=8); k.tube([(-5.25, 5.0, 3.05), (-5.25, 5.22, 3.05)], .27, 'steel', 14, tint='#3a4048', lm=.4)
     for y in (-3.8, -.6, 4.4): k.box((-5.62, y, 3.08), (.76, .07, .07), 'steel', tint='#3a4048', lm=.3)
     # the one loud lamp in here
@@ -104,12 +104,13 @@ def extras(k):
     for t in a[:-1:2]: k.tube([(x + .29 * np.cos(t), cy + .29 * np.sin(t), 1.59), (x + .17 * np.cos(t + .4), cy + .17 * np.sin(t + .4), 1.20)], .008, 'fabric', 4, tint=CREAM, collide=False, lm=.05, caps=False)
     # west wall: what to play, and costumes on low stands
     k.box((-5.965, 3.75, 1.02), (.05, 1.86, 1.40), 'plywood', tint='#b98d5c', lm=.5); k.mark('gridboard', (-5.93, 3.75, .95), 90, w=1.7, h=1.24, index=0)
-    for i, y in enumerate((2.35, 1.45, .55)): k.cyl((-5.45, y, 0), .22, .46, 'cardboard', 12, lm=.6); k.cyl((-5.45, y, .46), .27, .05, 'plywood', 14, tint='#f0dcb4', lm=.5); k.mark('stand', (-5.45, y, .51), 90, index=i)
-    k.box((-5.965, 1.45, 1.72), (.05, 2.7, .34), 'plaster', tint='#23282f', bevel=.01, lm=.7); k.mark('label', (-5.93, 1.45, 1.72), 90, item='COSTUMES', h=.21, index=0); trampoline(k, 4.35, 1.05, .85, .26, SUN, 7.0)
-    for y in (2.35, 1.45, .55): k.light('POINT', (-4.9, y, 1.9), 9, '#ffe2b8', radius=.15)
+    for i, y in enumerate((.02, -.72)): k.cyl((-5.45, y, 0), .22, .46, 'cardboard', 12, lm=.6); k.cyl((-5.45, y, .46), .27, .05, 'plywood', 14, tint='#f0dcb4', lm=.5); k.mark('stand', (-5.45, y, .51), 90, index=i)
+    k.box((-5.965, 1.56, .98), (.05, 2.16, 1.32), 'plywood', tint='#b98d5c', lm=.6); k.mark('wardrobe', (-5.93, 1.56, .98), 90, w=1.96, h=1.12)
+    k.box((-5.965, 1.56, 1.83), (.05, 2.16, .30), 'plaster', tint='#23282f', bevel=.01, lm=.7); k.mark('label', (-5.93, 1.56, 1.83), 90, item='COSTUMES', h=.20, index=0); trampoline(k, 4.35, 1.05, .85, .26, SUN, 7.0)
+    for y in (2.2, .9, -.35): k.light('POINT', (-4.75, y, 1.95), 15, '#ffd9a0', radius=.15)
     # worth climbing for: a ledge over the wall with the crown, and something on a shelf where the pipe ends
     k.box((1.10, -4.56, 2.94), (1.30, .74, .07), 'planks', tint='#d2a56c', bevel=.012); [k.box((1.10 + s * .5, -4.74, 2.80), (.06, .40, .22), 'planks', tint='#a5723f', lm=.3) for s in (-1, 1)]; k.mark('crown', (1.10, -4.60, 3.34)); k.light('POINT', (1.10, -4.45, 3.75), 6, '#ffd27a', radius=.10)
-    k.box((-5.62, 4.40, 2.02), (.70, 1.00, .06), 'planks', tint='#a5723f', bevel=.01); [k.box((-5.80, y, 1.93), (.34, .05, .14), 'steel', tint='#3a4048', lm=.2) for y in (4.0, 4.8)]; k.mark('secret', (-5.60, 4.40, 2.38), item='golden_banana')
+    k.box((-5.62, 4.40, 2.02), (.70, 1.00, .06), 'planks', tint='#a5723f', bevel=.01); [k.box((-5.80, y, 1.93), (.34, .05, .14), 'steel', tint='#3a4048', lm=.2) for y in (4.0, 4.8)]; k.mark('secret', (-5.60, 4.40, 2.19), item='golden_banana')
     # a way round above everyone's heads: up the crates or the holds, along the catwalk, over the bars, onto the pipes
     k.box((5.50, .45, 2.24), (.96, 7.3, .08), 'planks', tint='#cf9358', bevel=.012); k.box((5.03, .45, 2.165), (.035, 7.1, .035), 'neon_panel', tint=TEAL, emit=5., collide=False, lm=.3); [k.light('POINT', (4.96, y, 2.10), 7, '#3fe0c8', radius=.12) for y in (-2.2, .45, 3.1)]
     for y in (-3.0, -.75, 1.85, 4.0): k.box((5.52, y, 2.165), (.90, .09, .07), 'steel', tint='#3a4048', lm=.3); k.tube([(5.93, y, 1.66), (5.14, y, 2.14)], .034, 'steel', 7, tint='#3a4048', lm=.3, collide=False)

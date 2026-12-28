@@ -1,0 +1,39 @@
+{
+ "key": "neck_bell",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "bell",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.578,
+    "z": 0.172
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "bell",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 2.6,
+   "swing": 9.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

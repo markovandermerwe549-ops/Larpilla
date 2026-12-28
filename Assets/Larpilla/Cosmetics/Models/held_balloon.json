@@ -1,0 +1,30 @@
+{
+ "key": "held_balloon",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "balloon",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": 0.60445,
+    "y": 0.12815,
+    "z": 0.01345
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "balloon",
+   "axis": {
+    "x": -1.0,
+    "y": 0.3,
+    "z": -0.0
+   },
+   "speed": 1.0,
+   "swing": 8.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

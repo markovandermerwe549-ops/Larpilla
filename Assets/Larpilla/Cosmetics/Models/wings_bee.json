@@ -1,0 +1,58 @@
+{
+ "key": "wings_bee",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.03,
+    "y": 0.545,
+    "z": -0.2
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "Chest",
+   "pivot": {
+    "x": 0.03,
+    "y": 0.545,
+    "z": -0.2
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "wing_l",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 6.5,
+   "swing": 16.0
+  },
+  {
+   "name": "wing_r",
+   "axis": {
+    "x": -0.0,
+    "y": 1.0,
+    "z": -0.0
+   },
+   "speed": 6.5,
+   "swing": -16.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

@@ -20,14 +20,26 @@ namespace Larpilla.Tests
     {
         static Vector3 V(string s) { var a = s.Split(',').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray(); return new Vector3(a[0], a[1], a[2]); }
 
+        /// <summary>What a headset looking this way would have to draw: everything switched on whose box is in view.</summary>
+        static void Weigh(string name, Vector3 from, Vector3 to)
+        {
+            var planes = GeometryUtility.CalculateFrustumPlanes(Matrix4x4.Perspective(96f, 1.05f, 0.05f, 420f) * Matrix4x4.TRS(from, Quaternion.LookRotation(to - from), new Vector3(1f, 1f, -1f)).inverse); int things = 0; long corners = 0; var kinds = new System.Collections.Generic.Dictionary<string, long>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue; var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null; things++; if (m == null) continue; long n = 0; for (int i = 0; i < m.subMeshCount; i++) n += (long)m.GetIndexCount(i); corners += n;
+                string k = r.sharedMaterial != null ? r.sharedMaterial.name : "?"; kinds.TryGetValue(k, out long had); kinds[k] = had + n / 3;
+            }
+            Debug.Log($"LOAD {name}: {things} things, {corners / 3000} thousand triangles: " + string.Join(", ", kinds.OrderByDescending(k => k.Value).Take(6).Select(k => k.Key + " " + k.Value / 1000 + "k")));
+        }
+
         [UnityTest, Explicit, Timeout(300000)]
         public IEnumerator Pictures()
         {
-            string plan = Environment.GetEnvironmentVariable("LARP_TOUR"); Assert.IsFalse(string.IsNullOrEmpty(plan), "no tour planned"); var stops = plan.Split(';'); var me = new Puppet(); yield return FishingPlayTests.Begin(me); foreach (int id in new[] { 1, 2, 5, 8, 21, 33, 44 }) Savings.Career.Caught(id, 2, 1, 1500, 20, false, false, true, "tour" + id); Savings.Career.Bank.Pay(1234, Economy.Why.Gift, "TOUR");
+            string plan = Environment.GetEnvironmentVariable("LARP_TOUR"); if (string.IsNullOrEmpty(plan)) Assert.Ignore("no tour planned"); var stops = plan.Split(';'); var me = new Puppet(); yield return FishingPlayTests.Begin(me); foreach (int id in new[] { 1, 2, 5, 8, 21, 33, 44 }) Savings.Career.Caught(id, 2, 1, 1500, 20, false, false, true, "tour" + id); Savings.Career.Bank.Pay(1234, Economy.Why.Gift, "TOUR");
             byte place = (byte)Array.IndexOf(Places.Maps, stops[0]); if (place > 0) yield return FishingPlayTests.To(place); foreach (string stop in stops.Skip(1))
             {
                 var p = stop.Split('|'); Skies.HeldHour = float.Parse(p[1], CultureInfo.InvariantCulture); Skies.HeldRain = float.Parse(p[2], CultureInfo.InvariantCulture); Vector3 from = V(p[3]), to = V(p[4]); LocalPlayer.Instance.Held = true; LocalPlayer.Instance.Teleport(from + (from - to).normalized * 0.6f, Quaternion.LookRotation(to - from).eulerAngles.y); LocalPlayer.Instance.Body.GravityScale = 0f; yield return new WaitForSeconds(Skies.HeldRain > 0f ? 3f : 1.1f); LocalPlayer.Instance.Body.GravityScale = 0f;
-                FishingPlayTests.Shoot(p[0], from, to, float.Parse(p[5], CultureInfo.InvariantCulture)); yield return null;
+                FishingPlayTests.Shoot(p[0], from, to, float.Parse(p[5], CultureInfo.InvariantCulture)); yield return null; Weigh(p[0], from, to);
             }
         }
         [TearDown] public void Restore() => new FishingPlayTests().Restore();

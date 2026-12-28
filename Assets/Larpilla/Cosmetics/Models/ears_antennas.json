@@ -1,0 +1,49 @@
+{
+ "key": "ears_antennas",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "ant_l",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.055,
+    "y": 0.935,
+    "z": 0.02
+   }
+  },
+  {
+   "name": "ant_r",
+   "bone": "Head",
+   "pivot": {
+    "x": 0.055,
+    "y": 0.935,
+    "z": 0.02
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "ant_l",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.9,
+   "swing": 8.0
+  },
+  {
+   "name": "ant_r",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.3000000000000003,
+   "swing": 8.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

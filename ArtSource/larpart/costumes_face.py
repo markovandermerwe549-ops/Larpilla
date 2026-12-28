@@ -42,7 +42,7 @@ def _(p): k = p.on('Head'); [(lambda c, n: (k.tube([c + n * -.012, c + n * .016]
 def _(p):
     k = p.on('Head'); f = lambda u, v, g=0., h=.075: np.array([np.sin((u - .5) * 2.7) * (.186 + g), .012 - np.cos((u - .5) * 2.7) * (.208 + g), .775 + (v - .5) * h * (1 - .45 * abs(2 * u - 1) ** 2)]); sheet(k, lambda u, v: f(u, v, .012), 22, 3, 'plain', tint='#14181d', th=.008); sheet(k, lambda u, v: f(.06 + u * .88, .36 + v * .28, .0145), 22, 1, 'plain', tint='#4df2ff', emit=3.6, th=.001); e = [f(u, 0, .012) for u in np.linspace(0, 1, 21)] + [f(u, 1, .012) for u in np.linspace(1, 0, 21)]; ring(k, e + e[:1], .0036, 'steel', 6, tint=STEEL)
     [disc(k, (s * .200, -.012, .775), (s, 0, 0), .034, .020, 'plain', 16, tint='#2f3a44') for s in (-1, 1)]; [disc(k, (s * .211, -.012, .775), (s, 0, 0), .018, .004, 'plain', 14, tint='#4df2ff', emit=3.) for s in (-1, 1)]
-@item(310, 'headset_vr', 'A HEADSET IN A HEADSET', EYES, EPIC, 'ARCADE', hide=True)
+@item(310, 'headset_vr', 'HEADSET IN A HEADSET', EYES, EPIC, 'ARCADE', hide=True)
 def _(p):
     k = p.on('Head'); k.box((0, -.205, .778), (.280, .085, .130), 'plain', tint=WHITE, bevel=.030, **NC); k.box((0, -.250, .778), (.262, .006, .112), 'plain', tint='#e6e9ee', bevel=.003, **NC); [disc(k, (x, -.254, z), (0, -1, 0), .012, .006, 'plain', 12, tint=INK) for x, z in ((-.100, .812), (.100, .812), (-.075, .745), (.075, .745))]; k.box((0, -.255, .800), (.030, .004, .010), 'plain', tint='#2f3a44', **NC); strap(k, .785, .012, .015, 'fabric', '#5a6672', (1.0, 5.28)); k.tube(curve([(0, -.165, .850), (0, -.12, .945), (0, .0, .985), (0, .12, .945), (0, .175, .83)], 13), .012, 'fabric', 7, tint='#5a6672', **NC)
 @item(311, 'glasses_cateye', 'DIVA', EYES, UNCOMMON, 'GALA', hide=True)

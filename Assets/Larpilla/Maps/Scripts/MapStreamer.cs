@@ -11,7 +11,7 @@ namespace Larpilla.Maps
     {
         public const string Hub = "Den";
         /// <summary>Every map in the game: where you wake up, where you shoot, and where you fish.</summary>
-        public static readonly string[] All = { "Den", "Grid", "Lake" };
+        public static readonly string[] All = { "Den", "Grid", "Lake", "Plaza" };
         public static MapStreamer Instance { get; private set; }
 
         sealed class Entry { public AsyncOperation Load; public bool Ready, Keep; public float LeftAt; }

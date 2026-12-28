@@ -33,6 +33,9 @@ namespace Larpilla.EditorTools
         public static Material Props => Mat("M_Props", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Tex("T_Props")); m.SetColor("_Emission", new Color(3f, 3f, 3f)); m.SetFloat("_Gloss", 0.35f); });
         public static Material Cloth => Mat("M_Cloth", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Tex("T_Cloth")); m.SetColor("_Emission", Color.black); m.SetFloat("_Gloss", 0.08f); m.SetFloat("_Cull", 0f); });
         public static Material Knit => Mat("M_Knit", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Tex("T_Knit")); m.SetColor("_Emission", Color.black); m.SetFloat("_Gloss", 0.05f); m.SetFloat("_Cull", 0f); });
+        /// <summary>Stiff things that bend with the body: armour, a space suit, a superhero's costume.</summary>
+        public static Material Shiny => Mat("M_Shiny", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Tex("T_Cloth")); m.SetColor("_Emission", Color.black); m.SetFloat("_Gloss", 0.42f); m.SetFloat("_Cull", 0f); });
+        public static Material Armour => Mat("M_Armour", "Larpilla/Prop", m => { m.SetTexture("_MainTex", Tex("T_Cloth")); m.SetColor("_Emission", Color.black); m.SetFloat("_Gloss", 0.75f); m.SetFloat("_Cull", 0f); });
         public static Material Glow(string name, string texture, Color color, float near = 0.6f, float far = 60f, float flicker = 0f) => Mat(name, "Larpilla/Glow", m => { m.SetTexture("_MainTex", Tex(texture)); m.SetColor("_Color", color); m.SetFloat("_FadeNear", near); m.SetFloat("_FadeFar", far); m.SetFloat("_Flicker", flicker); });
         public static Material Sprite(string name, Color tint) => Mat(name, "Larpilla/Particle", m => { m.SetTexture("_MainTex", Tex("T_Particles")); m.SetColor("_Color", tint); });
 

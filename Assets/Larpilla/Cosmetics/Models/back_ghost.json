@@ -1,0 +1,30 @@
+{
+ "key": "back_ghost",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "ghost",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.56,
+    "z": -0.24
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "ghost",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 1.3,
+   "swing": 4.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

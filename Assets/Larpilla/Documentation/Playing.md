@@ -55,6 +55,34 @@ weather and the bait. A day at the lake takes sixteen minutes. Everybody has the
 - **Quest board:** three quests a day, three a week, the achievements closest to done, and every LarpBuck you earned or spent.
 - **Coins:** thirty lie around the lake every day, in other places each day.
 
+## The plaza
+
+Press **PLAZA** on the board in the spawn room or in the menu on your wrist. You arrive at the south gate.
+
+- **The Game Mode Hall** is straight ahead, behind the fountain. The gate on the left leads into the Grid, the one on the right to
+  the lake: walk into the light. Under the gallery hang the news, the quests, who is here, your trophies and the fish book.
+- **The aquariums** are on the gallery, up the stairs: lake, river, cave and ice fish on the left, sea fish on the right. Every kind you
+  have ever caught lives there, also the ones you sold. Everybody sees their own.
+- **The shops.** HAT HOUSE and THREADS on the left, WINGS & THINGS and PET PALS on the right. Push the doors. On a stand, **<** and
+  **>** show the next thing, **TRY** puts it on for twenty seconds, the price buys it (press twice).
+- **Up.** Crates in the alleys, awnings, pegs on the back walls and on the sides of the Hall, trampolines, ropes, bridges between
+  the roofs, and a line from the Hall down to the gate. Two things up there are worth finding.
+- The gate you came in by leads home.
+
+## Costumes
+
+The costume wall hangs in the spawn room and in every shop.
+
+| | |
+|---|---|
+| The two rows on top | Where things are worn. **TODAY** is what is a fifth cheaper until midnight (UTC), **MINE** what you have, **LIKED** what you marked |
+| The big button | The price: press twice to buy. Then **WEAR** and **TAKE OFF** |
+| **TRY IT ON** | Twenty seconds, for nothing. Look in the mirror |
+| **1** to **6** | Outfits. Press **KEEP THIS LOOK**, then a number, to keep what you wear and your colour. Press the number to put it on |
+
+The coloured strip says how rare something is, in the same colours as fish. Things marked *to be earned* cannot be bought; the wall
+says what to do for them. Everybody in your room sees what you wear.
+
 ## LarpBux and levels
 
 LarpBux are earned by playing: fish, quests, achievements, levels, coins, secrets, and games in the Grid, where taking part pays

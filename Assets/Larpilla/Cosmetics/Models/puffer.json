@@ -1,0 +1,24 @@
+{
+ "key": "puffer",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [
+  {
+   "name": "puffer",
+   "material": "cloth"
+  }
+ ],
+ "anchors": []
+}

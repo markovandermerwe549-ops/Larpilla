@@ -1,0 +1,58 @@
+{
+ "key": "back_jetpack",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "fire-1",
+   "bone": "Chest",
+   "pivot": {
+    "x": 0.092,
+    "y": 0.302,
+    "z": -0.25
+   }
+  },
+  {
+   "name": "fire1",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.092,
+    "y": 0.302,
+    "z": -0.25
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "fire-1",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 10.0,
+   "swing": 6.0
+  },
+  {
+   "name": "fire1",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 12.0,
+   "swing": 6.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

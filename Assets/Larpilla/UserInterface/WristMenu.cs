@@ -31,7 +31,7 @@ namespace Larpilla.UI
         void Build()
         {
             board = new GameObject("Board").transform; board.SetParent(transform, false); board.gameObject.layer = gameObject.layer;
-            UiKit.AddSlab(board, new Vector3(0, -0.0100f, -0.012f), new Vector3(0.34f, 0.5050f, 0.02f), Palette.Ink, 0.55f);
+            UiKit.AddSlab(board, new Vector3(0, -0.0355f, -0.012f), new Vector3(0.34f, 0.5560f, 0.02f), Palette.Ink, 0.55f);
             title = LarpText.Create(board, "LARPILLA", new Vector3(0f, 0.214f, 0.002f), 0.030f, Palette.Teal, Align.Centre, Face.Title); LarpText.Create(board, "VERY EARLY BETA " + Application.version, new Vector3(0f, 0.190f, 0.002f), 0.0135f, Palette.Hazard); info = LarpText.Create(board, "", new Vector3(0f, 0.168f, 0.002f), 0.0155f, Palette.Bone, Align.Centre, Face.Body, 0.32f);
             purse = LarpText.Create(board, "", new Vector3(0f, 0.1475f, 0.002f), 0.0165f, Palette.Teal, Align.Centre, Face.Title); int i = 0;
             void Add(Func<string> text, Color c, Action act, bool wide = false) { var at = new Vector3(wide ? 0f : i % 2 == 0 ? -0.082f : 0.082f, 0.111f - i / 2 * 0.0505f, 0f); i += wide ? 2 : 1; live.Add((UiKit.AddButton(board, text(), at, new Vector2(wide ? 0.319f : 0.155f, 0.044f), c, () => { act(); next = 0f; }, 0.0165f), text)); }
@@ -39,6 +39,7 @@ namespace Larpilla.UI
             Add(() => GridView.Local.InGrid ? "LEAVE GRID" : "GO HOME", Palette.Teal, () => { Travel.To(Places.Home); Toggle(); });
             Add(() => GridPresenter.OnTheWay && GridPresenter.Loading < 1f ? $"LOADING {GridPresenter.Loading * 100f:0}%" : "GRID (BETA)", Palette.Hazard, () => { if (!GridPresenter.Wanted) GridPresenter.Travel(true); Toggle(); });
             Add(() => Travel.OnTheWay && Travel.Wanted == Places.Lake && Travel.Loading < 1f ? $"LOADING {Travel.Loading * 100f:0}%" : Angler.Allowed ? Angler.One != null && Angler.One.Out ? "PUT ROD AWAY" : "TAKE MY ROD" : "FISHING", Palette.Hazard, () => { if (!Angler.Allowed) Travel.To(Places.Lake); else if (Angler.One.Out) Angler.One.PutAway(); else Angler.One.Take(S.leftHanded); Toggle(); });
+            Add(() => Travel.OnTheWay && Travel.Wanted == Places.Plaza && Travel.Loading < 1f ? $"LOADING {Travel.Loading * 100f:0}%" : "PLAZA", Palette.Hazard, () => { Travel.To(Places.Plaza); Toggle(); });
             Add(() => "CAMERA", Palette.Hazard, () => { if (Capture.CameraPad.Instance != null) Capture.CameraPad.Instance.Summon(); Toggle(); });
             Add(() => S.hearOthers ? "MUTE EVERYONE" : "HEAR EVERYONE", Palette.Steel, () => { S.hearOthers = !S.hearOthers; PlayerProfile.Touch(); });
             Add(() => Closet.HasLegs ? "LEGS ON" : "LEGS OFF", Palette.Steel, () => Closet.Toggle(CosmeticCatalog.Legs));

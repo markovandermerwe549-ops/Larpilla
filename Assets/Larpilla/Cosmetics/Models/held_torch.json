@@ -1,0 +1,39 @@
+{
+ "key": "held_torch",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Hand_R",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "flame",
+   "bone": "Hand_R",
+   "pivot": {
+    "x": 0.59032,
+    "y": 0.14107,
+    "z": 0.26773
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "flame",
+   "axis": {
+    "x": 0.73594,
+    "y": -0.67286,
+    "z": 0.0751
+   },
+   "speed": 9.0,
+   "swing": 7.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

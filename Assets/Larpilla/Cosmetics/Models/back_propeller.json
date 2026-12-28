@@ -1,0 +1,39 @@
+{
+ "key": "back_propeller",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "prop",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.47,
+    "z": -0.268
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "prop",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 420.0,
+   "swing": 0.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

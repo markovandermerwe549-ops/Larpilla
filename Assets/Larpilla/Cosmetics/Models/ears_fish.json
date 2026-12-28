@@ -1,0 +1,49 @@
+{
+ "key": "ears_fish",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "fish_l",
+   "bone": "Head",
+   "pivot": {
+    "x": -0.222,
+    "y": 0.716,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "fish_r",
+   "bone": "Head",
+   "pivot": {
+    "x": 0.222,
+    "y": 0.716,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "fish_l",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.6,
+   "swing": 12.0
+  },
+  {
+   "name": "fish_r",
+   "axis": {
+    "x": -1.0,
+    "y": 0.0,
+    "z": -0.0
+   },
+   "speed": 2.1999999999999997,
+   "swing": 12.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

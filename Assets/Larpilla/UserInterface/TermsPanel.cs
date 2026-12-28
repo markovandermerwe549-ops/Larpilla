@@ -23,7 +23,7 @@ namespace Larpilla.UI
         };
 
         /// <summary>What an update brought, in a few lines. Shown first, once for every version, and on the news board.</summary>
-        public const string News = "FISHING! Press FISHING on the board or in your wrist menu and go to the lake: 123 kinds of fish, a tackle shop, a fish market and a fish book.\n\nLARPBUX! Earn them with fish, quests, coins and games in the Grid.\n\nNights, rain, a lighthouse, a crystal cave, ice fishing and a secret or two.";
+        public const string News = "THE PLAZA! Press PLAZA on the board or in your wrist menu: a town square, the Game Mode Hall and four costume shops.\n\n215 NEW COSTUMES! Hats, suits, wings, pets for your shoulder. Buy them with LarpBux and keep six outfits.\n\nThe spawn room has been done up, and big fish can now be landed with small rods.";
         public static string Stamp => Application.version;
         public static bool Accepted => PlayerProfile.Current.agreed == Stamp;
         /// <summary>Raised once, when the player agrees.</summary>

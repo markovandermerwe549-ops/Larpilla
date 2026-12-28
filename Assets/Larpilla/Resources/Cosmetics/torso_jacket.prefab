@@ -179,6 +179,7 @@ MonoBehaviour:
   renderers:
   - {fileID: 7079315083412092932}
   - {fileID: 5953254154503487403}
+  show: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1001 &6049074584491106447
 PrefabInstance:
   m_ObjectHideFlags: 0

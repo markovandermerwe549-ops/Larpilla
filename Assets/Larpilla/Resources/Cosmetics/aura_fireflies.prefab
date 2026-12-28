@@ -55,6 +55,7 @@ MonoBehaviour:
   hideFromWearer: 0
   renderers:
   - {fileID: 5681293616688971030}
+  show: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &8854635095254991206
 GameObject:
   m_ObjectHideFlags: 0

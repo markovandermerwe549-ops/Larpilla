@@ -1,0 +1,39 @@
+{
+ "key": "back_balloons",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "Chest",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "balloons",
+   "bone": "Chest",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.485,
+    "z": -0.185
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "balloons",
+   "axis": {
+    "x": -1.0,
+    "y": 0.4,
+    "z": -0.0
+   },
+   "speed": 1.1,
+   "swing": 6.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

@@ -1064,12 +1064,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 2fcdbfd4-f6fb-4b2d-8355-819c275c8b48
+      m_Id: 54212d1a-665b-492b-9388-df0d93bc7e6e
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 412b3a24-2d13-49bd-8a5c-533c7ede766b
+        m_Id: cfde181f-673c-49dd-a40a-99c0fb2f3b93
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -1085,12 +1085,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 69f2d72d-8651-4353-bcc0-2d1228a18fe0
+      m_Id: f438e87e-1fec-4422-b887-266a52a7aea4
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: bd7c07a6-fe0c-4fc8-b17a-6b58ec1c83da
+        m_Id: 3cea5916-0712-4237-97c2-dd7d9f3b79aa
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -1106,12 +1106,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 0ea0652e-9a2f-4398-9cf7-37714d6d1a31
+      m_Id: 215bf5e9-0d3c-4f54-8416-3ef391f9d464
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 41a2578b-6c20-42da-ac58-0fff11197478
+        m_Id: 652ad16b-5025-46f4-b353-a5961d3bf295
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -1125,7 +1125,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 888a2afb-6f1a-4ee8-89cf-69b94738f96e
+    m_Id: c79c1e44-8ef4-4d65-a15b-eabbd4a7226b
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1135,7 +1135,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: ef7ca2ec-a19b-4cd3-81b5-b73d90f6acbd
+    m_Id: c3bc7304-94be-4c64-ad71-033e2f85340c
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []

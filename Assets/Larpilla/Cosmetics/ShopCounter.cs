@@ -18,7 +18,7 @@ namespace Larpilla.Cosmetics
         void Dye(int r, int g, int b) { var p = PlayerProfile.Current; p.furR = r; p.furG = g; p.furB = b; PlayerProfile.Touch(); var me = Player.LocalPlayer.Instance; if (me != null) me.avatar.SetFur(p.Fur); Sfx.Play("splash", transform.position, 0.6f); }
         void Surprise()
         {
-            var bySlot = new Dictionary<CosmeticSlot, List<ushort>>(); foreach (var c in CosmeticCatalog.All) if (Closet.Unlocks.Has(c.Unlock)) { if (!bySlot.TryGetValue(c.Slot, out var l)) bySlot[c.Slot] = l = new List<ushort>(); l.Add(c.Id); }
+            var bySlot = new Dictionary<CosmeticSlot, List<ushort>>(); foreach (var c in CosmeticCatalog.All) if (c.Slot != CosmeticSlot.Legs && Closet.Has(c)) { if (!bySlot.TryGetValue(c.Slot, out var l)) bySlot[c.Slot] = l = new List<ushort>(); l.Add(c.Id); }
             Closet.TakeEverythingOff(); foreach (var l in bySlot.Values) if (Random.value < 0.45f) Closet.Toggle(l[Random.Range(0, l.Count)]); Sfx.Play("cloth", transform.position, 1f, 0.9f);
         }
     }

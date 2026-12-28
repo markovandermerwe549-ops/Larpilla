@@ -1,0 +1,30 @@
+{
+ "key": "pet_parrot",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.56,
+    "z": -0.02
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "body",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 2.2,
+   "swing": 4.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

@@ -69,6 +69,12 @@ namespace Larpilla.UI
         }
 
         /// <summary>Colours a slab. Glow keeps panels legible in dark maps.</summary>
+        /// <summary>Many slabs that always move together, as one thing to draw. Their colours go into the mesh.</summary>
+        public static MeshRenderer AddMerged(Transform parent, IReadOnlyList<(Vector3 at, Vector3 size, Color color)> parts, float glow = 0.35f)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); foreach (var (at, size, color) in parts) { var m = Slab(size); int first = v.Count; Vector3 o = At(at); Color l = color.linear; var baked = new Color(Mathf.Sqrt(l.r * 0.5f), Mathf.Sqrt(l.g * 0.5f), Mathf.Sqrt(l.b * 0.5f), 0f); foreach (var p in m.vertices) { v.Add(p + o); c.Add(baked); } n.AddRange(m.normals); foreach (int i in m.triangles) t.Add(first + i); }
+            var all = new Mesh { name = "Merged", hideFlags = HideFlags.DontSave }; if (v.Count > 65000) all.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; all.SetVertices(v); all.SetNormals(n); all.SetColors(c); all.SetUVs(0, new Vector2[v.Count]); all.SetTriangles(t, 0); all.RecalculateBounds(); var r = AddSlab(parent, Vector3.zero, Vector3.one * 0.1f, Color.white, glow); r.GetComponent<MeshFilter>().sharedMesh = all; return r;
+        }
         public static void Paint(Renderer r, Color color, float glow = 0.35f)
         {
             block ??= new MaterialPropertyBlock();

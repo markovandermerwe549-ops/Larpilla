@@ -1,0 +1,30 @@
+{
+ "key": "pet_slime",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "slime",
+   "bone": "UpperArm_L",
+   "pivot": {
+    "x": -0.262,
+    "y": 0.554,
+    "z": -0.02
+   }
+  }
+ ],
+ "motions": [
+  {
+   "name": "slime",
+   "axis": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": -1.0
+   },
+   "speed": 3.2,
+   "swing": 7.0
+  }
+ ],
+ "skins": [],
+ "anchors": []
+}

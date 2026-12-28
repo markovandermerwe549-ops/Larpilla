@@ -1,0 +1,94 @@
+fountain,-0.000,1.400,-0.000,
+ambience,-0.000,1.200,-0.000,
+label,-0.000,6.640,-13.295,LARPILLA
+label,-0.000,6.040,-13.295,GAME MODE HALL
+modegate,12.720,0.560,-24.000,Grid
+modegate,-12.720,0.560,-24.000,Lake
+newsboard,-0.000,1.960,-31.038,
+questboard,4.350,1.840,-31.038,
+scoreboard,-4.350,1.860,-31.038,
+fishwall,-8.600,1.990,-31.038,
+fishbook,8.600,1.990,-31.038,
+secret,-0.000,5.380,-30.590,plaza_banana
+ambience,-0.000,3.000,-24.000,
+label,14.938,4.320,-6.600,HAT HOUSE
+swingdoor,15.320,0.250,-5.330,#d8432f
+swingdoor,15.320,0.250,-7.870,#d8432f
+stand,16.900,0.760,-2.050,HEAD
+stand,18.500,0.760,-2.050,EYES
+stand,16.900,0.760,-11.150,HEAD
+stand,18.500,0.760,-11.150,EYES
+stand,22.500,0.760,-11.150,HEAD
+stand,19.250,0.760,-4.850,EYES
+stand,19.250,0.760,-8.350,HEAD
+mannequin,16.180,0.755,-3.100,PIRATE
+mannequin,16.180,0.755,-10.100,GALA
+label,23.740,2.750,-6.600,FOR HEADS OF EVERY SIZE
+wardrobe,23.698,1.200,-5.650,
+mirror,22.150,1.310,-1.302,
+label,14.938,4.320,8.200,THREADS
+swingdoor,15.320,0.250,9.470,#2f5f9a
+swingdoor,15.320,0.250,6.930,#2f5f9a
+stand,16.900,0.760,12.750,TORSO
+stand,18.500,0.760,12.750,NECK
+stand,16.900,0.760,3.650,HANDS
+stand,18.500,0.760,3.650,WRIST
+stand,22.500,0.760,3.650,TORSO
+stand,19.250,0.760,9.950,NECK
+stand,19.250,0.760,6.450,HANDS
+mannequin,16.180,0.755,11.700,KNIGHTS
+mannequin,16.180,0.755,4.700,SAMURAI
+label,23.740,2.750,8.200,WEAR SOMETHING NICE
+wardrobe,23.698,1.200,9.150,
+mirror,22.150,1.310,13.498,
+label,-14.938,4.320,-6.600,WINGS & THINGS
+swingdoor,-15.320,0.250,-7.870,#7a4ad0
+swingdoor,-15.320,0.250,-5.330,#7a4ad0
+stand,-16.900,0.760,-11.150,BACK
+stand,-18.500,0.760,-11.150,HELD
+stand,-16.900,0.760,-2.050,AURA
+stand,-18.500,0.760,-2.050,BACK
+stand,-22.500,0.760,-2.050,HELD
+stand,-19.250,0.760,-8.350,AURA
+stand,-19.250,0.760,-4.850,BACK
+mannequin,-16.180,0.755,-10.100,SPACE
+mannequin,-16.180,0.755,-3.100,SKY
+label,-23.740,2.750,-6.600,YOU STILL CANNOT FLY
+wardrobe,-23.698,1.200,-7.550,
+mirror,-22.150,1.310,-11.898,
+label,-14.938,4.320,8.200,PET PALS
+swingdoor,-15.320,0.250,6.930,#2f9a4a
+swingdoor,-15.320,0.250,9.470,#2f9a4a
+stand,-16.900,0.760,3.650,SHOULDER
+stand,-18.500,0.760,3.650,MASK
+stand,-16.900,0.760,12.750,EARS
+stand,-18.500,0.760,12.750,SHOULDER
+stand,-22.500,0.760,12.750,MASK
+stand,-19.250,0.760,6.450,EARS
+stand,-19.250,0.760,9.950,SHOULDER
+mannequin,-16.180,0.755,4.700,LAKE
+mannequin,-16.180,0.755,11.700,WINTER
+label,-23.740,2.750,8.200,THEY RIDE ON YOUR SHOULDER
+wardrobe,-23.698,1.200,7.250,
+mirror,-22.150,1.310,2.902,
+label,-0.000,3.980,24.025,BACK HOME
+portal,-0.000,0.050,24.200,Den
+spawn,-0.000,0.850,17.500,
+spawn,1.800,0.850,18.400,
+spawn,-1.800,0.850,18.400,
+spawn,-0.000,0.850,20.000,
+spawn,1.800,0.850,20.600,
+spawn,-1.800,0.850,20.600,
+spawn,3.000,0.850,14.600,
+spawn,-3.000,0.850,14.600,
+butterflies,-0.000,1.600,6.000,
+fireflies,-0.000,1.600,4.000,
+rain,-0.000,14.000,-0.000,
+trampoline,13.200,0.450,-1.900,
+ropeswing,7.200,5.400,-15.600,
+trampoline,-13.200,0.450,-1.900,
+ropeswing,-7.200,5.400,-15.600,
+zipline,-8.200,10.840,-17.400,-6.000,-20.600,4.600
+adboard,12.200,4.900,-16.400,
+adboard,-12.200,4.900,-16.400,
+secret,17.000,6.570,-6.600,plaza_hat
