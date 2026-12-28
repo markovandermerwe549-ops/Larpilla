@@ -96,7 +96,7 @@ namespace Larpilla.Networking
         {
             Client = new RoomClient(link.SendUp) { Seal = Passport.Seal }; link.Client = Client; Client.Decreed += raw => Passport.Book.Offer(raw);
             Client.Challenged += OnChallenged; Client.Welcomed += OnWelcomed; Client.PlayerJoined += c => { AddOther(c); Remind(); }; Client.LooksChanged += c => { if (others.TryGetValue(c.Slot, out var o)) o.Dress(c); else if (c.Slot == Client.Slot) AboutMe(c); PeopleChanged?.Invoke(); }; Client.Spoke += voice.Said; Client.PlayerLeft += (c, why) => { voice.Forget(c.Slot); RemoveOther(c.Slot); PeopleChanged?.Invoke(); };
-            Client.GridChanged += ApplyGrid; Client.Raised += GridView.Raise; Client.Fired += GridView.Fire; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Placed += (to, yaw) => player.Teleport(to, yaw); Client.RodSeen += (c, s) => { if (others.TryGetValue(c.Slot, out var o)) o.ShowRod(s); }; Client.Moved += _ => PeopleChanged?.Invoke();
+            Client.GridChanged += ApplyGrid; Client.Raised += GridView.Raise; Client.Fired += GridView.Fire; Client.PropChanged += OnPropChanged; Client.PropSpawned += (s, kind) => SandboxToys.Spawn(kind, s.Id, s.Position, s.Rotation); Client.PropRemoved += SandboxToys.Remove; Client.Placed += (to, yaw) => player.Teleport(to, yaw); Client.RodSeen += (c, s) => { if (others.TryGetValue(c.Slot, out var o)) o.ShowRod(s); }; Client.PetSeen += (c, s) => { if (others.TryGetValue(c.Slot, out var o)) o.Pet.Show(s); }; Client.Moved += _ => PeopleChanged?.Invoke();
         }
         async void OnChallenged(string challenge) { var asked = Client; byte[] pass = Array.Empty<byte>(); var (proof, crown) = Passport.Prove(challenge); if (asked.WantsPass) try { pass = await Prove(challenge) ?? pass; } catch (Exception e) { Debug.LogWarning("Could not get a pass: " + e.Message); } if (Client == asked && Client != null) Client.Answer(pass, proof, crown); }
         void MakeHost()
@@ -161,7 +161,9 @@ namespace Larpilla.Networking
         public void Redress() { foreach (var o in others.Values) o.Dress(o.Card); PeopleChanged?.Invoke(); }
 
         void OnProfile() { if (!IsOpen) return; var p = PlayerProfile.Current; var me = Client.Me; var worn = Cosmetics.Closet.Mine.Export(); bool same = me.Name == p.name && me.FurR == p.furR && me.FurG == p.furG && me.FurB == p.furB; for (int i = 0; same && i < worn.Length; i++) same = worn[i] == me.Outfit[i]; if (!same) looksDue = Time.time + 0.4f; }
-        float looksDue; string role = ""; bool hushed;
+        float looksDue, petAsked; string role = ""; bool hushed; PetLook petTold; RoomClient petTo;
+        /// <summary>Another pet, another hat, another name: everybody should know. Said once, whatever the host makes of it.</summary>
+        void AboutPet() { if (Time.time < petAsked) return; petAsked = Time.time + 0.5f; if (petTo != Client) { petTo = Client; petTold = default; } var l = Pets.PetKeeper.Look; if (l.Same(petTold)) return; petTold = l; looksDue = Time.time + 0.2f; }
 
         // ---- every frame -------------------------------------------------------------------------------------------
 
@@ -171,7 +173,7 @@ namespace Larpilla.Networking
             link.Pump(now); Host?.Tick(now, dt); if (!IsOpen) return;
             Client.Tick(dt); GridView.NextGame = Client.NextGame;
             pingClock -= dt; if (pingClock <= 0f) { pingClock = 1f; Client.SendPing(now); }
-            if (looksDue > 0f && Time.time > looksDue) { looksDue = 0f; var p = PlayerProfile.Current; Client.SendLooks(p.name, p.furR, p.furG, p.furB, Cosmetics.Closet.Mine.Export(), LevelNow); }
+            AboutPet(); if (looksDue > 0f && Time.time > looksDue) { looksDue = 0f; var p = PlayerProfile.Current; Client.SendLooks(p.name, p.furR, p.furG, p.furB, Cosmetics.Closet.Mine.Export(), LevelNow, Pets.PetKeeper.Look); }
             Vector3 me = player.Body != null ? player.Body.HeadPosition : Vector3.zero; float space = GridView.Local.InGrid ? 0f : PlayerProfile.Current.settings.personalSpace * 0.1f; foreach (var o in others.Values) o.Tick(now, dt, me, space);
             if (player.Body != null) Touches(now);
         }

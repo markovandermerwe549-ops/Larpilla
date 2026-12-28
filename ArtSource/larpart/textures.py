@@ -195,18 +195,19 @@ INTERIOR = [plaster, concrete_ceiling, floor_tile, concrete, steel, rust, planks
 NATURE = [bark, bark_pale, weathered, planks, grass, dirt, litter, moss, rock, boulder, snow, ice, cave, crystal, rope, plywood]
 URBAN = [asphalt, neon_panel, brick, concrete, steel, plaster, rubber, hazard, plywood, cardboard, fabric, floor_tile, rust, planks, grass, concrete_ceiling]
 
-# Arrays are 4 x 5 pages of 1024 px. 'signs' is drawn by signs.py.
+# Arrays are 4 pages of 1024 px wide and as many high as it takes. 'signs' is drawn by signs.py.
 LAYERS = {'interior': [f.__name__ for f in INTERIOR] + ['dirt', 'cave', 'neon_panel', 'signs'], 'nature': [f.__name__ for f in NATURE] + ['cardboard', 'concrete', 'fabric', 'signs'], 'urban': [f.__name__ for f in URBAN] + ['wallpaper', 'carpet', 'crystal', 'signs']}
 
 LAYERS['lake'] = ['lawn', 'cushion', 'trail', 'beach', 'cliff', 'grotto', 'powder', 'glaze', 'trunk', 'boards', 'decking', 'shingles', 'masonry', 'sheetmetal', 'pebbles', 'canvas', 'leafy', 'crystal', 'rope', 'signs']   # clean.py paints these
 LAYERS['town'] = ['boards', 'decking', 'stucco', 'masonry', 'sheetmetal', 'canvas', 'card', 'tiles', 'brick', 'paving', 'terrazzo', 'stripes', 'matting', 'shingles', 'rope', 'neon_panel', 'lawn', 'trunk', 'crystal', 'signs']   # the spawn room and the plaza
-ATLASES = ('town',)   # the ones packed anew; T_Interior in the project is finished and stays as it is
+LAYERS['neon'] = ['gridlight', 'grid', 'plaster', 'neon_panel']   # all the Grid needs
+ATLASES = ('town', 'neon')   # the ones packed anew
 def pack(out, dst):
-    """Writes each array as a 4-wide, 5-high sheet that Unity slices into a Texture2DArray. Height stays behind: only the baker needs it."""
+    """Writes each array as a sheet, four pages wide, that Unity slices into a Texture2DArray. Height stays behind: only the baker needs it."""
     for k, names in LAYERS.items():
         if k not in ATLASES: continue
         for ch in 'cn':
-            t = [cv2.imread(f'{out}/layers/{n}_{ch}.png', -1)[..., :3] for n in names]; cv2.imwrite(f"{dst}/T_{k.capitalize()}_{'Albedo' if ch == 'c' else 'Surface'}.jpg", np.vstack([np.hstack(t[r * 4:r * 4 + 4]) for r in range(5)]), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
+            t = [cv2.imread(f'{out}/layers/{n}_{ch}.png', -1)[..., :3] for n in names]; cv2.imwrite(f"{dst}/T_{k.capitalize()}_{'Albedo' if ch == 'c' else 'Surface'}.jpg", np.vstack([np.hstack(t[r * 4:r * 4 + 4]) for r in range(len(t) // 4)]), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 
 def build(fn):
     c, h, r, relief = fn(); h = np.clip(h, 0, 1); c = np.clip(c * cavity(h, 6)[..., None] ** .7, 0, 1); n = normal_from_height(h, relief)

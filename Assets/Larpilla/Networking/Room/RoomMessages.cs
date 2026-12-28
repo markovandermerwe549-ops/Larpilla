@@ -7,9 +7,9 @@ namespace Larpilla.Room
     public enum RoomMessage : byte
     {
         // player to host
-        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice, Decrees, Cast, Strike, Land, Unhook, Rod, FishOut, FishGone, Note, Machine,
+        Pose = 1, Go, Hand, Shoot, Reload, Looks, PropClaim, PropMove, PropSpawn, PropClear, Moderate, Ping, Answer, Voice, Decrees, Cast, Strike, Land, Unhook, Rod, FishOut, FishGone, Note, Machine, Pet, PetStroke,
         // host to player
-        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said, Decreed, Bite, Hooked, Caught, RodSeen, Moved, Ran, Noted, MachineSeen
+        Welcome = 32, Joined, Left, LooksChanged, Poses, Grid, GridEvent, Shot, PropOwner, PropMoved, PropSpawned, PropsCleared, Pong, Place, Challenge, Said, Decreed, Bite, Hooked, Caught, RodSeen, Moved, Ran, Noted, MachineSeen, PetSeen, PetStroked
     }
 
     public enum ModerateAction : byte { Remove, Pull, Silence }
@@ -20,6 +20,8 @@ namespace Larpilla.Room
         public byte Slot;
         public string AccountId = "", Name = "";
         public byte FurR = 47, FurG = 134, FurB = 232;
+        /// <summary>The pet they brought: which kind, its coat, its hat and what they call it. Kind 0 is none.</summary>
+        public PetLook Pet;
         public readonly ushort[] Outfit = new ushort[Wardrobe.Slots];
         public PlayerRights Rights;
         /// <summary>Silenced: the host passes on nothing they say.</summary>
@@ -42,14 +44,14 @@ namespace Larpilla.Room
         {
             w.Byte(Slot).Text(AccountId).Text(Name).Byte(FurR).Byte(FurG).Byte(FurB).Byte((byte)Rights | (Silenced ? 32 : 0) | (Desktop ? 64 : 0) | (Host ? 128 : 0));
             foreach (ushort o in Outfit) w.UShort(o);
-            w.Text(Key).Byte((byte)Rank).Text(Label).Byte(TagR).Byte(TagG).Byte(TagB).Byte(Place).UShort(Level);
+            w.Text(Key).Byte((byte)Rank).Text(Label).Byte(TagR).Byte(TagG).Byte(TagB).Byte(Place).UShort(Level); Pet.Write(w);
         }
         public static PlayerCard Read(ref NetReader r)
         {
             var c = new PlayerCard { Slot = r.Byte(), AccountId = r.Text(64), Name = r.Text(16), FurR = r.Byte(), FurG = r.Byte(), FurB = r.Byte() };
             int flags = r.Byte(); c.Rights = (PlayerRights)(flags & 3); c.Silenced = (flags & 32) != 0; c.Desktop = (flags & 64) != 0; c.Host = (flags & 128) != 0;
             for (int i = 0; i < c.Outfit.Length; i++) c.Outfit[i] = r.UShort();
-            c.Key = r.Text(32); c.Rank = (Rank)r.Byte(); c.Label = r.Text(Decree.MaxLabel); c.TagR = r.Byte(); c.TagG = r.Byte(); c.TagB = r.Byte(); c.Place = r.Byte(); c.Level = r.UShort(); return c;
+            c.Key = r.Text(32); c.Rank = (Rank)r.Byte(); c.Label = r.Text(Decree.MaxLabel); c.TagR = r.Byte(); c.TagG = r.Byte(); c.TagB = r.Byte(); c.Place = r.Byte(); c.Level = r.UShort(); c.Pet = PetLook.Read(ref r); return c;
         }
 
         /// <summary>Gives them a role, or takes it away. Custom roles bring their own words and colour.</summary>
@@ -63,7 +65,7 @@ namespace Larpilla.Room
     /// <summary>Sent once, before a player is let in.</summary>
     public sealed class JoinTicket
     {
-        public const ushort ProtocolVersion = 11;
+        public const ushort ProtocolVersion = 12;
         public ushort Version = ProtocolVersion;
         public bool Desktop;
         public string AccountId = "", Name = "";

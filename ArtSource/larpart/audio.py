@@ -216,6 +216,51 @@ def piano(m, s=2.6):
     return mix(x * np.minimum(1, q / .0015) * np.clip((s - q) / .25, 0, 1), thump(150, .02, .25), tick(500, 3500, .006, .18))
 def bar(m, s=1.1, d=.30): f = NOTE(m); return mix(modes(s, [f, f * 3.0, f * 6.0, f * 9.2], [d, d * .35, d * .16, d * .08], [1, .38, .16, .06], .001, .0004), tick(1500, 8000, .003, .30))
 def tom(f, s=.45): q = t(s); return mix(np.sin(2 * np.pi * np.cumsum(f * (1 + .55 * np.exp(-q / .03))) / SR) * np.exp(-q / .13) * np.minimum(1, q / .001), tick(400, 3000, .012, .5))
+def throat(f, forms, breath=.06, rough=0., tilt=1.15):
+    """A small animal's voice: a buzz that follows the pitch curve f, shaped by a mouth. forms: (frequency, or curve), width, loudness."""
+    n = len(f); ph = np.cumsum(f) / SR; x = np.zeros(n)
+    for k in range(1, 22):
+        a = np.where(f * k < 9000, k ** -tilt, 0.); x += a * np.sin(2 * np.pi * k * ph + k * .7)
+    if rough: x *= 1 - rough * .5 * (1 + np.sign(np.sin(np.pi * ph)))   # every other pulse weaker: a growl
+    x += noise(n / SR + .01)[:n] * breath * 6; y = np.zeros(n)
+    for fr, w, g in forms:
+        if np.ndim(fr) == 0: y += g * bp(x, fr / 2 ** (w / 2), fr * 2 ** (w / 2)); continue
+        h = 1536; win = np.hanning(h * 2 + 1)[:-1]; pad = np.r_[np.zeros(h), x, np.zeros(h * 2)]; out = np.zeros(len(pad))   # a mouth that opens: short pieces, each with its own filter
+        for i in range(0, n + h, h): c = fr[min(max(i - h // 2, 0), n - 1)]; out[i:i + 2 * h] += bp(pad[i:i + 2 * h], c / 2 ** (w / 2), c * 2 ** (w / 2)) * win[:len(pad[i:i + 2 * h])]
+        y += g * out[h:h + n]
+    return y
+def glide(pts, s, wob=0., rate=6.): q = t(s); a = np.array(pts, float); f = np.exp(np.interp(q / s, a[:, 0], np.log(a[:, 1]))); return f * (1 + wob * np.sin(2 * np.pi * rate * q))
+def swell(n, a, r): q = np.arange(n) / SR; T = n / SR; return np.minimum(1, q / a) * np.minimum(1, (T - q) / r)
+def pets():
+    """What fourteen pets have to say, three ways each, and the small noises they all make."""
+    j = lambda a=.06: R.uniform(1 - a, 1 + a)
+    def frog():
+        def one(s, f0): q = t(s); p = (np.sin(2 * np.pi * 47 * j() * q) > -.1) * 1.; c = throat(glide([(0, f0), (1, f0 * 1.35)], s), [(950, .7, 1.), (2100, .6, .5)], .05); return c * lp(p, 420) * swell(len(c), .012, .03)
+        return mix(one(.17, 150 * j()), at(one(.12, 205 * j()), .21))
+    def cat(): s = R.uniform(.38, .55); f = glide([(0, 480 * j()), (.35, 760 * j()), (.7, 690), (1, 430)], s, .012, 7); m = np.interp(np.linspace(0, 1, len(f)), [0, .18, .45, 1], [420, 1050, 1150, 620]); return throat(f, [(m, .8, 1.), (m * 2.3, .5, .55), (3600, .5, .16)], .03) * swell(len(f), .05, .16)
+    def dog():
+        def yip(): s = R.uniform(.09, .13); f = glide([(0, 420 * j()), (.35, 820 * j()), (1, 380)], s); return throat(f, [(950, .9, 1.), (1900, .8, .6), (3300, .7, .25)], .14, .25) * swell(len(f), .006, .05)
+        return mix(yip(), at(yip() * .9, R.uniform(.15, .20))) if R.uniform() < .7 else yip()
+    def crab(): return mix(*[at(clack(R.uniform(2300, 3100), 420, R.uniform(.6, 1.)), i * R.uniform(.05, .08)) for i in range(R.integers(2, 5))], at(bubble() * .5, .20))
+    def penguin(): s = R.uniform(.30, .42); f = glide([(0, 290 * j()), (.4, 380 * j()), (1, 300)], s); return throat(f, [(720, .6, 1.), (1550, .5, .8), (2900, .6, .3)], .05) * (.62 + .38 * np.sin(2 * np.pi * 27 * t(s))) * swell(len(f), .02, .07)
+    def robot(): n = R.integers(3, 6); return lp(mix(*[at(square(NOTE(R.choice([72, 74, 76, 79, 81, 84, 88])), .075, .3, .06), i * .07) for i in range(n)], at(sweep(900, 2100, .10, .08) * .6, n * .07)), 6500)
+    def dragon(): s = .42; f = glide([(0, 170 * j()), (.3, 340 * j()), (.7, 260), (1, 150)], s, .03, 19); g = throat(f, [(620, .9, 1.), (1400, .7, .6), (2800, .6, .25)], .16, .7) * swell(len(f), .03, .16); h = noise(.45); return mix(g, at(bp(h, 1800, 6500, 1) * env(len(h), .05, .12) * .35, .32))
+    def mini():
+        def oo(f0, s): f = glide([(0, f0 * .82), (.4, f0), (1, f0 * .78)], s); return throat(f, [(430, .8, 1.), (900, .6, .5), (2600, .5, .10)], .05) * swell(len(f), .03, .05)
+        b = 330 * j(.1); return mix(oo(b, .13), at(oo(b * 1.12, .13), .17), at(oo(b * 1.34, .22), .34))
+    def slime(): q = t(.30); return mix(np.sin(2 * np.pi * np.cumsum(150 * j(.1) + 330 * (q / .3) ** 2) / SR) * swell(len(q), .02, .06) * (.7 + .3 * np.sin(2 * np.pi * 21 * q)), *[at(bubble() * .45, R.uniform(.05, .25)) for _ in range(3)])
+    def ghost(): s = R.uniform(.75, 1.0); f = glide([(0, 430 * j()), (.4, 640 * j()), (1, 400)], s, .03, 5.5); return room(throat(f, [(520, .8, 1.), (1100, .5, .25)], .10, 0., 2.2) * swell(len(f), .16, .35), .8, .5, 3500)
+    def fish(): return mix(*[at(bubble(), i * R.uniform(.06, .11)) for i in range(4)])
+    def hog(): x = mix(*[at(bp(noise(.05), 900, 4200) * swell(int(.05 * SR), .008, .03) * R.uniform(.5, 1.), i * .075) for i in range(3)]); f = glide([(0, 1900 * j()), (.5, 2700 * j()), (1, 2200)], .10); return mix(x, at(throat(f, [(2600, 1.2, 1.)], .02) * swell(len(f), .01, .05) * .5, .25))
+    def shroom(): m = R.choice([76, 79, 83]); return mix(sweep(380 * j(), 900 * j(), .05, .035), at(bar(m, .5, .12) * .5, .05), at(bar(m + 5, .5, .14) * .5, .15))
+    def duck():
+        def q_(): s = R.uniform(.12, .16); f = glide([(0, 250 * j()), (.3, 275), (1, 205)], s); return throat(f, [(1150, .5, 1.), (2350, .45, .8), (3500, .5, .25)], .05, .35, .85) * swell(len(f), .010, .05)
+        return mix(*[at(q_() * (1 - .12 * i), i * R.uniform(.17, .21)) for i in range(R.integers(1, 4))])
+    for n, f in dict(frog=frog, cat=cat, dog=dog, crab=crab, penguin=penguin, robot=robot, dragon=dragon, mini=mini, slime=slime, ghost=ghost, bubble=fish, hedgehog=hog, mushroom=shroom, duck=duck).items(): many('pet_' + n, f, 3, .6)
+    many('pet_hop', lambda: mix(thump(R.uniform(150, 190), .02, .7), sweep(260, 520, .05, .03) * .35), 3, .35); many('pet_step', lambda: tick(500, 2600, .006, 1.), 3, .22); save('pet_leap', mix(sweep(320, 1100, .20, .14) * .6, whoosh(.24, 700, 4200, .4) * .5), .45)
+    def purr(): s = 1.2; q = t(s); beat = np.maximum(0, np.sin(2 * np.pi * 25 * q)) ** 3 * (.7 + .3 * np.sin(2 * np.pi * 1.6 * q)); return (bp(noise(s), 150, 900) * beat * 2.2 + lp(beat, 420) * .25) * swell(len(q), .12, .25)
+    many('pet_purr', purr, 2, .55); many('pet_munch', lambda: mix(*[at(bp(noise(.05), 700, 4800) * env(int(.05 * SR), .003, .014) * R.uniform(.6, 1.), i * .13) for i in range(4)]), 2, .5); save('pet_snore', mix(bp(noise(.8), 180, 900) * swell(int(.8 * SR), .35, .25) * .7, at(sweep(700, 420, .45, .3) * swell(int(.45 * SR), .05, .2) * .18, .85)), .30)
+    save('pet_heart', mix(at(bell(NOTE(83), .5, .10) * .6, 0), at(bell(NOTE(88), .6, .14) * .6, .08)), .4); save('pet_friend', mix(*[at(bar(m, .9, .22) * .7, i * .09) for i, m in enumerate((72, 76, 79, 84, 88))], at(bell(NOTE(96), 1., .2) * .3, .45)), .7)
 def arcade():
     """Machines and the band: hits, beeps, little jingles, and one note of everything that can be played."""
     save('hoop_in', mix(whoosh(.30, 1800, 7500, .35), at(bell(NOTE(84), .5, .10) * .45, .03), at(bell(NOTE(88), .6, .12) * .45, .10)), .6); many('hoop_rim', lambda: mix(modes(.5, np.array([410, 690, 1130, 1720, 2510]) * R.uniform(.94, 1.06), [.10, .08, .06, .04, .03], [1, .8, .6, .4, .25], .03), tick(800, 6000, .004, .7)), 3, .7)
@@ -278,4 +323,5 @@ if __name__ == '__main__':
     if w in ('all', 'fish'): fishing()
     if w in ('all', 'yard'): yard()
     if w in ('all', 'arcade'): arcade()
+    if w in ('all', 'pets'): pets()
     if w in ('all', 'beat'): beat()

@@ -50,7 +50,7 @@ namespace Larpilla.UI
             Add(() => "COMFORT " + S.vignette, Palette.Steel, () => { S.vignette = (S.vignette + 3) % 12 > 9 ? 0 : (S.vignette + 3) % 12; PlayerProfile.Touch(); });
             Add(() => S.personalSpace == 0 ? "SPACE OFF" : "SPACE " + S.personalSpace * 10 + " CM", Palette.Steel, () => { S.personalSpace = (S.personalSpace + 2) % 12 > 10 ? 0 : (S.personalSpace + 2) % 12; PlayerProfile.Touch(); });
             Add(() => "SOUND " + S.effectsVolume, Palette.Steel, () => { S.effectsVolume = (S.effectsVolume + 1) % 10; PlayerProfile.Touch(); }); Add(() => "MUSIC " + S.musicVolume, Palette.Steel, () => { S.musicVolume = (S.musicVolume + 1) % 10; PlayerProfile.Touch(); });
-            Add(() => "QUIT GAME", Palette.Alarm, Application.Quit, true);
+            Add(() => Savings.Career.PetOn == 0 ? "TAKE MY PET" : "PET STAYS HOME", Palette.Steel, () => { var c = Savings.Career; c.TakePet(c.PetOn == 0 ? c.LastPet : (byte)0); }); Add(() => "QUIT GAME", Palette.Alarm, Application.Quit);
             board.localScale = Vector3.zero;
         }
 

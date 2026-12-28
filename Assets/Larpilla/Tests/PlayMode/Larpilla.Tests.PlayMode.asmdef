@@ -14,7 +14,8 @@
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
         "Larpilla.Economy",
-        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules"
+        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules",
+        "Larpilla.PetRules"
     ],
     "overrideReferences": true,
     "precompiledReferences": [

@@ -1,0 +1,6 @@
+{
+    "name": "Larpilla.PetRules",
+    "rootNamespace": "Larpilla",
+    "references": ["Larpilla.Core", "Larpilla.Locomotion", "Larpilla.Economy"],
+    "autoReferenced": true
+}

@@ -1,0 +1,82 @@
+{
+ "key": "pet_duck_0",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.07,
+    "z": -0.01
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.148,
+    "z": 0.048
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.22192,
+    "z": 0.11184
+   }
+  },
+  {
+   "name": "jaw",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.18832,
+    "z": 0.104
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.062,
+    "y": 0.12,
+    "z": 0.01
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.062,
+    "y": 0.12,
+    "z": 0.01
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.028,
+    "y": 0.05,
+    "z": -0.012
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.028,
+    "y": 0.05,
+    "z": -0.012
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

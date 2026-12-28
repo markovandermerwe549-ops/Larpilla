@@ -1,0 +1,82 @@
+{
+ "key": "pet_frog_1",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.045,
+    "z": -0.02
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.125,
+    "z": 0.045
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.203,
+    "z": 0.096
+   }
+  },
+  {
+   "name": "jaw",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.118,
+    "z": 0.1
+   }
+  },
+  {
+   "name": "back_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.075,
+    "y": 0.06,
+    "z": -0.08
+   }
+  },
+  {
+   "name": "back_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.075,
+    "y": 0.06,
+    "z": -0.08
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.062,
+    "y": 0.085,
+    "z": 0.055
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.062,
+    "y": 0.085,
+    "z": 0.055
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

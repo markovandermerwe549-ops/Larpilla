@@ -13,7 +13,8 @@
         "Larpilla.Cosmetics",
         "Larpilla.Room",
         "Larpilla.Economy",
-        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules"
+        "Larpilla.FishingRules", "Larpilla.TrainingRules", "Larpilla.ArcadeRules",
+        "Larpilla.PetRules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

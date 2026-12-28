@@ -1,0 +1,73 @@
+{
+ "key": "pet_hedgehog_1",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.08,
+    "z": -0.022
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.078,
+    "z": 0.05
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.096,
+    "z": 0.1105
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.042,
+    "y": 0.036,
+    "z": 0.04
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.042,
+    "y": 0.036,
+    "z": 0.04
+   }
+  },
+  {
+   "name": "back_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.042,
+    "y": 0.036,
+    "z": -0.076
+   }
+  },
+  {
+   "name": "back_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.042,
+    "y": 0.036,
+    "z": -0.076
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

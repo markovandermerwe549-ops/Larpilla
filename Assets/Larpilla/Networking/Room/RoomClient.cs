@@ -60,6 +60,8 @@ namespace Larpilla.Room
         /// <summary>Somebody caught something: who, what, and which loose thing it has become.</summary>
         public event Action<PlayerCard, FishTag, ushort> Caught;
         public event Action<PlayerCard, RodState> RodSeen;
+        /// <summary>Somebody's pet is here or there. And: somebody stroked ours.</summary>
+        public event Action<PlayerCard, PetState> PetSeen; public event Action<PlayerCard> PetStroked;
         public event Action<PropState, FishTag> FishSpawned;
         /// <summary>Somebody went to another map.</summary>
         public event Action<PlayerCard> Moved;
@@ -98,6 +100,10 @@ namespace Larpilla.Room
         public void Machine(int index, MachineAct act, int number) { Span<byte> b = stackalloc byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b, number); Machine(index, act, b); }
         public static int Number(byte[] with) => with != null && with.Length >= 4 ? System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(with) : 0;
         public void Note(Instrument on, int key, float hard) { w.Begin(RoomMessage.Note).Byte((byte)on).Byte(key).Byte(Mathf.RoundToInt(Mathf.Clamp01(hard) * 255f)); Out(true); }
+        /// <summary>Where our pet is. Leaving one at home matters, so that one gets there for sure.</summary>
+        public void ShowPet(in PetState s) { w.Begin(RoomMessage.Pet); s.Write(w); Out(s.Mood == PetState.Gone); }
+        /// <summary>We stroke somebody else's pet.</summary>
+        public void StrokePet(int slot) { w.Begin(RoomMessage.PetStroke).Byte(slot); Out(true); }
         public void ShowRod(in RodState s) { w.Begin(RoomMessage.Rod); s.Write(w); Out(!s.Out); }
         /// <summary>Puts one of our own fish from the cooler into the world, and takes one out of it.</summary>
         public void FishOut(in FishTag tag, Vector3 at) { w.Begin(RoomMessage.FishOut); tag.Write(w); w.Vector(at); Out(true); }
@@ -105,7 +111,7 @@ namespace Larpilla.Room
         public void UseHand(bool left) { w.Begin(RoomMessage.Hand).Bool(left); Out(true); }
         public void Shoot(in Shot s) { w.Begin(RoomMessage.Shoot).Vector(s.From).Vector(s.Direction).Byte(s.Victim >= 1 && s.Victim <= RoomHost.Seats ? (int)s.Victim - 1 : 255).Bool(s.Head); Out(true); }
         public void Reload() { w.Begin(RoomMessage.Reload); Out(true); }
-        public void SendLooks(string name, int r, int g, int b, IReadOnlyList<ushort> outfit, int level = 1) { w.Begin(RoomMessage.Looks).Text(name).Byte(r).Byte(g).Byte(b).UShort(level); for (int i = 0; i < Wardrobe.Slots; i++) w.UShort(i < outfit.Count ? outfit[i] : 0); Out(true); }
+        public void SendLooks(string name, int r, int g, int b, IReadOnlyList<ushort> outfit, int level = 1, PetLook pet = default) { w.Begin(RoomMessage.Looks).Text(name).Byte(r).Byte(g).Byte(b).UShort(level); for (int i = 0; i < Wardrobe.Slots; i++) w.UShort(i < outfit.Count ? outfit[i] : 0); pet.Write(w); Out(true); }
         public void ClaimProp(ushort id, bool leftHand) { w.Begin(RoomMessage.PropClaim).UShort(id).Bool(leftHand); Out(true); }
         public void MoveProp(in PropState s, bool reliable) { w.Begin(RoomMessage.PropMove); s.Write(w); Out(reliable); }
         public void SpawnProp(int kind, Vector3 at) { w.Begin(RoomMessage.PropSpawn).Byte(kind).Vector(at); Out(true); }
@@ -176,6 +182,8 @@ namespace Larpilla.Room
                 case RoomMessage.Bite: { var b = (BiteKind)r.Byte(); if (!r.Failed) Bitten?.Invoke(b); break; }
                 case RoomMessage.Hooked: { int fish = r.UShort(), grams = (int)Math.Min(r.UInt(), 100000000u), seed = r.UShort(); if (!r.Failed) Hooked?.Invoke(fish, grams, seed); break; }
                 case RoomMessage.Caught: { int s = r.Byte(); ushort id = r.UShort(); var tag = FishTag.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null) Caught?.Invoke(cards[s], tag, id); break; }
+                case RoomMessage.PetSeen: { int s = r.Byte(); var pet = PetState.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) PetSeen?.Invoke(cards[s], pet); break; }
+                case RoomMessage.PetStroked: { int s = r.Byte(); if (!r.Failed && s < cards.Length && cards[s] != null) PetStroked?.Invoke(cards[s]); break; }
                 case RoomMessage.RodSeen: { int s = r.Byte(); var rod = RodState.Read(ref r); if (!r.Failed && s < cards.Length && cards[s] != null && s != Slot) RodSeen?.Invoke(cards[s], rod); break; }
                 case RoomMessage.Moved: { int s = r.Byte(); byte to = r.Byte(); if (!r.Failed && s < cards.Length && cards[s] != null) { cards[s].Place = to; Moved?.Invoke(cards[s]); } break; }
                 case RoomMessage.Noted: { int s = r.Byte(); var on = (Instrument)r.Byte(); int key = r.Byte(); float hard = r.Byte() / 255f; if (!r.Failed && s < cards.Length && cards[s] != null && key < Machines.Keys(on)) Noted?.Invoke(cards[s], on, key, hard); break; }

@@ -16,7 +16,7 @@ need(set(maps) == set(layouts), f'maps {maps} against layouts {sorted(layouts)}'
 for name, lay in layouts.items():
     for m in lay['marks']: need(m['kind'] in kinds, f'{name}: nothing builds a {m["kind"]}'); need(m['kind'] != 'gate' or m['map'] in maps, f'{name}: gate to {m["map"]}'); need(m['kind'] != 'ambience' or os.path.exists(f'Audio/Loops/{m["item"]}.ogg'), f'{name}: no loop {m["item"]}'); need(m['kind'] != 'zipline' or any(m['target'].values()), f'{name}: zip line has no far end')
     for f in (f'{name}.fbx', f'{name}_Collision.fbx', f'{name}_LightVolume.bytes', f'T_{name}_LightA.png', f'T_{name}_Reflect.png'): need(os.path.exists(f'Maps/{name}/{f}'), f'{name}: {f} is missing')
-    need(any(m['kind'] == 'spawn' for m in lay['marks']), f'{name}: nowhere to arrive'); need(lay['atlas'] in ('interior', 'nature', 'urban', 'lake', 'town'), f'{name}: atlas {lay["atlas"]}'); need(name == 'Den' or any(m['kind'] in ('gate', 'gridboard', 'portal') for m in lay['marks']), f'{name}: no way out')
+    need(any(m['kind'] == 'spawn' for m in lay['marks']), f'{name}: nowhere to arrive'); need(lay['atlas'] in ('interior', 'nature', 'urban', 'lake', 'town', 'neon'), f'{name}: atlas {lay["atlas"]}'); need(name == 'Den' or any(m['kind'] in ('gate', 'gridboard', 'portal') for m in lay['marks']), f'{name}: no way out')
 facts = {m['name']: m for m in json.loads(read('Resources/WorldFacts.json'))['maps']}; toys = re.findall(r'"([A-Z]+)"', re.search(r'Kinds = \{([^}]*)\}', read('Physics/SandboxToys.cs')).group(1)); made = re.findall(r'Toy\("([A-Z]+)"', build)
 need(set(facts) == set(maps), 'WorldFacts covers ' + str(sorted(facts))); need(set(toys) == set(made), f'toys {toys} against prefabs {made}')
 for n, f in facts.items():

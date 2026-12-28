@@ -155,6 +155,28 @@ namespace Larpilla.Economy
             Count(Stat.ToysWon); if (kind < 0 || kind >= 31 || HasToy(kind)) return false; Save.toys |= 1 << kind; int n = 0; for (int i = 0; i < 31; i++) if (HasToy(i)) n++; Bank.Pay(15, Why.Achievement, "NEW TOY: " + name, "toy:" + kind); Reach(Stat.ToyKinds, n); Learn(30); return true;
         }
 
+        // ---- pets ----
+        /// <summary>The one everybody has from the start.</summary>
+        public const byte FirstPet = 1; const byte NoPet = 255;
+        /// <summary>Which pet is along, 0 for none.</summary>
+        public byte PetOn => Save.petOn == NoPet ? (byte)0 : Save.petOn == 0 || !HasPet(Save.petOn) ? FirstPet : Save.petOn;
+        public bool HasPet(int id) { if (id == FirstPet) return true; foreach (var p in Save.pets) if (p.id == id) return true; return false; }
+        public PetRecord PetOf(int id) { foreach (var p in Save.pets) if (p.id == id) { var r = p; r.name ??= ""; return r; } return new PetRecord { id = (byte)id, name = "" }; }
+        public int PetCount { get { int n = 1; foreach (var p in Save.pets) if (p.id != FirstPet) n++; return n; } }
+        void Put(PetRecord r) { int i = Array.FindIndex(Save.pets, p => p.id == r.id); if (i < 0) { i = Save.pets.Length; Array.Resize(ref Save.pets, i + 1); } Save.pets[i] = r; Touch(); }
+        public Bought BuyPet(byte id, int price, string name) { if (HasPet(id)) return Bought.Already; var b = Bank.Take(price, name); if (b == Bought.Done) GivePet(id); return b; }
+        public bool GivePet(byte id) { if (HasPet(id)) return false; Put(new PetRecord { id = id, name = "" }); Reach(Stat.PetsOwned, PetCount); return true; }
+        public void TakePet(byte id) { if (id != 0 && !HasPet(id)) return; if (id == 0) Save.petLast = PetOn; Save.petOn = id == 0 ? NoPet : id; Touch(); }
+        /// <summary>The one that was along before we left it at home.</summary>
+        public byte LastPet => HasPet(Save.petLast) ? Save.petLast : FirstPet;
+        /// <summary>A new coat, hat or name. How much it likes us is not ours to change.</summary>
+        public void DressPet(PetRecord r) { if (!HasPet(r.id)) return; r.hearts = PetOf(r.id).hearts; if (PetJoys.Level(r.hearts) < PetJoys.CoatAt(r.coat)) r.coat = 0; Put(r); }
+        /// <summary>Something nice happened between us. Says how many hearts it was worth: every day has its limit.</summary>
+        public int Befriend(byte id, PetJoy what, int much)
+        {
+            if (!HasPet(id) || much <= 0) return 0; long today = Quests.DayOf(now()); if (Save.petDay != today) { Save.petDay = today; Save.petToday = new int[3]; } much = Math.Min(much, PetJoys.PerDay[(int)what] - Save.petToday[(int)what]); if (much <= 0) return 0; Save.petToday[(int)what] += much; var r = PetOf(id); r.hearts += much; Put(r); Reach(Stat.PetFriends, PetJoys.Level(r.hearts)); return much;
+        }
+
         /// <summary>A secret place or thing. Only the first time counts.</summary>
         public bool Found(string secret, int bux) { if (Array.IndexOf(Save.secrets, secret) >= 0) return false; Array.Resize(ref Save.secrets, Save.secrets.Length + 1); Save.secrets[Save.secrets.Length - 1] = secret; Bank.Pay(bux, Why.Secret, secret, "secret:" + secret); Count(Stat.Secrets); Learn(100); return true; }
     }

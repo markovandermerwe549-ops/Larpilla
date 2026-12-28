@@ -45,7 +45,7 @@ namespace Larpilla.Room
             public ulong Client; public PlayerCard Card; public bool HasPose;
             public readonly MovementValidator Check = new MovementValidator();
             internal readonly byte[] raw = new byte[RigSnapshot.Size];
-            internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f, rodAt; internal int fresh, spawned, fish;
+            internal float sentTime = -1f, tokens = 30f, refill, abuse, speech = 30f, spokeAt, wentAt = -9f, rodAt, petAt, strokeAt; internal int fresh, spawned, fish;
             internal readonly int[] shown = new int[Seats]; internal int ordered, told;
             internal Referee Run; internal float awayAt; internal int[] best = Array.Empty<int>();
             internal readonly int[] scores = new int[Machines.Count]; internal float band = 30f, bandAt, play = 30f, playAt;
@@ -210,6 +210,8 @@ namespace Larpilla.Room
             BytesIn += message.Length;
             var r = new NetReader(message); var kind = (RoomMessage)r.Byte();
             if (kind == RoomMessage.Pose) { TakePose(seat, r.Bytes(RigSnapshot.Size)); return; }
+            if (kind == RoomMessage.Pet) { var ps = PetState.Read(ref r); if (!r.Failed) TakePet(seat, ps); return; }
+            if (kind == RoomMessage.PetStroke) { int whose = r.Byte(); if (!r.Failed) TakeStroke(seat, whose); return; }
             if (kind == RoomMessage.Rod) { var rs = RodState.Read(ref r); if (!r.Failed) TakeRod(seat, rs); return; }
             if (kind == RoomMessage.Note) { var on = (Instrument)r.Byte(); int key = r.Byte(), hard = r.Byte(); if (!r.Failed) TakeNote(seat, on, key, hard); return; }
             if (kind == RoomMessage.Machine) { int index = r.Byte(); var act = (MachineAct)r.Byte(); var with = r.Blob(MostAtMachine); if (r.Failed || !Machines.Exists(index)) Punish(seat, 2f, "malformed Machine"); else TakeMachine(seat, index, act, with); return; }
@@ -230,8 +232,8 @@ namespace Larpilla.Room
                 case RoomMessage.Shoot: Vector3 from = r.Vector(), way = r.Vector(); byte whom = r.Byte(); bool head = r.Bool(); if (!r.Failed) TakeShot(seat, from, way, whom, head); break;
                 case RoomMessage.Reload: Grid.Reload(seat.Card.Id); break;
                 case RoomMessage.Looks:
-                    string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); ushort level = r.UShort(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort();
-                    if (r.Failed) break;
+                    string name = r.Text(16); byte a = r.Byte(), b = r.Byte(), c = r.Byte(); ushort level = r.UShort(); var outfit = new ushort[Wardrobe.Slots]; for (int i = 0; i < outfit.Length; i++) outfit[i] = r.UShort(); var pet = PetLook.Read(ref r);
+                    if (r.Failed) break; if (pet.Name.Length > 0) { pet.Name = NameFilter.Clean(pet.Name); if (pet.Name.Length > PetLook.Longest || names.Check(pet.Name, false) != NameProblem.None) pet.Name = ""; } seat.Card.Pet = pet;
                     seat.Card.Level = level; seat.Card.AskedName = name; seat.Card.Name = CleanName(name, seat.Card.AccountId, seat.Card.Rank == Rank.Owner); seat.Card.FurR = a; seat.Card.FurG = b; seat.Card.FurB = c; if (Dress(seat.Card, outfit) > 0) seat.abuse += 0.5f;
                     w.Begin(RoomMessage.LooksChanged); seat.Card.Write(w); ToAll(true); break;
                 case RoomMessage.PropClaim: TakeClaim(seat, r.UShort(), r.Bool()); break;
@@ -342,6 +344,16 @@ namespace Larpilla.Room
         {
             foreach (ushort id in gone) { if (spawned.TryGetValue(id, out var k)) foreach (var s in seats) if (s != null && s.Card.AccountId == k.owner) { if (k.kind == FishKind) s.fish = Mathf.Max(0, s.fish - 1); else s.spawned = Mathf.Max(0, s.spawned - 1); } props.Remove(id); spawned.Remove(id); fishes.Remove(id); }
             w.Begin(RoomMessage.PropsCleared).UShort(gone.Count); foreach (ushort id in gone) w.UShort(id); ToAll(true);
+        }
+        /// <summary>A pet is wherever its owner says, as long as that is near them. It cannot do anything to anybody.</summary>
+        void TakePet(Seat seat, PetState pet)
+        {
+            bool gone = pet.Mood == PetState.Gone; if (!seat.HasPose || !gone && (now - seat.petAt < 0.07f || seat.Card.Pet.Kind == 0 || (pet.At - seat.Check.Trusted.Head).sqrMagnitude > 14f * 14f)) return; seat.petAt = now; w.Begin(RoomMessage.PetSeen).Byte(seat.Card.Slot); pet.Write(w);
+            foreach (var s in seats) if (s != null && s != seat && s.HasPose && s.Card.Place == seat.Card.Place && (s.Check.Trusted.Head - seat.Check.Trusted.Head).sqrMagnitude < 45f * 45f) To(s, gone);
+        }
+        void TakeStroke(Seat seat, int whose)
+        {
+            var s = whose < seats.Length ? seats[whose] : null; if (s == null || s == seat || !seat.HasPose || !s.HasPose || now - seat.strokeAt < 0.5f || s.Card.Place != seat.Card.Place || (s.Check.Trusted.Head - seat.Check.Trusted.Head).sqrMagnitude > 14f * 14f) return; seat.strokeAt = now; w.Begin(RoomMessage.PetStroked).Byte(seat.Card.Slot); To(s, true);
         }
         void TakeRod(Seat seat, RodState rod)
         {

@@ -1,0 +1,55 @@
+{
+ "key": "pet_mini_0",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.05,
+    "z": -0.01
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.178,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.266,
+    "z": 0.09
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.066,
+    "y": 0.15,
+    "z": -0.004
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.066,
+    "y": 0.15,
+    "z": -0.004
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

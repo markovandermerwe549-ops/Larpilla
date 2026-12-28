@@ -13,6 +13,7 @@ using Larpilla.Locomotion;
 using Larpilla.Maps;
 using Larpilla.Networking;
 using Larpilla.Physics;
+using Larpilla.Pets;
 using Larpilla.Player;
 using Larpilla.Training;
 using Larpilla.UI;
@@ -51,6 +52,7 @@ namespace Larpilla.EditorTools
         static void Tackle()
         {
             foreach (string key in new[] { "hoop", "hoop_ball", "crab", "crab_gold", "crab_helmet", "chick", "arcade_stick", "arcade_slider", "arms_pad", "arms_puck", "claw", "skins", "mallet", "mallet_big" }.Concat(Enumerable.Range(0, Larpilla.Arcade.ClawRules.Kinds).Select(i => "toy" + i))) Forge.Save(Forge.Prop(key, null, key), Forge.Resources + "Arcade/" + key + ".prefab"); Forge.Save(Forge.Prop("training_bell", null, "arms_bell"), Forge.Resources + "Arcade/arms_bell.prefab");
+            Pets();
             string to = Forge.Resources + "Gear/"; foreach (var g in Gear.All) { var o = Forge.Prop(g.Key, null, g.Key); var m = o.AddComponent<GearModel>(); m.lit = o.GetComponent<ProbeLit>(); if (g.Kind == GearKind.Rod) { m.length = Forge.Anchor(g.Key, "tip").position.z; m.seat = Forge.Anchor(g.Key, "seat").position; } if (g.Kind == GearKind.Reel) { m.crank = o.transform.Find("crank"); m.spool = o.transform.Find("spool"); m.knob = Forge.Anchor(g.Key, "knob").position - m.crank.localPosition; } Forge.Save(o, to + g.Key + ".prefab"); }
             foreach (string coin in new[] { "larpbuck", "coin" }) Forge.Save(Forge.Prop(coin, null, coin), to + coin + ".prefab"); string feel = Forge.Resources + "PM_Fish.physicMaterial"; if (Forge.TryLoad<PhysicsMaterial>(feel) == null) AssetDatabase.CreateAsset(new PhysicsMaterial("PM_Fish") { bounciness = 0.12f, dynamicFriction = 0.35f, staticFriction = 0.40f }, feel);
 
@@ -105,7 +107,7 @@ namespace Larpilla.EditorTools
             var menu = Forge.Child(g.transform, "Wrist Menu", layer: Layers.Private).AddComponent<WristMenu>(); menu.player = p; menu.enabled = true;
             Forge.Child(g.transform, "Terms", layer: Layers.Private).AddComponent<TermsPanel>().player = p;
             var angler = Forge.Child(g.transform, "Fishing").AddComponent<Angler>(); angler.player = p; angler.outfit = shooter.outfit; angler.toast = toast; Forge.Child(g.transform, "Catch Card", layer: Layers.Private).AddComponent<CatchCard>().player = p; Forge.Child(g.transform, "Cheers", layer: Layers.Private).AddComponent<Cheers>().player = p;
-            g.AddComponent<SavingsKeeper>().player = p; g.AddComponent<SoloRoom>().player = p; var travel = g.AddComponent<Travel>(); travel.player = p; travel.ring = ring;
+            g.AddComponent<SavingsKeeper>().player = p; Forge.Child(g.transform, "Pet Keeper").AddComponent<PetKeeper>().player = p; g.AddComponent<SoloRoom>().player = p; var travel = g.AddComponent<Travel>(); travel.player = p; travel.ring = ring;
             var panel = Forge.Child(g.transform, "Developer Panel", layer: Layers.Private).AddComponent<DevPanel>(); panel.player = p; panel.overlay = Forge.Mat("M_Overlay", "Larpilla/Overlay");
             Forge.Save(g, Forge.Prefabs + "Player.prefab");
         }
@@ -187,6 +189,29 @@ namespace Larpilla.EditorTools
             var fur = Forge.Mat("M_ApeLegs", "Larpilla/Ape", m => { m.SetTexture("_MainTex", Forge.Tex("T_ApeLegs_Albedo")); m.SetTexture("_Surface", Forge.Tex("T_ApeLegs_Normal")); m.SetFloat("_FurGain", 2.6f); });
             foreach (var s in legs.skins) { s.sharedMaterial = fur; s.rootBone = Bone("Root"); s.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); s.shadowCastingMode = ShadowCastingMode.On; s.receiveShadows = false; s.lightProbeUsage = LightProbeUsage.Off; s.skinnedMotionVectors = false; }
             piece.renderers = legs.skins.Cast<Renderer>().ToArray(); Forge.Save(g, Forge.Resources + "Cosmetics/" + key + ".prefab");
+        }
+
+        // ---- pets --------------------------------------------------------------------------------------------------
+        static void Pets()
+        {
+            foreach (var kind in PetKinds.All) for (int c = 0; c < 4; c++) Pet("pet_" + kind.Key + "_" + c, kind.Key == "bubble"); foreach (var (name, cell, wide) in new[] { ("heart", 1, 0.075f), ("star", 2, 0.075f), ("bubble", 0, 0.275f) })
+            {
+                var g = new GameObject("bit_" + name); float u = cell % 4 * 0.25f, v = 0.75f - cell / 4 * 0.25f; var quad = Forge.Keep("Bit_" + name, () => { float h = wide * 0.5f; var m = new Mesh { vertices = new[] { new Vector3(-h, -h), new Vector3(h, -h), new Vector3(h, h), new Vector3(-h, h) }, uv = new[] { new Vector2(u + 0.25f, v), new Vector2(u, v), new Vector2(u, v + 0.25f), new Vector2(u + 0.25f, v + 0.25f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, colors = Enumerable.Repeat(Color.white, 4).ToArray() }; m.RecalculateNormals(); m.RecalculateBounds(); return m; });
+                Forge.Skin(g, quad, Forge.Mat("M_Auras", "Larpilla/Particle", x => { x.SetTexture("_MainTex", Forge.Tex("T_Auras")); x.SetColor("_Color", Color.white); })).shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; Forge.Save(g, Forge.Resources + "Pets/bit_" + name + ".prefab");
+            }
+        }
+        /// <summary>What hangs on what. Feet stay on the ground while the body bobs, so legs hang on nothing.</summary>
+        static string Above(string part, bool fish) => part switch { "head" => "body", "jaw" or "lids" or "ear_l" or "ear_r" => "head", "tail" or "wing_l" or "wing_r" => fish ? "head" : "body", "claw_l" or "claw_r" => "body", "tail2" => "tail", _ => "" };
+        /// <summary>All the parts of a pet in one mesh that bends at its joints: one thing to draw, however many legs it has.</summary>
+        static void Pet(string key, bool fish)
+        {
+            var info = Forge.Info(Forge.Models + key + ".json"); var meshes = Forge.Meshes(Forge.Models + key + ".fbx"); var g = new GameObject(key); var bones = info.parts.Select(p => Forge.Child(g.transform, p.name, p.pivot).transform).ToArray(); foreach (var b in bones) { var up = bones.FirstOrDefault(x => x.name == Above(b.name, fish)); if (up != null) b.SetParent(up, true); } foreach (var b in bones) b.gameObject.AddComponent<PetBone>().rest = b.localPosition;
+            var mesh = Forge.Keep(key, () =>
+            {
+                var v = new List<Vector3>(); var n = new List<Vector3>(); var u = new List<Vector2>(); var c = new List<Color>(); var t = new List<int>(); var w = new List<BoneWeight>(); for (int i = 0; i < bones.Length; i++) { var m = meshes[info.parts[i].name]; int from = v.Count; foreach (var p in m.vertices) { v.Add(p + info.parts[i].pivot); w.Add(new BoneWeight { boneIndex0 = i, weight0 = 1f }); } n.AddRange(m.normals); u.AddRange(m.uv); c.AddRange(m.colors); foreach (int q in m.triangles) t.Add(from + q); }
+                var all = new Mesh(); all.SetVertices(v); all.SetNormals(n); all.SetUVs(0, u); all.SetColors(c); all.SetTriangles(t, 0); all.boneWeights = w.ToArray(); all.bindposes = bones.Select(b => b.worldToLocalMatrix * g.transform.localToWorldMatrix).ToArray(); all.RecalculateBounds(); return all;
+            });
+            var r = Forge.Child(g.transform, "Skin").AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = mesh; r.bones = bones; r.rootBone = bones.First(b => b.name == "body"); r.sharedMaterial = Forge.Props; r.quality = SkinQuality.Bone1; r.localBounds = new Bounds(new Vector3(0f, 0.08f, 0f), Vector3.one * 0.85f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; var l = g.AddComponent<ProbeLit>(); l.renderers = new Renderer[] { r }; Forge.Save(g, Forge.Resources + "Pets/" + key + ".prefab");
         }
 
         /// <summary>The small pictures in T_Auras, in their order there.</summary>

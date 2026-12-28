@@ -789,6 +789,7 @@ Transform:
   - {fileID: 2838586842035288297}
   - {fileID: 4205324969429411538}
   - {fileID: 7454392702603334224}
+  - {fileID: 7089171234550721762}
   - {fileID: 4709452296727856511}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1064,12 +1065,12 @@ MonoBehaviour:
       m_Name: Head Position
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 2d6451b1-2f0a-4181-996d-d4cc34bb9c78
+      m_Id: c9569d62-3546-4808-9998-2c0a2ed6d9e7
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: ea0ed3c0-a231-4529-92e9-7a0404b46e08
+        m_Id: c992de77-da98-4e39-9a64-e3cc91358b2b
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -1085,12 +1086,12 @@ MonoBehaviour:
       m_Name: Head Rotation
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: a121b34a-08b0-4490-abe5-5f41978cc77e
+      m_Id: cc328523-be43-4f47-a5c9-21ea24bc3053
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 86f24749-18ee-48c5-905d-125cdbb2e27b
+        m_Id: 114e97b5-c4c6-44b6-b2ae-b1f44b75e0b7
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -1106,12 +1107,12 @@ MonoBehaviour:
       m_Name: Head Tracking
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: b0c4e1a7-95f6-4f9d-a91e-f9524f7cf57b
+      m_Id: f0c96e38-6265-4c02-b182-ee41c23aa287
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 5ca81003-fb0b-4556-aa2f-45c0938cfdcf
+        m_Id: 6f59ed88-6550-437b-b10d-4e38c43531ca
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 
@@ -1125,7 +1126,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 11179341-f459-4774-94ec-484cf63a6c3c
+    m_Id: d25bd985-ad2f-45b4-8cfd-5df13309765f
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1135,7 +1136,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: acf2a8ec-eb7d-4dad-bb58-13154fbef96e
+    m_Id: 6c7c9819-8cf2-4db0-ae7a-fea5982107b3
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -1232,6 +1233,51 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f0f25b160f662f399eb148df1b22e77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Fishing.CatchCard
+  player: {fileID: 5027938918575934800}
+--- !u!1 &7934513790774092328
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7089171234550721762}
+  - component: {fileID: 376435149927790891}
+  m_Layer: 0
+  m_Name: Pet Keeper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7089171234550721762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7934513790774092328}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3892848654518423011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &376435149927790891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7934513790774092328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ec3e3723a686ec14b56acaff18d267b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Larpilla.Gameplay::Larpilla.Pets.PetKeeper
   player: {fileID: 5027938918575934800}
 --- !u!1 &8065294198801105590
 GameObject:

@@ -34,12 +34,14 @@ namespace Larpilla.Economy
         public int bells; public RunRecord[] runs = Array.Empty<RunRecord>();
         /// <summary>Best scores in the arcade, and which toys have come out of the claw, one bit for each kind.</summary>
         public ScoreRecord[] arcade = Array.Empty<ScoreRecord>(); public int toys;
+        /// <summary>Pets, which one is along (0 for the first one, 255 for none), and what today has already brought.</summary>
+        public PetRecord[] pets = Array.Empty<PetRecord>(); public byte petOn, petLast; public long petDay; public int[] petToday = new int[3];
 
         /// <summary>Repairs whatever an older version, or a damaged file, left out. Nothing a player has is ever taken away here.</summary>
         public void Mend()
         {
             money ??= new Ledger(); money.entries ??= new List<Entry>(); money.paid ??= new List<string>(); int n = (int)Stat.Count; stats ??= new long[n]; if (stats.Length < n) Array.Resize(ref stats, n); if (dayStart == null || dayStart.Length != n) dayStart = Grow(dayStart, stats); if (weekStart == null || weekStart.Length != n) weekStart = Grow(weekStart, stats);
-            arcade ??= Array.Empty<ScoreRecord>(); owned ??= Array.Empty<ushort>(); favourites ??= Array.Empty<ushort>(); outfits ??= Array.Empty<Outfit>(); fish ??= Array.Empty<FishRecord>(); cooler ??= Array.Empty<CoolFish>(); loose ??= Array.Empty<CoolFish>(); gear ??= Array.Empty<ushort>(); done ??= Array.Empty<int>(); secrets ??= Array.Empty<string>(); runs ??= Array.Empty<RunRecord>(); bait ??= new int[6]; if (bait.Length < 6) Array.Resize(ref bait, 6); if (levelPaid < 1) levelPaid = 1; if (xp < 0) xp = 0; version = Latest;
+            pets ??= Array.Empty<PetRecord>(); if (petToday == null || petToday.Length != 3) petToday = new int[3]; arcade ??= Array.Empty<ScoreRecord>(); owned ??= Array.Empty<ushort>(); favourites ??= Array.Empty<ushort>(); outfits ??= Array.Empty<Outfit>(); fish ??= Array.Empty<FishRecord>(); cooler ??= Array.Empty<CoolFish>(); loose ??= Array.Empty<CoolFish>(); gear ??= Array.Empty<ushort>(); done ??= Array.Empty<int>(); secrets ??= Array.Empty<string>(); runs ??= Array.Empty<RunRecord>(); bait ??= new int[6]; if (bait.Length < 6) Array.Resize(ref bait, 6); if (levelPaid < 1) levelPaid = 1; if (xp < 0) xp = 0; version = Latest;
         }
         static long[] Grow(long[] had, long[] now) { var a = (long[])now.Clone(); if (had != null) Array.Copy(had, a, Math.Min(had.Length, a.Length)); return a; }
     }

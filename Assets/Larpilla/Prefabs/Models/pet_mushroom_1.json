@@ -1,0 +1,73 @@
+{
+ "key": "pet_mushroom_1",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.02,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.078,
+    "z": 0.0625
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.116,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.058,
+    "y": 0.07,
+    "z": 0.006
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.058,
+    "y": 0.07,
+    "z": 0.006
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.026,
+    "y": 0.018,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.026,
+    "y": 0.018,
+    "z": -0.0
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

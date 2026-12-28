@@ -1,0 +1,118 @@
+{
+ "key": "pet_dragon_1",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.125,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.232,
+    "z": 0.08
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.29472,
+    "z": 0.14048
+   }
+  },
+  {
+   "name": "jaw",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.23648,
+    "z": 0.12928
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.044,
+    "y": 0.115,
+    "z": 0.052
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.044,
+    "y": 0.115,
+    "z": 0.052
+   }
+  },
+  {
+   "name": "back_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.044,
+    "y": 0.115,
+    "z": -0.068
+   }
+  },
+  {
+   "name": "back_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.044,
+    "y": 0.115,
+    "z": -0.068
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.04,
+    "y": 0.186,
+    "z": -0.018
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.04,
+    "y": 0.186,
+    "z": -0.018
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.13,
+    "z": -0.1
+   }
+  },
+  {
+   "name": "tail2",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.102,
+    "z": -0.196
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

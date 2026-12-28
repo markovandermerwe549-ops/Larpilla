@@ -69,6 +69,24 @@ Press **PLAZA** on the board in the spawn room or in the menu on your wrist. You
   the roofs, and a line from the Hall down to the gate. Two things up there are worth finding.
 - The gate you came in by leads home.
 
+## Pets
+
+Your frog walks beside you, a little ahead, so that you can see it. Run, climb or fall and it jumps on your back; stand still and it comes
+down again. **PET STAYS HOME** in the menu on your wrist, if you want to be alone.
+
+| | |
+|---|---|
+| Stroke | An open hand on its head or back, moving. You feel it purr |
+| Pick up, throw | Squeeze next to it, let go |
+| Feed | Take a fish out of your box and hold it in front of its mouth. Rare fish mean more |
+| A trick | Clap your hands. There are three, one of them only this kind can do |
+
+The pet board in **PET PALS** on the plaza shows all fourteen. Some are bought with LarpBux, the crab, the ghost, the goldfish, the
+toadstool and the duckling have to be earned, and the board says how. There you also choose a coat, a hat (any you own) and a name.
+
+**Friendship** goes up to ten. Strokes, meals and walks each count for so much a day and no more, so it takes a few weeks. Level 2 lets it
+wear hats, levels 3, 6 and 10 bring new coats. It never goes down.
+
 ## The Larpcade
 
 Left of the gate you arrive at. Lie on the step in front of a machine. The hands that play do not push you away from it. Whoever starts

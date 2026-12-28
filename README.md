@@ -29,6 +29,24 @@ If Windows warns you, click *More info*, then *Run anyway*: the game has no paid
 
 **The PC version is still 0.10.3.** It has no Grid, no lake and no plaza, and cannot join players who have a newer version on their headset.
 
+**New in 0.16.0: pets that walk with you**
+
+![Five monkeys on the square, each with a pet: a cat, a puppy with a party hat, a dragon, a hedgehog, a penguin](Docs/Previews/Pets.jpg)
+
+- **Everybody has a frog now.** It is waiting when you wake up. It keeps to where you can see it, and when you run off or climb it
+  jumps on your back and holds on. When you rest it hops down again.
+- **Stroke it** with an open hand. **Squeeze** to pick it up, let go to throw it. **Hold a fish** in front of its mouth.
+  **Clap your hands** and it does a trick.
+- **Fourteen kinds**: frog, cat, puppy, crab, penguin, robot, dragon, a small version of yourself, slime, ghost, a goldfish that brought
+  its bubble, hedgehog, toadstool, duckling. Eight cost LarpBux, five have to be earned.
+- **Friendship** grows from strokes, meals and walks, a little every day, up to ten. It brings new coats: a lava crab, a galaxy cat.
+- **Names and hats.** Any hat you own fits every pet. All of it at the pet board in PET PALS, on the plaza.
+- They blink, wag, snore, look at each other, jump when somebody hits the gong, and dance in the rain if they are frogs.
+- Everybody in the room sees them, and can stroke them. They stay out of the Grid, and they help nobody win anything.
+- Everybody needs this version to meet.
+
+![Pets on somebody's back, the pet board, and all of them in a row](Docs/Previews/PetsMore.jpg)
+
 **New in 0.15.0: the Larpcade, and a band on its roof**
 
 ![Inside the Larpcade: monkeys at the hoops, the crabs, the drums and the claw](Docs/Previews/Arcade.jpg)

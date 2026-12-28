@@ -21,6 +21,8 @@ namespace Larpilla.Networking
         public float Silence => motion != null ? motion.Silence : 0f;
         public ulong Id => Card != null ? Card.Id : 0ul; public ApeAvatar Avatar => avatar; public Pistol Gun => gun; public Color Fur => blocked ? Color.gray : PlayerProfile.FurFrom(Card.FurR, Card.FurG, Card.FurB);
         public bool Shootable { get; private set; }
+        /// <summary>The pet they brought.</summary>
+        public Pets.PetGuest Pet { get; private set; }
         RodView rod; RodState seen; float seenAt; bool rodLeft;
         Pistol gun; bool gunLeft; float hideUntil; Vector3 fellAt;
         SnapshotBuffer motion; Renderer[] skins; bool shown = true, blocked; float owed; int phase;
@@ -31,6 +33,7 @@ namespace Larpilla.Networking
         {
             Card = card; blocked = System.Array.IndexOf(PlayerProfile.Current.blocked, card.AccountId) >= 0;
             avatar.SetFur(blocked ? new Color(0.16f, 0.16f, 0.17f) : PlayerProfile.FurFrom(card.FurR, card.FurG, card.FurB)); cosmetics.Wear(card.Outfit); cosmetics.SetPlain(blocked);
+            if (Pet == null) { Pet = gameObject.AddComponent<Pets.PetGuest>(); Pet.Stroked += () => Player.Table.Client?.StrokePet(Card.Slot); } Pet.Look(blocked ? (byte)0 : card.Pet.Kind, card.Pet.Coat, card.Pet.Hat, card.Pet.Name, PlayerProfile.FurFrom(card.FurR, card.FurG, card.FurB));
             nameTag.Show(blocked ? "BLOCKED" : card.Name, Palette.Bone, blocked ? "" : card.Label, new Color32(card.TagR, card.TagG, card.TagB, 255));
         }
 
@@ -60,11 +63,12 @@ namespace Larpilla.Networking
         public void Tick(float now, float dt, Vector3 viewer, float personalSpace)
         {
             Rod(dt);
-            if (motion == null || !motion.Sample(now, dt, out var pose)) { Visible(false); Shootable = false; return; }
+            if (motion == null || !motion.Sample(now, dt, out var pose)) { Visible(false); Shootable = false; if (Pet != null) Pet.Tick(avatar, false, dt); return; }
             HasPose = true; if (blocked) { pose.Voice = 0f; pose.Face = Expression.Neutral; } Pose = pose;
             // Knocked out, an ape is a cloud of stuffing until it turns up somewhere else.
             GridView.TryGet(Card.Id, out var e); if (e.InGrid && e.Down) { hideUntil = now + 0.6f; fellAt = pose.Head; } bool away = now < hideUntil && (pose.Head - fellAt).sqrMagnitude < 1f;
             float d = (pose.Head - viewer).magnitude; Visible(d > personalSpace && motion.Silence < 8f && !away); avatar.SetState(GridPresenter.StateOf(e)); Shootable = shown && e.InGrid && !e.Down; Arm(Shootable, e.LeftHanded);
+            if (Pet != null) Pet.Tick(avatar, shown && !e.InGrid && !blocked, dt);
             // Full rate up close, then every second, third and sixth frame. The hands are still exact when it matters.
             int every = d < 14f ? 1 : d < 30f ? 2 : d < 60f ? 3 : 6; owed += dt; if (!shown || (Time.frameCount + phase) % every != 0) return;
             avatar.Show(pose, owed); owed = 0f;

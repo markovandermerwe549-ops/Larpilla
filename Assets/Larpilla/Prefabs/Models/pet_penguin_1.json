@@ -1,0 +1,82 @@
+{
+ "key": "pet_penguin_1",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.04,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.215,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.27,
+    "z": 0.0655
+   }
+  },
+  {
+   "name": "jaw",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.246,
+    "z": 0.058
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.074,
+    "y": 0.182,
+    "z": -0.004
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.074,
+    "y": 0.182,
+    "z": -0.004
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.034,
+    "y": 0.034,
+    "z": 0.004
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.034,
+    "y": 0.034,
+    "z": 0.004
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

@@ -1701,6 +1701,50 @@
    }
   },
   {
+   "kind": "petboard",
+   "position": {
+    "x": 196.315,
+    "y": 1.23,
+    "z": 4.48
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "",
+   "width": 2.9,
+   "height": 1.5,
+   "radius": 0.0,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "kind": "petpen",
+   "position": {
+    "x": 200.75,
+    "y": 0.23,
+    "z": 8.2
+   },
+   "yaw": 90.0,
+   "map": "",
+   "item": "cat dog duck hedgehog",
+   "width": 0.0,
+   "height": 0.0,
+   "radius": 0.85,
+   "depth": 0.0,
+   "length": 0.0,
+   "index": 0,
+   "target": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  {
    "kind": "label",
    "position": {
     "x": 220.0,

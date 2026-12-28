@@ -1,0 +1,55 @@
+{
+ "key": "pet_bubble_3",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.13,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.142,
+    "z": 0.01
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.142,
+    "z": -0.032
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.028,
+    "y": 0.13,
+    "z": 0.012
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.028,
+    "y": 0.13,
+    "z": 0.012
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

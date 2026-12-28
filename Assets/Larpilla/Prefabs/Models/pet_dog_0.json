@@ -1,0 +1,109 @@
+{
+ "key": "pet_dog_0",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.13,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "head",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.205,
+    "z": 0.085
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.27226,
+    "z": 0.18931
+   }
+  },
+  {
+   "name": "jaw",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.2107,
+    "z": 0.199
+   }
+  },
+  {
+   "name": "ear_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.07296,
+    "y": 0.30418,
+    "z": 0.12262
+   }
+  },
+  {
+   "name": "ear_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.07296,
+    "y": 0.30418,
+    "z": 0.12262
+   }
+  },
+  {
+   "name": "front_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.038,
+    "y": 0.115,
+    "z": 0.07
+   }
+  },
+  {
+   "name": "front_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.038,
+    "y": 0.115,
+    "z": 0.07
+   }
+  },
+  {
+   "name": "back_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.038,
+    "y": 0.115,
+    "z": -0.084
+   }
+  },
+  {
+   "name": "back_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.038,
+    "y": 0.115,
+    "z": -0.084
+   }
+  },
+  {
+   "name": "tail",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.172,
+    "z": -0.115
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

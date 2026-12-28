@@ -95,6 +95,18 @@ the time they played. The best scores live in the room, your own on your headset
 Models come from `larpart/arcadegear.py`, the building from `larpart/maps/arcade.py`, sounds and both songs from `larpart/audio.py`. The
 songs are written as notes there, so the notes of the game and the drums you hear come from the same list.
 
+## Pets
+
+`Pets/Rules/PetBrain` decides where a pet goes, on the same `ILocomotionWorld` the hands use, so `PetWalkTests` can let nine kinds of
+pets follow robots over the real maps. A pet cannot get lost: whatever happens, it can jump on its owner's back, which needs no path.
+`PetBody` works out how it moves from speed, mood and time; nothing is recorded. All parts of a pet are one mesh bent at its joints.
+
+The owner's headset decides, eight bytes about six times a second go to the room (`PetState`), and `PetGuest` plays them on the others'
+side a fifth of a second late. While it rides nothing needs to be sent. What it looks like is part of the `PlayerCard`. The room only
+passes on pets that are near their owner, checks names, and thins out floods.
+
+`larpart/pets.py` draws them: each kind is a function of a coat, and a coat is a few colours. Voices are in `larpart/audio.py`.
+
 ## Day and night
 
 `Skies` works the hour and the weather out of the clock all machines share. The sun was baked into the map once; `DayCycle` dims

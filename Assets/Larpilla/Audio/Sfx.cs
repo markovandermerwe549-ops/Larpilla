@@ -24,12 +24,14 @@ namespace Larpilla.Audio
             return Clips[name] = list.ToArray();
         }
 
-        public static void Play(string name, Vector3 at, float volume = 1f, float pitch = 1f, float range = 18f) => Start(name, at, volume, pitch, 1f, range);
+        /// <summary>Something could be heard somewhere. Pets have ears.</summary>
+        public static event System.Action<string, Vector3, float> Played;
+        public static void Play(string name, Vector3 at, float volume = 1f, float pitch = 1f, float range = 18f) { Start(name, at, volume, pitch, 1f, range); Played?.Invoke(name, at, volume); }
         /// <summary>Interface sounds: same loudness wherever you stand.</summary>
         public static void Play2D(string name, float volume = 1f, float pitch = 1f) => Start(name, Vector3.zero, volume, pitch, 0f, 1f);
 
         /// <summary>A note of an instrument: exactly this pitch, never a little beside it.</summary>
-        public static void Note(string name, Vector3 at, float volume, float pitch, float range = 40f) { volume *= Volume; if (volume < 0.01f) return; var set = Find(name); if (set.Length == 0) return; var s = Next(); s.transform.position = at; s.clip = set[0]; s.volume = Mathf.Clamp01(volume); s.pitch = pitch; s.spatialBlend = 1f; s.minDistance = 1.2f; s.maxDistance = range; s.Play(); }
+        public static void Note(string name, Vector3 at, float volume, float pitch, float range = 40f) { Played?.Invoke(name, at, volume); volume *= Volume; if (volume < 0.01f) return; var set = Find(name); if (set.Length == 0) return; var s = Next(); s.transform.position = at; s.clip = set[0]; s.volume = Mathf.Clamp01(volume); s.pitch = pitch; s.spatialBlend = 1f; s.minDistance = 1.2f; s.maxDistance = range; s.Play(); }
 
         static void Start(string name, Vector3 at, float volume, float pitch, float spatial, float range)
         {
@@ -65,6 +67,6 @@ namespace Larpilla.Audio
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Fresh() { Clips.Clear(); for (int i = 0; i < Voices; i++) Pool[i] = null; }
+        static void Fresh() { Played = null; Clips.Clear(); for (int i = 0; i < Voices; i++) Pool[i] = null; }
     }
 }

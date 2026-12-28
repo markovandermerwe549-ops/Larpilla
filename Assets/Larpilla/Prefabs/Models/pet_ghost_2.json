@@ -1,0 +1,46 @@
+{
+ "key": "pet_ghost_2",
+ "hideFromWearer": false,
+ "preset": "",
+ "parts": [
+  {
+   "name": "body",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.11,
+    "z": -0.0
+   }
+  },
+  {
+   "name": "lids",
+   "bone": "root",
+   "pivot": {
+    "x": -0.0,
+    "y": 0.142,
+    "z": 0.108
+   }
+  },
+  {
+   "name": "wing_l",
+   "bone": "root",
+   "pivot": {
+    "x": -0.106,
+    "y": 0.11,
+    "z": 0.02
+   }
+  },
+  {
+   "name": "wing_r",
+   "bone": "root",
+   "pivot": {
+    "x": 0.106,
+    "y": 0.11,
+    "z": 0.02
+   }
+  }
+ ],
+ "motions": [],
+ "skins": [],
+ "anchors": []
+}

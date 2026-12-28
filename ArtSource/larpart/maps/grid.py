@@ -32,7 +32,7 @@ class Quarter:
     def light(s, p, power, color=None, r=.15): s.k.light('POINT', s.at(*p), power, color or s.color, radius=r)
 
 def build():
-    k = Kit('Grid', LAYERS['interior']); k.flags.update(atlas='interior', pulse='steady', lm_res=2048, sky=('#20264e', 1.5), sky_show=.8, sky_top='#070a1e', sky_low='#5a2a78', exposure=1.7, fog=('#1c1440', .0075), probe_step=(3.0, 3.0, 1.7), probe_top=9.)
+    k = Kit('Grid', LAYERS['neon']); k.flags.update(atlas='neon', pulse='steady', lm_res=2048, sky=('#20264e', 1.5), sky_show=.8, sky_top='#070a1e', sky_low='#5a2a78', exposure=1.7, fog=('#1c1440', .0075), probe_step=(3.0, 3.0, 1.7), probe_top=9.)
     ground(k); core(k)
     for q, c in enumerate((CYAN, ORANGE, CYAN, ORANGE)): quarter(Quarter(k, q, c)); side(Quarter(k, q, (VIOLET, PINK)[q % 2]), q)
     k.light('SUN', (0, 0, 20), 5.2, '#cfd4ff', dir=(-.42, .60, -.80), angle=.05); k.light('AREA', (0, 0, 13), 700, '#8fa6ff', (22, 22)); k.fence(-HALF, HALF, -HALF, HALF, TALL, TALL + 9); k.floor(-HALF, HALF, -HALF, HALF, TALL + 9, 'grid', up=False, visual=False)

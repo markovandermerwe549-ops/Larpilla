@@ -23,7 +23,7 @@ namespace Larpilla.UI
         };
 
         /// <summary>What an update brought, in a few lines. Shown first, once for every version, and on the news board.</summary>
-        public const string News = "THE LARPCADE! On the plaza, left of the gate. Hoops, crabs, bricks, an eel, drums, a test for your arms and a claw that does not cheat. No coins needed.\n\nA BAND ON THE ROOF! Drums, a xylophone, a piano and a gong. Everybody hears you play.\n\nThe plaza and the lake are much lighter for your headset. Everybody needs this version to meet.";
+        public const string News = "PETS! Your frog is already waiting. It walks with you, and when you climb it holds on to your back.\n\nStroke it, pick it up, feed it a fish, clap your hands for a trick. Thirteen more live in PET PALS on the plaza. Give them names, and your hats.\n\nThe download is smaller. Everybody needs this version to meet.";
         public static string Stamp => Application.version;
         public static bool Accepted => PlayerProfile.Current.agreed == Stamp;
         /// <summary>Raised once, when the player agrees.</summary>
